@@ -33,6 +33,35 @@ html, body, #app {
 /* Price formatting helpers (use in JS too) */
 .rupiah-font { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
 
+/* Lazy route loader (Suspense fallback) */
+.hm-page-loader {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #f3eee1;
+    color: #64634f;
+    font-family: Inter, Arial, sans-serif;
+}
+.hm-page-loader__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    letter-spacing: .22em;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+.hm-page-loader__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #e3b552;
+    animation: hm-page-pulse 1s ease-in-out infinite;
+}
+@keyframes hm-page-pulse {
+    0%, 100% { opacity: .35; transform: scale(.8); }
+    50% { opacity: 1; transform: scale(1.12); }
+}
+
 /* ===================== SHOE CONFIGURATOR STYLES ===================== */
 .canvas-wrap-3d {
     position: relative;

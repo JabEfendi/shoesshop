@@ -1,26 +1,36 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { StaticRouter } from './inertia';
 import { ELEMENTS, getModel, getProduct, MODELS, MODEL_ELEMENTS, PRESETS, SIZE_CHART } from './catalog';
 import { cartSubtotal, getCart, getOrders } from './store';
-import Home from '../Pages/Sketch/Home';
-import Shop from '../Pages/Sketch/Shop';
-import ChooseModel from '../Pages/Sketch/ChooseModel';
-import Customizer from '../Pages/Sketch/Customizer';
-import CustomizerPreview from '../Pages/Sketch/CustomizerPreview';
-import ProductDetail from '../Pages/Sketch/ProductDetail';
-import Sizing from '../Pages/Sketch/Sizing';
-import Cart from '../Pages/Sketch/Cart';
-import Checkout from '../Pages/Sketch/Checkout';
-import OrderDashboard from '../Pages/Sketch/OrderDashboard';
-import OurStory from '../Pages/Sketch/OurStory';
-import Login from '../Pages/Auth/Login';
-import Register from '../Pages/Auth/Register';
+
+const Home = lazy(() => import('../Pages/Sketch/Home'));
+const Shop = lazy(() => import('../Pages/Sketch/Shop'));
+const ChooseModel = lazy(() => import('../Pages/Sketch/ChooseModel'));
+const Customizer = lazy(() => import('../Pages/Sketch/Customizer'));
+const CustomizerPreview = lazy(() => import('../Pages/Sketch/CustomizerPreview'));
+const ProductDetail = lazy(() => import('../Pages/Sketch/ProductDetail'));
+const Sizing = lazy(() => import('../Pages/Sketch/Sizing'));
+const Cart = lazy(() => import('../Pages/Sketch/Cart'));
+const Checkout = lazy(() => import('../Pages/Sketch/Checkout'));
+const OrderDashboard = lazy(() => import('../Pages/Sketch/OrderDashboard'));
+const OurStory = lazy(() => import('../Pages/Sketch/OurStory'));
+const Login = lazy(() => import('../Pages/Auth/Login'));
+const Register = lazy(() => import('../Pages/Auth/Register'));
 
 const expedisi = [
     { id: 'jne-regular', name: 'JNE Reguler', etd: '3-4 hari', price: 18000 },
     { id: 'anteraja-regular', name: 'AnterAja Reguler', etd: '2-3 hari', price: 16000 },
     { id: 'id-express', name: 'ID Express', etd: '1-2 hari', price: 28000 },
 ];
+
+function PageLoader() {
+    return <div className="hm-page-loader">
+        <div className="hm-page-loader__brand">
+            <span className="hm-page-loader__dot" />
+            <span>SHOESHOP.ID</span>
+        </div>
+    </div>;
+}
 
 function NotFound() {
     return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: '#f2ebd0', color: '#303018', fontFamily: 'Inter, sans-serif' }}><div><p style={{ letterSpacing: '.12em', fontSize: 12 }}>404</p><h1>Halaman tidak ditemukan.</h1><a href="/sketch/home">Kembali ke home</a></div></div>;
@@ -63,5 +73,5 @@ export default function App() {
         return () => { window.removeEventListener('popstate', update); window.removeEventListener('shoesshop:change', update); };
     }, []);
     const [component, page] = resolvePage(location);
-    return <StaticRouter component={component}>{page}</StaticRouter>;
+    return <StaticRouter component={component}><Suspense fallback={<PageLoader />}>{page}</Suspense></StaticRouter>;
 }
