@@ -721,3 +721,1040 @@
 @media (prefers-reduced-motion: reduce) {
     .shoe-landing .shoe-3d-scene canvas { animation: none; }
 }
+
+/* ==========================================================================
+   Depth parallax chapters (pinned scroll story) + pointer depth layers
+   ========================================================================== */
+
+.shoe-landing .shoe-depth {
+    position: relative;
+    height: 300vh;
+    background: var(--paper);
+    border-block: 1px solid var(--line);
+}
+
+.shoe-landing .shoe-depth__sticky {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(360px, 1.08fr);
+    align-items: center;
+    gap: clamp(32px, 6vw, 96px);
+    height: 100svh;
+    min-height: 620px;
+    padding: 104px max(32px, calc((100vw - 1200px) / 2)) 64px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.shoe-landing .shoe-depth__index {
+    position: absolute;
+    right: 3%;
+    bottom: -8%;
+    z-index: 0;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(96, 72, 72, .2);
+    font: 600 clamp(200px, 32vw, 520px)/.8 'Playfair Display', Georgia, serif;
+    letter-spacing: -.06em;
+    transform: translate3d(0, calc((var(--depth-progress, 0) - .5) * 150px), 0);
+    pointer-events: none;
+    user-select: none;
+}
+
+.shoe-landing .shoe-depth__copy {
+    position: relative;
+    z-index: 3;
+    max-width: 520px;
+    transform: translate3d(calc(var(--pointer-x, 0) * -16px), calc(var(--pointer-y, 0) * -12px), 0);
+}
+
+.shoe-landing .shoe-depth__title {
+    margin: 20px 0 24px;
+    color: var(--ink);
+    font-size: clamp(52px, 7.4vw, 108px);
+    line-height: .9;
+    letter-spacing: -.05em;
+    text-wrap: balance;
+}
+
+.shoe-landing .shoe-depth__title span { display: block; }
+
+.shoe-landing .shoe-depth__title span:last-child { color: var(--leather); }
+
+.shoe-landing .shoe-depth__body {
+    max-width: 380px;
+    color: var(--moss);
+    font-size: 15px;
+    line-height: 1.7;
+    text-wrap: pretty;
+}
+
+.shoe-landing .shoe-depth__tag {
+    display: inline-flex;
+    margin-top: 28px;
+    padding: 9px 15px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    font: 10px/1 'DM Mono', monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.shoe-landing .shoe-depth__rail { display: flex; gap: 8px; margin-top: 36px; }
+
+.shoe-landing .shoe-depth__rail i {
+    display: block;
+    width: 46px;
+    height: 2px;
+    background: var(--line);
+    transform-origin: left center;
+    transform: scaleX(.4);
+    transition: transform 400ms cubic-bezier(.22, 1, .36, 1), background-color 400ms ease;
+}
+
+.shoe-landing .shoe-depth__rail i.is-active { transform: scaleX(1); background: var(--leather); }
+
+.shoe-landing .shoe-depth__media {
+    position: relative;
+    z-index: 2;
+    justify-self: center;
+    width: min(100%, 560px);
+    aspect-ratio: 1;
+    transform: translate3d(calc(var(--pointer-x, 0) * 22px), calc(var(--pointer-y, 0) * 16px), 0);
+    will-change: transform;
+}
+
+.shoe-landing .shoe-depth__frames {
+    position: absolute;
+    inset: 8%;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--stone);
+    box-shadow: 0 48px 90px -52px rgba(48, 48, 24, .6);
+}
+
+.shoe-landing .shoe-depth__frame {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    transform: scale(1.08);
+    transition: opacity 700ms cubic-bezier(.22, 1, .36, 1), transform 900ms cubic-bezier(.22, 1, .36, 1);
+    will-change: opacity, transform;
+}
+
+.shoe-landing .shoe-depth__frame.is-active { opacity: 1; transform: scale(1); }
+
+.shoe-landing .shoe-depth__frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.shoe-landing .shoe-depth__ring {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.shoe-landing .shoe-depth__ring--outer {
+    inset: -5%;
+    border-style: dashed;
+    border-color: rgba(201, 162, 74, .5);
+    animation: shoe-depth-spin 44s linear infinite;
+}
+
+.shoe-landing .shoe-depth__chip {
+    position: absolute;
+    right: -2%;
+    bottom: 4%;
+    width: 28%;
+    aspect-ratio: 1;
+    margin: 0;
+    overflow: hidden;
+    border: 6px solid var(--paper);
+    border-radius: 50%;
+    box-shadow: 0 22px 44px -26px rgba(48, 48, 24, .65);
+    transform: translate3d(calc(var(--pointer-x, 0) * 38px), calc(var(--pointer-y, 0) * 30px), 0);
+    will-change: transform;
+}
+
+.shoe-landing .shoe-depth__chip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+@keyframes shoe-depth-spin { to { transform: rotate(360deg); } }
+
+@keyframes shoe-depth-copy-in {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+}
+
+.shoe-landing .shoe-depth__title,
+.shoe-landing .shoe-depth__body { animation: shoe-depth-copy-in 620ms cubic-bezier(.22, 1, .36, 1) both; }
+
+/* Pointer depth on the hero: layers drift on a fine pointer only. */
+.shoe-landing .shoe-hero--parallax .shoe-hero__photo {
+    transform: translate3d(calc(var(--pointer-x, 0) * 14px), calc(var(--pointer-y, 0) * 10px), 0);
+    will-change: transform;
+}
+
+.shoe-landing .shoe-hero__aura-ring--one {
+    transform: translate3d(0, var(--hero-y-lg, 0px), 0) translate3d(calc(var(--pointer-x, 0) * -22px), calc(var(--pointer-y, 0) * -16px), 0);
+}
+
+.shoe-landing .shoe-hero__aura-ring--two {
+    transform: translate3d(0, var(--hero-y-md, 0px), 0) translate3d(calc(var(--pointer-x, 0) * 18px), calc(var(--pointer-y, 0) * 12px), 0);
+}
+
+.shoe-landing .shoe-hero__aura-ring--three {
+    transform: translate3d(0, var(--hero-y-xs, 0px), 0) translate3d(calc(var(--pointer-x, 0) * -12px), calc(var(--pointer-y, 0) * -9px), 0);
+}
+
+.shoe-landing .shoe-hero__orbit-label--a { transform: translate3d(0, var(--hero-y-xs, 0px), 0) translate3d(calc(var(--pointer-x, 0) * 26px), calc(var(--pointer-y, 0) * 18px), 0); }
+.shoe-landing .shoe-hero__orbit-label--b { transform: translate3d(0, var(--hero-y-sm, 0px), 0) translate3d(calc(var(--pointer-x, 0) * -20px), calc(var(--pointer-y, 0) * -14px), 0); }
+.shoe-landing .shoe-hero__orbit-label--c { transform: translate3d(0, var(--hero-y-md, 0px), 0) translate3d(calc(var(--pointer-x, 0) * 16px), calc(var(--pointer-y, 0) * 12px), 0); }
+.shoe-landing .shoe-hero__orbit-label--d { transform: translate3d(0, var(--hero-y-lg, 0px), 0) translate3d(calc(var(--pointer-x, 0) * -24px), calc(var(--pointer-y, 0) * -16px), 0); }
+
+@media (max-width: 1023px) {
+    .shoe-landing .shoe-depth { height: 240vh; }
+
+    .shoe-landing .shoe-depth__sticky {
+        grid-template-columns: 1fr;
+        align-content: center;
+        gap: 24px;
+        padding: 96px 24px 48px;
+    }
+
+    .shoe-landing .shoe-depth__media { order: -1; width: min(70vw, 360px); }
+    .shoe-landing .shoe-depth__copy { max-width: none; }
+    .shoe-landing .shoe-depth__index { right: -4%; bottom: 2%; font-size: clamp(160px, 40vw, 320px); }
+}
+
+@media (max-width: 767px) {
+    .shoe-landing .shoe-depth { height: 210vh; }
+
+    .shoe-landing .shoe-depth__sticky { padding: 84px 20px 32px; gap: 16px; }
+    .shoe-landing .shoe-depth__media { width: min(54vw, 200px); }
+    .shoe-landing .shoe-depth__index { display: none; }
+    .shoe-landing .shoe-depth__title { margin: 14px 0 16px; font-size: clamp(38px, 11vw, 60px); }
+    .shoe-landing .shoe-depth__body { font-size: 13px; line-height: 1.6; margin-bottom: 0; }
+    .shoe-landing .shoe-depth__tag { margin-top: 16px; }
+    .shoe-landing .shoe-depth__rail { margin-top: 20px; }
+    .shoe-landing .shoe-depth__chip { width: 32%; border-width: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shoe-landing .shoe-depth { height: auto; }
+    .shoe-landing .shoe-depth__sticky { position: relative; top: auto; height: auto; min-height: 100svh; }
+    .shoe-landing .shoe-depth__copy,
+    .shoe-landing .shoe-depth__media,
+    .shoe-landing .shoe-depth__index,
+    .shoe-landing .shoe-depth__chip { transform: none !important; }
+    .shoe-landing .shoe-depth__ring--outer { animation: none; }
+    .shoe-landing .shoe-depth__title,
+    .shoe-landing .shoe-depth__body { animation: none; }
+}
+
+
+/* ==========================================================================
+   Hero journey — one 3D shoe travels right -> centre -> left across two
+   chapters, with multi-layer background parallax and pointer depth.
+   ========================================================================== */
+
+.shoe-landing .shoe-journey {
+    position: relative;
+    height: 320vh;
+    background: var(--paper);
+}
+
+.shoe-landing .shoe-journey__sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 680px;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--paper);
+}
+
+.shoe-landing .shoe-journey__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.shoe-landing .shoe-journey__word {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(96, 72, 72, .14);
+    font: 600 clamp(180px, 30vw, 460px)/.8 'Playfair Display', Georgia, serif;
+    letter-spacing: -.06em;
+    white-space: nowrap;
+    user-select: none;
+    transform: translate3d(calc(-50% + var(--world-x, 0vw)), -50%, 0);
+    will-change: transform;
+}
+
+.shoe-landing .shoe-journey__aura {
+    position: absolute;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    will-change: transform;
+}
+
+.shoe-landing .shoe-journey__aura--one {
+    width: clamp(420px, 46vw, 720px);
+    aspect-ratio: 1;
+    right: -8%;
+    top: 2%;
+    border-color: rgba(201, 162, 74, .42);
+    transform: translate3d(0, var(--aura-a, 0px), 0);
+}
+
+.shoe-landing .shoe-journey__aura--two {
+    width: clamp(300px, 32vw, 500px);
+    aspect-ratio: 1;
+    left: -6%;
+    bottom: -10%;
+    transform: translate3d(0, var(--aura-b, 0px), 0);
+}
+
+.shoe-landing .shoe-journey__aura--three {
+    width: clamp(160px, 18vw, 280px);
+    aspect-ratio: 1;
+    left: 38%;
+    top: 12%;
+    border-color: rgba(96, 72, 72, .24);
+    transform: translate3d(0, var(--aura-a, 0px), 0);
+}
+
+.shoe-landing .shoe-journey__scene {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.shoe-landing .shoe-journey .shoe-3d-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    filter: saturate(.86) contrast(1.02);
+}
+
+.shoe-landing .shoe-journey .shoe-3d-scene canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    animation: shoe-scene-in 900ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.shoe-landing .shoe-journey__photo {
+    position: absolute;
+    top: 50%;
+    right: 6%;
+    z-index: 1;
+    width: clamp(300px, 34vw, 520px);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    transform: translate3d(var(--photo-x, 0), -50%, 0);
+    transition: opacity 650ms cubic-bezier(.22, 1, .36, 1);
+    will-change: transform;
+}
+
+.shoe-landing .shoe-journey__scene.is-live .shoe-journey__photo {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.shoe-landing .shoe-journey__copy {
+    position: absolute;
+    top: 50%;
+    z-index: 4;
+    transform: translate3d(0, -50%, 0);
+}
+
+.shoe-landing .shoe-journey__copy--hero {
+    left: max(32px, calc((100vw - 1240px) / 2));
+    width: min(46vw, 560px);
+    opacity: var(--hero-opacity, 1);
+    transform: translate3d(0, calc(-50% + var(--hero-y, 0px)), 0);
+    will-change: transform, opacity;
+}
+
+.shoe-landing .shoe-journey__copy--hero h1 {
+    margin: 20px 0 24px;
+    max-width: 640px;
+    font-size: clamp(64px, 9vw, 132px);
+    line-height: .86;
+    letter-spacing: -.05em;
+}
+
+.shoe-landing .shoe-journey__copy--hero h1 span { display: block; }
+
+.shoe-landing .shoe-journey__copy--hero > p:not(.shoe-eyebrow):not(.shoe-journey__proof) {
+    max-width: 420px;
+    margin-bottom: 28px;
+    color: var(--moss);
+}
+
+.shoe-landing .shoe-journey__proof {
+    margin-top: 20px;
+    color: var(--moss);
+    font: 10px/1.5 'DM Mono', monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.shoe-landing .shoe-journey__copy--story {
+    right: max(32px, calc((100vw - 1240px) / 2));
+    width: min(42vw, 520px);
+    opacity: var(--story-opacity, 0);
+    transform: translate3d(0, calc(-50% + var(--story-y, 0px)), 0);
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.shoe-landing .shoe-journey__copy--story h2 {
+    margin: 18px 0 22px;
+    color: var(--ink);
+    font: 400 clamp(46px, 6.4vw, 92px)/.9 'Playfair Display', Georgia, serif;
+    letter-spacing: -.045em;
+    text-wrap: balance;
+}
+
+.shoe-landing .shoe-journey__copy--story h2 span { display: block; }
+.shoe-landing .shoe-journey__copy--story h2 span:last-child { color: var(--leather); }
+
+.shoe-landing .shoe-journey__copy--story > p:not(.shoe-eyebrow) {
+    max-width: 380px;
+    color: var(--moss);
+    text-wrap: pretty;
+}
+
+.shoe-landing .shoe-journey__tag {
+    display: inline-flex;
+    margin-top: 24px;
+    padding: 9px 15px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    font: 10px/1 'DM Mono', monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.shoe-landing .shoe-journey__orbit {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.shoe-landing .shoe-journey__orbit-label {
+    position: absolute;
+    padding: 9px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(242, 235, 208, .9);
+    color: var(--moss);
+    font: 10px/1 'DM Mono', monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    backdrop-filter: blur(6px);
+    will-change: transform;
+}
+
+.shoe-landing .shoe-journey__orbit-label--a { top: 12%; left: 44%; transform: translate3d(calc(var(--pointer-x, 0) * 24px), calc(var(--pointer-y, 0) * 16px), 0); }
+.shoe-landing .shoe-journey__orbit-label--b { top: 38%; right: 10%; transform: translate3d(calc(var(--pointer-x, 0) * -20px), calc(var(--pointer-y, 0) * -14px), 0); }
+.shoe-landing .shoe-journey__orbit-label--c { bottom: 16%; left: 28%; transform: translate3d(calc(var(--pointer-x, 0) * 16px), calc(var(--pointer-y, 0) * 12px), 0); }
+.shoe-landing .shoe-journey__orbit-label--d { bottom: 28%; right: 22%; transform: translate3d(calc(var(--pointer-x, 0) * -24px), calc(var(--pointer-y, 0) * -16px), 0); }
+
+.shoe-landing .shoe-journey__rail {
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transform: translateX(-50%);
+}
+
+.shoe-landing .shoe-journey__rail-bar {
+    position: relative;
+    display: block;
+    width: min(240px, 40vw);
+    height: 1px;
+    overflow: hidden;
+    background: var(--line);
+}
+
+.shoe-landing .shoe-journey__rail-bar i {
+    position: absolute;
+    inset: 0;
+    background: var(--leather);
+    transform-origin: left center;
+    transform: scaleX(var(--journey, 0));
+}
+
+.shoe-landing .shoe-journey__rail-label {
+    color: var(--moss);
+    font: 10px 'DM Mono', monospace;
+    letter-spacing: .14em;
+    white-space: nowrap;
+}
+
+.shoe-landing .shoe-journey__cue {
+    position: absolute;
+    z-index: 5;
+    left: max(32px, calc((100vw - 1240px) / 2));
+    bottom: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--moss);
+    font: 10px/1 'DM Mono', monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 1023px) {
+    .shoe-landing .shoe-journey { height: auto; }
+
+    .shoe-landing .shoe-journey__sticky {
+        position: relative;
+        top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        height: auto;
+        min-height: auto;
+        padding: 100px 24px 56px;
+    }
+
+    .shoe-landing .shoe-journey__scene {
+        position: relative;
+        order: -1;
+        width: 100%;
+        height: min(72vw, 400px);
+    }
+
+    .shoe-landing .shoe-journey .shoe-3d-scene { inset: 0; }
+
+    .shoe-landing .shoe-journey__photo {
+        top: 50%;
+        right: 50%;
+        width: min(70vw, 340px);
+        transform: translate(50%, -50%) !important;
+    }
+
+    .shoe-landing .shoe-journey__copy {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        width: 100%;
+        opacity: 1;
+        transform: none;
+    }
+
+    .shoe-landing .shoe-journey__copy--story { margin-top: 4px; }
+    .shoe-landing .shoe-journey__copy--story h2 { font-size: clamp(40px, 8vw, 64px); }
+    .shoe-landing .shoe-journey__orbit,
+    .shoe-landing .shoe-journey__rail { display: none; }
+
+    .shoe-landing .shoe-journey__cue { position: static; margin-top: 4px; }
+    .shoe-landing .shoe-journey__word { font-size: clamp(120px, 34vw, 260px); opacity: .6; }
+    .shoe-landing .shoe-journey__aura--three { display: none; }
+}
+
+@media (max-width: 767px) {
+    .shoe-landing .shoe-journey__sticky { padding: 92px 20px 48px; gap: 24px; }
+    .shoe-landing .shoe-journey__scene { height: min(84vw, 320px); }
+    .shoe-landing .shoe-journey__copy--hero h1 { font-size: clamp(58px, 18vw, 88px); }
+    .shoe-landing .shoe-journey__copy--hero > p:not(.shoe-eyebrow):not(.shoe-journey__proof) { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shoe-landing .shoe-journey { height: auto; }
+
+    .shoe-landing .shoe-journey__sticky {
+        position: relative;
+        top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+        height: auto;
+        min-height: 100svh;
+        padding: 120px 24px 64px;
+    }
+
+    .shoe-landing .shoe-journey__scene {
+        position: relative;
+        order: -1;
+        width: 100%;
+        height: 420px;
+    }
+
+    .shoe-landing .shoe-journey__copy {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        width: 100%;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .shoe-landing .shoe-journey__orbit,
+    .shoe-landing .shoe-journey__rail,
+    .shoe-landing .shoe-journey__cue { display: none; }
+
+    .shoe-landing .shoe-journey__word,
+    .shoe-landing .shoe-journey__aura,
+    .shoe-landing .shoe-journey__photo { transform: none !important; }
+    .shoe-landing .shoe-journey .shoe-3d-scene canvas { animation: none; }
+}
+
+
+/* =====================================================================
+ * FULL-PAGE SCROLL / PARALLAX PASS  (desktop-first)
+ * Layered on top of the original landing styles.
+ * ===================================================================== */
+
+/* ---------- Footer: full-bleed, readable on dark ---------- */
+.shoe-landing .shoe-footer {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1.7fr .85fr .85fr;
+    gap: 48px;
+    padding: 88px max(24px, calc((100vw - 1200px) / 2)) 32px;
+    background: var(--ink);
+    color: rgba(242, 235, 208, .66);
+}
+.shoe-footer .shoe-wordmark { color: var(--paper); font-size: 22px; }
+.shoe-footer .shoe-wordmark span { color: var(--brass); }
+.shoe-footer__brand p { max-width: 260px; color: rgba(242, 235, 208, .58); }
+.shoe-footer nav a { color: rgba(242, 235, 208, .72); }
+.shoe-footer nav a:hover { color: var(--paper); }
+.shoe-footer nav a:after { background: var(--brass); }
+.shoe-footer nav h2 { color: var(--brass) !important; }
+.shoe-footer__legal { color: rgba(242, 235, 208, .48); border-top-color: rgba(242, 235, 208, .16); }
+.shoe-footer__legal a { color: rgba(242, 235, 208, .7); }
+
+/* ---------- Editorial blockquote reset (AdminLTE leaks a blue bar) ---------- */
+.shoe-editorial blockquote {
+    margin: 28px 0 18px;
+    padding: 0;
+    border: 0;
+    border-left: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.shoe-editorial blockquote:before,
+.shoe-editorial blockquote:after { content: none; }
+
+/* ---------- Proof strip: slow marquee ---------- */
+.shoe-landing .shoe-proof { padding: 0; overflow: hidden; background: var(--ivory); border-block: 1px solid var(--line); }
+.shoe-landing .shoe-proof .shoe-proof__marquee { display: block; max-width: none; margin: 0; overflow: hidden; }
+.shoe-proof__marquee { overflow: hidden; }
+.shoe-proof__track {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0;
+    max-width: none;
+    margin: 0;
+    width: max-content;
+    animation: shoe-proof-scroll 46s linear infinite;
+}
+.shoe-landing .shoe-proof .shoe-proof__track { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 0; max-width: none; margin: 0; }
+.shoe-proof__track span {
+    display: inline-flex;
+    align-items: center;
+    gap: 26px;
+    padding: 18px 34px;
+    font: 10px 'DM Mono', monospace;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.shoe-proof__track span:after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--brass);
+}
+.shoe-proof:hover .shoe-proof__track { animation-play-state: paused; }
+@keyframes shoe-proof-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ---------- Journey orbit labels: recede behind the story chapter ---------- */
+.shoe-journey__orbit { opacity: calc(1 - var(--story-opacity, 0) * 3); transition: opacity 140ms linear; }
+.shoe-journey__orbit-label { pointer-events: none; }
+
+/* ---------- Journey rail: chapter crossfade ---------- */
+.shoe-journey__rail-label { position: relative; display: inline-block; min-width: 66px; text-align: right; }
+.shoe-journey__rail-label b { position: absolute; inset: 0; font-weight: 400; transition: opacity 260ms ease; }
+.shoe-journey__rail-a { opacity: calc(1 - var(--story-opacity, 0)); }
+.shoe-journey__rail-b { opacity: var(--story-opacity, 0); }
+
+/* ---------- Collection: pinned horizontal rail ---------- */
+.shoe-collection-rail { position: relative; height: 250vh; border-bottom: 1px solid var(--line); }
+.shoe-collection-rail__sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(260px, .62fr) minmax(0, 1.38fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+    width: min(100% - 48px, 1240px);
+    margin: auto;
+    padding-block: 96px;
+    overflow: hidden;
+}
+.shoe-collection-rail__intro { position: relative; z-index: 2; max-width: 390px; }
+.shoe-collection-rail__intro .shoe-eyebrow { margin-bottom: 22px; }
+.shoe-collection-rail__intro h2 {
+    margin: 0 0 24px;
+    color: var(--ink);
+    font: 400 clamp(48px, 5.4vw, 78px)/.9 'Playfair Display', Georgia, serif;
+    letter-spacing: -.05em;
+}
+.shoe-collection-rail__intro h2 em { color: var(--leather); font-style: italic; }
+.shoe-collection-rail__intro > p:not(.shoe-eyebrow) { max-width: 320px; margin-bottom: 24px; color: var(--moss); }
+.shoe-collection-rail__hint {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 46px;
+    color: var(--moss);
+    font: 10px 'DM Mono', monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+.shoe-collection-rail__hint i { position: relative; width: 64px; height: 1px; overflow: hidden; background: var(--line); }
+.shoe-collection-rail__hint i:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--leather);
+    transform-origin: left;
+    animation: rail-hint 2.6s cubic-bezier(.2, .8, .2, 1) infinite;
+}
+@keyframes rail-hint { 0% { transform: scaleX(0); } 48% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: 0; } }
+.shoe-collection-rail__viewport { position: relative; z-index: 1; overflow: hidden; }
+.shoe-collection-rail__track {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(20px, 2.4vw, 36px);
+    width: max-content;
+    padding-block: 16px;
+    will-change: transform;
+}
+.shoe-collection-rail__track .shoe-product { flex: 0 0 clamp(300px, 31vw, 410px); }
+.shoe-collection-rail__track .shoe-product--offset { margin-top: 64px; }
+.shoe-collection-rail__track .shoe-product__photo { aspect-ratio: 1 / 1.14; }
+.shoe-collection-rail__end {
+    flex: 0 0 clamp(220px, 21vw, 290px);
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: var(--stone);
+    color: var(--ink);
+}
+.shoe-collection-rail__end span { color: var(--moss); font: 10px 'DM Mono', monospace; letter-spacing: .14em; text-transform: uppercase; }
+.shoe-collection-rail__end b { font: 400 26px/1.1 'Playfair Display', Georgia, serif; letter-spacing: -.03em; }
+.shoe-collection-rail__end b i { display: inline-block; margin-left: 8px; transition: transform 240ms cubic-bezier(.2, .9, .3, 1.2); }
+.shoe-collection-rail__end:hover b i { transform: translateX(6px); }
+
+/* ---------- Gallery: two opposing scroll rows ---------- */
+.shoe-gallery__rows {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    display: grid;
+    gap: 20px;
+    overflow: hidden;
+    padding-block: 8px;
+}
+.shoe-gallery__row { display: flex; gap: 16px; width: max-content; will-change: transform; }
+.shoe-gallery__row--b { padding-left: 140px; }
+.shoe-gallery__row .shoe-gallery__image {
+    flex: 0 0 clamp(180px, 18vw, 268px);
+    height: clamp(240px, 24vw, 340px);
+    transform: none;
+}
+.shoe-gallery__row .shoe-gallery__image--1,
+.shoe-gallery__row .shoe-gallery__image--2,
+.shoe-gallery__row .shoe-gallery__image--3 { transform: none; }
+
+/* ---------- Ghost typography layers ---------- */
+.shoe-tagline, .shoe-process-story, .shoe-studio, .shoe-materials, .shoe-editorial, .shoe-newsletter, .shoe-final { position: relative; }
+.shoe-tagline, .shoe-process-story, .shoe-studio, .shoe-materials, .shoe-editorial, .shoe-newsletter, .shoe-final { overflow: clip; }
+.shoe-tagline__ghost,
+.shoe-materials__ghost,
+.shoe-editorial__ghost,
+.shoe-newsletter__ghost,
+.shoe-final__ghost,
+.shoe-process-story__ghost {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    white-space: nowrap;
+}
+.shoe-tagline__ghost {
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    font: 400 clamp(180px, 28vw, 420px)/1 'Playfair Display', Georgia, serif;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(96, 72, 72, .12);
+}
+.shoe-materials__ghost {
+    right: -2%;
+    top: -40px;
+    font: italic 400 clamp(140px, 20vw, 300px)/1 'Playfair Display', Georgia, serif;
+    color: rgba(96, 72, 72, .05);
+}
+.shoe-editorial__ghost {
+    left: -2%;
+    top: -70px;
+    font: 400 clamp(220px, 30vw, 460px)/1 'Playfair Display', Georgia, serif;
+    color: var(--brass);
+    opacity: .18;
+}
+.shoe-newsletter__ghost {
+    right: -6%;
+    bottom: -.25em;
+    font: italic 400 clamp(160px, 24vw, 360px)/1 'Playfair Display', Georgia, serif;
+    color: rgba(242, 235, 208, .05);
+}
+.shoe-final__ghost {
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    font: 400 clamp(200px, 30vw, 460px)/1 'Playfair Display', Georgia, serif;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(96, 72, 72, .14);
+}
+.shoe-process-story__ghost {
+    right: -3%;
+    top: 4%;
+    font: italic 400 clamp(150px, 20vw, 300px)/1 'Playfair Display', Georgia, serif;
+    color: rgba(96, 72, 72, .05);
+}
+.shoe-materials__head, .shoe-materials__grid,
+.shoe-editorial__quote, .shoe-journal,
+.shoe-newsletter > div, .shoe-newsletter form,
+.shoe-final > div,
+.shoe-process-story__content { position: relative; z-index: 1; }
+.shoe-process-story__visual { z-index: 1; }
+
+/* ---------- Studio: floating rings ---------- */
+.shoe-studio { isolation: isolate; }
+.shoe-studio__rings { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.shoe-studio__rings span { position: absolute; display: block; border: 1px solid rgba(96, 72, 72, .18); border-radius: 50%; }
+.shoe-studio__rings span:nth-child(1) { width: 640px; height: 640px; left: -240px; top: -200px; }
+.shoe-studio__rings span:nth-child(2) { width: 380px; height: 380px; right: -120px; bottom: -150px; border-color: rgba(240, 192, 72, .45); }
+.shoe-studio__title, .shoe-studio__stage { position: relative; z-index: 1; }
+
+/* ---------- Re-enable the final shoe mark with depth ---------- */
+.shoe-landing .shoe-final__mark {
+    display: block;
+    z-index: 0;
+    width: clamp(130px, 15vw, 220px);
+    left: 8%;
+    top: 22%;
+    color: var(--brass);
+    opacity: .85;
+}
+
+/* ---------- Responsive fallbacks ---------- */
+@media (max-width: 1023px) {
+    .shoe-collection-rail { height: auto; }
+    .shoe-collection-rail__sticky {
+        position: static;
+        height: auto;
+        display: block;
+        width: calc(100% - 48px);
+        padding-block: 88px;
+        overflow: visible;
+    }
+    .shoe-collection-rail__intro { max-width: none; }
+    .shoe-collection-rail__hint { display: none; }
+    .shoe-collection-rail__viewport { overflow: visible; margin-top: 40px; }
+    .shoe-collection-rail__track { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 16px; width: auto; transform: none !important; }
+    .shoe-collection-rail__track .shoe-product { flex: none; }
+    .shoe-collection-rail__track .shoe-product--offset { margin-top: 40px; }
+    .shoe-collection-rail__end { display: none; }
+    .shoe-gallery__rows { width: auto; margin: 0; overflow: visible; gap: 16px; }
+    .shoe-gallery__row { width: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; transform: none !important; }
+    .shoe-gallery__row--b { padding-left: 0; }
+    .shoe-gallery__row .shoe-gallery__image { flex: none; width: auto; height: 240px; }
+    .shoe-tagline__ghost, .shoe-final__ghost { font-size: 30vw; }
+    .shoe-editorial__ghost { display: none; }
+}
+@media (max-width: 767px) {
+    .shoe-landing .shoe-footer { grid-template-columns: 1fr 1fr; gap: 32px 24px; padding: 64px 24px 28px; }
+    .shoe-footer__brand { grid-column: 1 / -1; }
+    .shoe-gallery__row .shoe-gallery__image:nth-child(n + 7) { display: none; }
+    .shoe-collection-rail__sticky { padding-block: 72px; }
+    .shoe-collection-rail__intro h2 { font-size: 48px; }
+    .shoe-collection-rail__track { grid-template-columns: 1fr; }
+    .shoe-collection-rail__track .shoe-product--offset { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .shoe-collection-rail { height: auto; }
+    .shoe-collection-rail__sticky { position: static; height: auto; display: block; width: calc(100% - 48px); padding-block: 88px; overflow: visible; }
+    .shoe-collection-rail__viewport { overflow: visible; margin-top: 40px; }
+    .shoe-collection-rail__track { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 16px; width: auto; transform: none !important; }
+    .shoe-collection-rail__track .shoe-product { flex: none; }
+    .shoe-collection-rail__track .shoe-product--offset { margin-top: 40px; }
+    .shoe-gallery__rows { width: auto; margin: 0; overflow: visible; }
+    .shoe-gallery__row { width: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; transform: none !important; }
+    .shoe-gallery__row--b { padding-left: 0; }
+    .shoe-gallery__row .shoe-gallery__image { flex: none; width: auto; height: 240px; }
+    .shoe-proof__track { animation: none; }
+    .shoe-collection-rail__hint { display: none; }
+}
+
+/* ---------- Clean pass: warm paper, quieter scale ---------- */
+.shoe-landing {
+    --paper: #f3eee1;
+    --ivory: #fbf8f0;
+    --stone: #e9e3d5;
+    --ink: #2e2f24;
+    --body: #3a302a;
+    --leather: #5b4744;
+    --brass: #e3b552;
+    --moss: #64634f;
+    --line: rgba(46, 47, 36, .13);
+    --espresso: #3a2d27;
+    background: var(--paper);
+}
+
+.shoe-landing::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23grain)' opacity='0.5'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+    opacity: .045;
+}
+
+.shoe-landing .shoe-header { background: rgba(243, 238, 225, .96); }
+.shoe-landing .shoe-journey__orbit-label { background: rgba(243, 238, 225, .86); }
+.shoe-landing .shoe-journey__photo .shoe-media { width: 100%; height: 100%; }
+
+.shoe-landing .shoe-newsletter {
+    border-top: 1px solid var(--line);
+    background: var(--stone);
+    color: var(--body);
+}
+.shoe-landing .shoe-newsletter h2 { color: var(--ink); font-size: clamp(40px, 4.8vw, 64px); line-height: .94; }
+.shoe-landing .shoe-newsletter h2 em { color: var(--leather); }
+.shoe-landing .shoe-newsletter .shoe-eyebrow { color: var(--leather); }
+.shoe-landing .shoe-newsletter label { color: var(--moss); }
+.shoe-landing .shoe-newsletter input {
+    border-color: var(--line);
+    background: rgba(255, 255, 255, .35);
+    color: var(--ink);
+}
+.shoe-landing .shoe-newsletter input::placeholder { color: var(--moss); }
+.shoe-landing .shoe-newsletter small { color: var(--moss); }
+.shoe-landing .shoe-newsletter .shoe-newsletter__error { color: #a34a2c; }
+.shoe-landing .shoe-newsletter .shoe-newsletter__success { color: #4c6338; }
+.shoe-landing .shoe-newsletter input[aria-invalid="true"] { border-color: #a34a2c; }
+.shoe-landing .shoe-newsletter__ghost { color: rgba(91, 71, 68, .045); }
+
+.shoe-landing .shoe-tagline__ghost {
+    font-size: clamp(150px, 22vw, 340px);
+    -webkit-text-stroke-color: rgba(91, 71, 68, .08);
+}
+.shoe-landing .shoe-materials__ghost {
+    font-size: clamp(120px, 16vw, 240px);
+    color: rgba(91, 71, 68, .035);
+}
+.shoe-landing .shoe-editorial__ghost { font-size: clamp(180px, 24vw, 380px); opacity: .11; }
+.shoe-landing .shoe-newsletter__ghost { font-size: clamp(130px, 19vw, 290px); }
+.shoe-landing .shoe-final__ghost {
+    font-size: clamp(160px, 24vw, 380px);
+    -webkit-text-stroke-color: rgba(91, 71, 68, .09);
+}
+.shoe-landing .shoe-process-story__ghost {
+    font-size: clamp(120px, 16vw, 240px);
+    color: rgba(91, 71, 68, .035);
+}
+.shoe-landing .shoe-studio__rings { opacity: .45; }
+
+@media (min-width: 768px) {
+    .shoe-landing .shoe-journey__word {
+        font-size: clamp(160px, 24vw, 380px);
+        -webkit-text-stroke-color: rgba(91, 71, 68, .09);
+    }
+    .shoe-landing .shoe-journey__copy--hero h1 {
+        max-width: 560px;
+        font-size: clamp(54px, 7.2vw, 104px);
+        line-height: .9;
+        letter-spacing: -.045em;
+    }
+    .shoe-landing .shoe-journey__copy--story h2 {
+        font-size: clamp(40px, 5.2vw, 76px);
+        line-height: .94;
+    }
+    .shoe-landing .shoe-collection h2,
+    .shoe-landing .shoe-studio h2,
+    .shoe-landing .shoe-gallery h2,
+    .shoe-landing .shoe-features h2,
+    .shoe-landing .shoe-final h2 {
+        font-size: clamp(40px, 5vw, 64px);
+        line-height: .98;
+    }
+    .shoe-landing .shoe-collection-rail__intro h2 {
+        font-size: clamp(36px, 4.4vw, 58px);
+        line-height: .96;
+    }
+    .shoe-landing .shoe-tagline__text {
+        max-width: 800px;
+        font-size: clamp(32px, 4.6vw, 64px);
+        line-height: 1.06;
+    }
+    .shoe-landing .shoe-process-story h2 {
+        font-size: clamp(38px, 4.8vw, 66px);
+        line-height: .96;
+    }
+    .shoe-landing .shoe-editorial blockquote { font-size: clamp(28px, 3.4vw, 42px); }
+    .shoe-landing .shoe-journey__orbit-label { padding: 8px 11px; font-size: 9px; }
+    .shoe-landing .shoe-journey__copy--story { width: min(40vw, 490px); }
+    .shoe-landing .shoe-journey__copy--story > p:not(.shoe-eyebrow) { max-width: 340px; }
+    .shoe-landing .shoe-gallery__row .shoe-gallery__image {
+        flex: 0 0 clamp(160px, 16vw, 240px);
+        height: clamp(210px, 21vw, 300px);
+    }
+    .shoe-landing .shoe-gallery__head { margin-bottom: 48px; }
+}
+
+@media (min-width: 1024px) {
+    .shoe-landing .shoe-collection-rail { height: 230vh; }
+    .shoe-landing .shoe-collection-rail__track .shoe-product { flex: 0 0 clamp(280px, 27vw, 370px); }
+    .shoe-landing .shoe-collection-rail__track .shoe-product--offset { margin-top: 52px; }
+    .shoe-landing .shoe-collection-rail__end { flex: 0 0 clamp(200px, 18vw, 250px); min-height: 380px; }
+    .shoe-landing .shoe-studio__stage { height: 460px; }
+    .shoe-landing .shoe-process-story__visual { height: 500px; }
+}

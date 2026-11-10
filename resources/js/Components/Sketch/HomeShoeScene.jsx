@@ -4,6 +4,9 @@ import { Center, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
 const MODEL_URL = '/assets/3d-models/leather-boot-home.glb';
+const BASE_ROTATION_Y = -0.7;
+const MODEL_SCALE = 1.3;
+const HOME_POSITION_X = 0.78;
 
 function ShoeModel({ progressRef, pointerRef, onReady }) {
     const { scene } = useGLTF(MODEL_URL);
@@ -40,16 +43,24 @@ function ShoeModel({ progressRef, pointerRef, onReady }) {
         const pointer = pointerRef?.current ?? { x: 0, y: 0 };
         const elapsed = state.clock.elapsedTime;
         const damping = 1 - Math.pow(0.001, Math.min(delta, 0.05));
-        const targetY = -0.7 + progress * Math.PI * 1.6 + pointer.x * 0.26 + Math.sin(elapsed * 0.32) * 0.035;
-        const targetX = 0.08 + pointer.y * 0.14 + Math.sin(elapsed * 0.44) * 0.018;
+        // Travel right -> centre -> left across the pinned journey, with a
+        // shallow arc so the path reads diagonal rather than a flat slide.
+        const eased = progress * progress * (3 - 2 * progress);
+        const travelX = HOME_POSITION_X - eased * 1.9;
+        const arcY = 0.02 - Math.sin(progress * Math.PI) * 0.14;
+        const targetPosX = travelX + pointer.x * 0.12;
+        const targetPosY = arcY - pointer.y * 0.08 + Math.sin(elapsed * 0.5) * 0.012;
+        group.position.x += (targetPosX - group.position.x) * damping;
+        group.position.y += (targetPosY - group.position.y) * damping;
+        const targetY = BASE_ROTATION_Y + progress * Math.PI * 2.3 + pointer.x * 0.22;
+        const targetX = 0.08 + pointer.y * 0.12 + Math.sin(elapsed * 0.4) * 0.012;
         group.rotation.y += (targetY - group.rotation.y) * damping;
         group.rotation.x += (targetX - group.rotation.x) * damping;
-        group.position.y = -0.08 + Math.sin(elapsed * 0.7) * 0.022 - progress * 0.05;
     });
 
-    return <group ref={pivot} rotation={[0.08, -0.7, 0]}>
+    return <group ref={pivot} position={[HOME_POSITION_X, 0.02, 0]} rotation={[0.08, BASE_ROTATION_Y, 0]}>
         <Center>
-            <group scale={1.3}>
+            <group scale={MODEL_SCALE}>
                 <primitive object={model} />
             </group>
         </Center>
@@ -60,9 +71,9 @@ function CameraRig({ progressRef }) {
     const { camera } = useThree();
     useFrame(() => {
         const progress = progressRef?.current ?? 0;
-        camera.position.z = 3.15 - progress * 0.2;
-        camera.position.y = 0.28 + progress * 0.12;
-        camera.lookAt(0, 0.03, 0);
+        camera.position.z = 3.35 - Math.sin(progress * Math.PI) * 0.15;
+        camera.position.y = 0.18 + progress * 0.05;
+        camera.lookAt(0, 0, 0);
     });
     return null;
 }
@@ -95,7 +106,7 @@ export default function HomeShoeScene({ progressRef, onReady }) {
         <Canvas
             dpr={[1, 1.5]}
             frameloop={visible ? 'always' : 'never'}
-            camera={{ position: [0, 0.28, 3.15], fov: 30, near: 0.01, far: 60 }}
+            camera={{ position: [0, 0.18, 3.35], fov: 30, near: 0.01, far: 60 }}
             gl={{
                 alpha: true,
                 antialias: true,

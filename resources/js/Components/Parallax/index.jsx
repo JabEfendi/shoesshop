@@ -95,6 +95,76 @@ export function useParallax(speed = 0.2, opts = {}) {
     return ref;
 }
 
+/**
+ * usePointerParallax — writes smoothed `--pointer-x` / `--pointer-y` values
+ * (range -1..1) onto the target element so CSS layers can drift at different
+ * depths without re-rendering React. Gated to fine pointers and full motion.
+ *
+ * @param {object} opts { targetRef, max, damping }
+ */
+export function usePointerParallax(opts = {}) {
+    const { targetRef = null, max = 1, damping = 0.14 } = opts;
+    const fallback = useRef(null);
+
+    useEffect(() => {
+        const el = targetRef?.current || fallback.current;
+        if (!el || typeof window === 'undefined') return undefined;
+
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+        if (motion.matches || !fine.matches) return undefined;
+
+        let frame = 0;
+        let curX = 0;
+        let curY = 0;
+        let targetX = 0;
+        let targetY = 0;
+
+        const tick = () => {
+            curX += (targetX - curX) * damping;
+            curY += (targetY - curY) * damping;
+            el.style.setProperty('--pointer-x', (curX * max).toFixed(4));
+            el.style.setProperty('--pointer-y', (curY * max).toFixed(4));
+            if (Math.abs(targetX - curX) > 0.0005 || Math.abs(targetY - curY) > 0.0005) {
+                frame = window.requestAnimationFrame(tick);
+            } else {
+                frame = 0;
+            }
+        };
+
+        const schedule = () => {
+            if (!frame) frame = window.requestAnimationFrame(tick);
+        };
+
+        const onMove = (event) => {
+            targetX = Math.max(-1, Math.min(1, (event.clientX / window.innerWidth) * 2 - 1));
+            targetY = Math.max(-1, Math.min(1, (event.clientY / window.innerHeight) * 2 - 1));
+            schedule();
+        };
+
+        const onLeave = () => {
+            targetX = 0;
+            targetY = 0;
+            schedule();
+        };
+
+        window.addEventListener('pointermove', onMove, { passive: true });
+        document.documentElement.addEventListener('pointerleave', onLeave);
+        window.addEventListener('blur', onLeave);
+
+        return () => {
+            window.removeEventListener('pointermove', onMove);
+            document.documentElement.removeEventListener('pointerleave', onLeave);
+            window.removeEventListener('blur', onLeave);
+            if (frame) window.cancelAnimationFrame(frame);
+            el.style.removeProperty('--pointer-x');
+            el.style.removeProperty('--pointer-y');
+        };
+    }, [targetRef, max, damping]);
+
+    return fallback;
+}
+
 /** A normal-flow layer, with a stable parent for measuring scroll movement. */
 export function ParallaxElement({ children, speed = 0.12, max = 90, className = '', ...rest }) {
     const ref = useParallax(speed, { max });
@@ -299,4 +369,4 @@ export function Marquee({ items = [], className = '' }) {
     );
 }
 
-export default { useParallax, ParallaxLayer, ParallaxImage, Reveal, Hero, SectionHeading, Marquee };
+export default { useParallax, usePointerParallax, ParallaxLayer, ParallaxImage, Reveal, Hero, SectionHeading, Marquee };

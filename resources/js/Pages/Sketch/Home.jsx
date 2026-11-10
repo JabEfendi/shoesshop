@@ -1,12 +1,15 @@
 import { Head, Link } from '@inertiajs/react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import '../../../css/home.css';
-import { useParallax } from '../../Components/Parallax';
+import { useParallax, usePointerParallax } from '../../Components/Parallax';
+import { useHorizontalRail, usePageParallax } from '../../lib/usePageParallax';
 import { useLanguage } from '../../lib/i18n';
 
 const HomeShoeScene = lazy(() => import('../../Components/Sketch/HomeShoeScene'));
 
-function useHeroProgress(sectionRef, progressRef) {
+const clamp01 = (value) => Math.max(0, Math.min(1, value));
+
+function useJourneyProgress(sectionRef, stickyRef, progressRef) {
     useEffect(() => {
         const el = sectionRef.current;
         if (!el) return undefined;
@@ -14,15 +17,22 @@ function useHeroProgress(sectionRef, progressRef) {
         const update = () => {
             frame = 0;
             const rect = el.getBoundingClientRect();
-            if (rect.bottom < -window.innerHeight || rect.top > window.innerHeight * 1.5) return;
-            const travel = Math.max(1, rect.height - window.innerHeight);
-            const progress = Math.max(0, Math.min(1, -rect.top / travel));
-            el.style.setProperty('--hero-y-xs', `${(-progress * 8).toFixed(1)}px`);
-            el.style.setProperty('--hero-y-sm', `${(-progress * 16).toFixed(1)}px`);
-            el.style.setProperty('--hero-y-md', `${(progress * 24).toFixed(1)}px`);
-            el.style.setProperty('--hero-y-lg', `${(-progress * 32).toFixed(1)}px`);
-            el.style.setProperty('--hero-copy-opacity', Math.max(0.72, 1 - progress * 0.24).toFixed(3));
+            const travel = Math.max(1, el.offsetHeight - window.innerHeight);
+            const progress = clamp01(-rect.top / travel);
             if (progressRef) progressRef.current = progress;
+
+            const host = stickyRef.current;
+            if (!host) return;
+            const story = clamp01((progress - 0.56) * 3.4);
+            host.style.setProperty('--journey', progress.toFixed(4));
+            host.style.setProperty('--hero-opacity', clamp01(1 - progress * 2.7).toFixed(3));
+            host.style.setProperty('--hero-y', `${(-progress * 90).toFixed(1)}px`);
+            host.style.setProperty('--story-opacity', story.toFixed(3));
+            host.style.setProperty('--story-y', `${((1 - story) * 44).toFixed(1)}px`);
+            host.style.setProperty('--world-x', `${(-progress * 20).toFixed(2)}vw`);
+            host.style.setProperty('--aura-a', `${(-progress * 120).toFixed(1)}px`);
+            host.style.setProperty('--aura-b', `${(progress * 80).toFixed(1)}px`);
+            host.style.setProperty('--photo-x', `${(-progress * 42).toFixed(2)}vw`);
         };
         const onScroll = () => {
             if (!frame) frame = window.requestAnimationFrame(update);
@@ -35,7 +45,7 @@ function useHeroProgress(sectionRef, progressRef) {
             window.removeEventListener('resize', onScroll);
             if (frame) window.cancelAnimationFrame(frame);
         };
-    }, [sectionRef, progressRef]);
+    }, [sectionRef, stickyRef, progressRef]);
 }
 
 function canRenderWebGL() {
@@ -78,6 +88,7 @@ const NAVIGATION = [
 ];
 
 const TAGLINE = 'Made by hand, worn for years, repaired to keep going.';
+const PROOF = ['Full grain', 'Goodyear welt', 'Handmade in Indonesia', 'Re solable'];
 
 function ShoeMark({ className = '' }) {
     return <svg className={`shoe-mark ${className}`} viewBox="0 0 118 72" aria-hidden="true"><path d="M18 12c12 3 18 11 25 26 9 17 27 18 43 20 15 2 23 7 23 15H13C3 73 1 66 5 58l8-16c3-7 2-17 5-30Z" fill="currentColor" /><path d="M27 23c7 3 12 8 17 17M45 20c7 4 13 10 17 19M63 30c6 3 12 7 16 12" fill="none" stroke="#f2ebd0" strokeWidth="3" strokeLinecap="round" /></svg>;
@@ -190,8 +201,66 @@ function Header() {
     </header>;
 }
 
-function ParallaxImage({ src, alt, className, speed = .08, eager = false }) {
-    const layer = useParallax(speed, { max: 32, cover: true });
+function HeroJourney({ boot, t, hero3D, sceneReady, onReady, progressRef }) {
+    const sectionRef = useRef(null);
+    const stickyRef = useRef(null);
+    usePointerParallax({ targetRef: stickyRef });
+    useJourneyProgress(sectionRef, stickyRef, progressRef);
+
+    const story = DEPTH_CHAPTERS[0];
+    const titleLines = String(t.home.title).split('\n');
+
+    return <section ref={sectionRef} className="shoe-journey" aria-labelledby="hero-title">
+        <div ref={stickyRef} className="shoe-journey__sticky">
+            <div className="shoe-journey__bg" aria-hidden="true">
+                <span className="shoe-journey__word">walk on</span>
+                <span className="shoe-journey__aura shoe-journey__aura--one" />
+                <span className="shoe-journey__aura shoe-journey__aura--two" />
+                <span className="shoe-journey__aura shoe-journey__aura--three" />
+            </div>
+
+            <div className={`shoe-journey__scene${sceneReady ? ' is-live' : ''}`} aria-hidden="true">
+                {boot && <div className="shoe-journey__photo"><ParallaxImage eager speed={.05} className="shoe-media" src={boot.image} alt={boot.name} /></div>}
+                {hero3D && <Suspense fallback={null}><HomeShoeScene progressRef={progressRef} onReady={onReady} /></Suspense>}
+            </div>
+
+            <div className="shoe-journey__copy shoe-journey__copy--hero">
+                <p className="shoe-eyebrow">{t.home.eyebrow}</p>
+                <h1 id="hero-title">{titleLines.map((line, index) => <span key={`${line}-${index}`}>{line}</span>)}</h1>
+                <p>{t.home.body}</p>
+                <div className="shoe-actions"><Link href="/sketch/shop" className="shoe-button shoe-button--primary">{t.home.shop} <span aria-hidden="true">&rarr;</span></Link><Link href="/sketch/custom" className="shoe-button shoe-button--secondary">{t.home.studio}</Link></div>
+                <p className="shoe-journey__proof">Full grain leather · Goodyear welted · Re solable</p>
+            </div>
+
+            <div className="shoe-journey__copy shoe-journey__copy--story" aria-live="polite">
+                <p className="shoe-eyebrow">{story.kicker}</p>
+                <h2 id="journey-story-title">{story.title.map((line) => <span key={line}>{line}</span>)}</h2>
+                <p>{story.body}</p>
+                <span className="shoe-journey__tag">{story.tag}</span>
+            </div>
+
+            <div className="shoe-journey__orbit" aria-hidden="true">
+                <span className="shoe-journey__orbit-label shoe-journey__orbit-label--a">full grain</span>
+                <span className="shoe-journey__orbit-label shoe-journey__orbit-label--b">goodyear welt</span>
+                <span className="shoe-journey__orbit-label shoe-journey__orbit-label--c">re solable</span>
+                <span className="shoe-journey__orbit-label shoe-journey__orbit-label--d">made in indonesia</span>
+            </div>
+
+            <div className="shoe-journey__rail" aria-hidden="true">
+                <span className="shoe-journey__rail-bar"><i /></span>
+                <span className="shoe-journey__rail-label">
+                    <b className="shoe-journey__rail-a">01 / 02</b>
+                    <b className="shoe-journey__rail-b">02 / 02</b>
+                </span>
+            </div>
+
+            <a href="#collection" className="shoe-journey__cue">find your pair <span aria-hidden="true">&darr;</span></a>
+        </div>
+    </section>;
+}
+
+function ParallaxImage({ src, alt, className, speed = .08, zoom = 0, eager = false }) {
+    const layer = useParallax(speed, { max: 32, cover: true, scale: zoom });
     return <div className={className}><div ref={layer} className="shoe-media__layer"><img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" /></div></div>;
 }
 
@@ -200,12 +269,61 @@ const GALLERY_DRIFT = [0.06, -0.045, 0.055, -0.06, 0.04];
 
 function ProductCard({ model, index }) {
     const drift = useParallax(PRODUCT_DRIFT[index % PRODUCT_DRIFT.length], { max: 26, cover: true });
-    return <article className={`shoe-product shoe-product--${index % 2 ? 'offset' : 'base'}`}><Link href={`/sketch/shop/${model.slug}`} className="shoe-product__photo"><div ref={drift} className="shoe-product__layer"><img src={model.image} alt={model.name} loading="lazy" decoding="async" /></div><span>0{index + 1}</span><b aria-hidden="true">&rarr;</b></Link><div className="shoe-product__copy"><p>{model.type === 'casual' ? 'Daily casual' : 'Smart formal'}</p><h3>{model.name}</h3><Link href={`/sketch/custom/${model.slug}`}>Customize this pair <span aria-hidden="true">&rarr;</span></Link></div></article>;
+    return <article className={`shoe-product shoe-product--${index % 2 ? 'offset' : 'base'}`}><Link href={`/sketch/shop/${model.slug}`} className="shoe-product__photo"><div ref={drift} className="shoe-product__layer"><img src={model.image} alt={model.name} loading="lazy" fetchPriority="low" decoding="async" /></div><span>0{index + 1}</span><b aria-hidden="true">&rarr;</b></Link><div className="shoe-product__copy"><p>{model.type === 'casual' ? 'Daily casual' : 'Smart formal'}</p><h3>{model.name}</h3><Link href={`/sketch/custom/${model.slug}`}>Customize this pair <span aria-hidden="true">&rarr;</span></Link></div></article>;
 }
 
 function GalleryFigure({ src, alt, index }) {
     const drift = useParallax(GALLERY_DRIFT[index % GALLERY_DRIFT.length], { max: 30, cover: true });
-    return <figure className={`shoe-gallery__image shoe-gallery__image--${index % 5}`}><div ref={drift} className="shoe-gallery__layer"><img src={src} alt={alt} loading="lazy" decoding="async" /></div></figure>;
+    return <figure className={`shoe-gallery__image shoe-gallery__image--${index % 5}`}><div ref={drift} className="shoe-gallery__layer"><img src={src} alt={alt} loading="lazy" fetchPriority="low" decoding="async" /></div></figure>;
+}
+
+const DEPTH_CHAPTERS = [
+    {
+        kicker: 'the upper',
+        tag: 'full grain leather',
+        title: ['Grain that', 'ages with you.'],
+        body: 'Every panel is cut so the leather keeps its character, softening into a patina that is only yours.',
+    },
+    {
+        kicker: 'the welt',
+        tag: 'goodyear welt',
+        title: ['Stitched to', 'outlast trends.'],
+        body: 'A stitched welt joins upper and sole without glue, so the pair can be opened, repaired, and worn again.',
+    },
+    {
+        kicker: 'the sole',
+        tag: 're-solable',
+        title: ['Made to keep', 'walking on.'],
+        body: 'When the sole wears thin, it is replaced rather than thrown away. One pair, many seasons.',
+    },
+];
+
+function CollectionRail({ models }) {
+    const sectionRef = useRef(null);
+    const trackRef = useRef(null);
+    const viewportRef = useRef(null);
+    useHorizontalRail(sectionRef, trackRef, viewportRef);
+
+    return <section id="collection" ref={sectionRef} className="shoe-collection-rail" aria-labelledby="collection-title">
+        <div className="shoe-collection-rail__sticky">
+            <div className="shoe-collection-rail__intro" data-reveal>
+                <p className="shoe-eyebrow">one shoe, many lives</p>
+                <h2 id="collection-title">Start with<br /><em>your silhouette.</em></h2>
+                <p>Five grounded forms for the commute, the weekend, and every plan in between.</p>
+                <Link href="/sketch/shop" className="shoe-text-link">View all preset pairs <span aria-hidden="true">&rarr;</span></Link>
+                <span className="shoe-collection-rail__hint" aria-hidden="true"><i />Scroll to move through the line</span>
+            </div>
+            <div ref={viewportRef} className="shoe-collection-rail__viewport">
+                <div ref={trackRef} className="shoe-collection-rail__track">
+                    {models.map((model, index) => <ProductCard key={model.slug} model={model} index={index} />)}
+                    <Link href="/sketch/shop" className="shoe-collection-rail__end">
+                        <span>All pairs</span>
+                        <b>View the full collection <i aria-hidden="true">&rarr;</i></b>
+                    </Link>
+                </div>
+            </div>
+        </div>
+    </section>;
 }
 
 function TaglineReveal() {
@@ -230,7 +348,8 @@ function TaglineReveal() {
     }, []);
 
     const words = TAGLINE.split(' ');
-    return <section className={`shoe-tagline${active ? ' is-on' : ''}`} aria-label="SHOESHOP.ID promise">
+    return <section className={`shoe-tagline${active ? ' is-on' : ''}`} aria-label="SHOESHOP.ID promise" data-drift-scope>
+        <span className="shoe-tagline__ghost" aria-hidden="true" data-drift="90" data-drift-axis="x">walk on</span>
         <div ref={ref} className="shoe-tagline__inner">
             <p className="shoe-eyebrow">the long walk</p>
             <p className="shoe-tagline__text">{words.map((word, index) => <span key={word + index} className="shoe-tagline__word" style={{ '--i': index }}>{word}{index < words.length - 1 ? ' ' : ''}</span>)}</p>
@@ -255,7 +374,8 @@ function Newsletter() {
 
     const describedBy = status === 'error' ? 'newsletter-error newsletter-help' : 'newsletter-help';
 
-    return <section className="shoe-newsletter" aria-labelledby="newsletter-title">
+    return <section className="shoe-newsletter" aria-labelledby="newsletter-title" data-drift-scope>
+        <span className="shoe-newsletter__ghost" aria-hidden="true" data-drift="80" data-drift-axis="x">walk on</span>
         <div data-reveal>
             <p className="shoe-eyebrow">stay close to the craft</p>
             <h2 id="newsletter-title">Notes for<br /><em>the long walk.</em></h2>
@@ -335,7 +455,8 @@ function FromMaterialToPair({ images }) {
 
     const activeImage = images[step] || images[0];
     const progress = (step + 1) / PROCESS_STEPS.length;
-    return <section ref={sectionRef} className="shoe-process-story" aria-labelledby="process-title">
+    return <section ref={sectionRef} className="shoe-process-story" aria-labelledby="process-title" data-drift-scope>
+        <span className="shoe-process-story__ghost" aria-hidden="true" data-drift="70">craft</span>
         <div className="shoe-process-story__visual">
             <div className="shoe-process__image"><img key={activeImage} src={activeImage} alt={`${PROCESS_STEPS[step][1]} stage of making a SHOESHOP.ID pair`} loading="lazy" decoding="async" /></div>
             <span className="shoe-process__stamp">SHOESHOP.ID<br />MADE IN INDONESIA</span>
@@ -354,19 +475,40 @@ function FromMaterialToPair({ images }) {
     </section>;
 }
 
+function GalleryRows({ items }) {
+    const rows = useMemo(() => {
+        const half = Math.ceil(items.length / 2);
+        return [items.slice(0, Math.min(7, half)), items.slice(half, half + 7)];
+    }, [items]);
+
+    return <section className="shoe-section shoe-gallery" aria-labelledby="gallery-title">
+        <div className="shoe-gallery__head" data-reveal>
+            <div><p className="shoe-eyebrow">the whole picture</p><h2 id="gallery-title">Every angle<br /><em>matters.</em></h2></div>
+            <p>The leather, the sole, the shape, the finish. These are the details that make a pair yours for longer.</p>
+        </div>
+        <div className="shoe-gallery__rows" role="region" aria-label="Product photo gallery">
+            <div className="shoe-gallery__row" data-gal-row="1">
+                {rows[0].map(({ src, alt }, index) => <GalleryFigure key={`${src}-${index}`} src={src} alt={alt} index={index} />)}
+            </div>
+            <div className="shoe-gallery__row shoe-gallery__row--b" data-gal-row="-1">
+                {rows[1].map(({ src, alt }, index) => <GalleryFigure key={`${src}-${index}`} src={src} alt={alt} index={index} />)}
+            </div>
+        </div>
+    </section>;
+}
+
 export default function Home({ models = [] }) {
     const { t } = useLanguage();
     const pageRef = useSectionReveal();
-    const heroRef = useRef(null);
+    usePageParallax(pageRef);
     const heroProgress = useRef(0);
     const hero3D = useHome3D();
     const [sceneReady, setSceneReady] = useState(false);
-    const ribbonTrack = useParallax(0.16, { max: 110, axis: 'x' });
-    useHeroProgress(heroRef, heroProgress);
 
     useEffect(() => {
         if (!hero3D) setSceneReady(false);
     }, [hero3D]);
+
     const galleryItems = useMemo(() => {
         const seen = new Set();
         const items = [];
@@ -379,16 +521,21 @@ export default function Home({ models = [] }) {
         });
         return items;
     }, [models]);
-    const gallery = useMemo(() => galleryItems.map((item) => item.src), [galleryItems]);
+
+    const processImages = useMemo(() => {
+        const boot = models.find((model) => model.slug === 'boots') || models[0];
+        if (!boot) return [];
+        const g = boot.gallery || [];
+        return [boot.image, g[0], g[2], g[4], g[3]].filter(Boolean);
+    }, [models]);
+
     const boot = models.find((model) => model.slug === 'boots') || models[0];
-    const chelsea = models.find((model) => model.slug === 'chelsea') || models[1];
-    const featureOne = models[2] || boot;
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const ogImage = boot?.image ? `${origin}${boot.image}` : '';
     return <div ref={pageRef} className="shoe-landing">
         <Head title="SHOESHOP.ID | Built for your everyday">
             <meta name="description" content="Explore ready-to-wear leather shoes or build your own pair in the SHOESHOP.ID 3D studio." />
-            <meta name="theme-color" content="#f2ebd0" />
+            <meta name="theme-color" content="#f3eee1" />
             <meta property="og:type" content="website" />
             <meta property="og:site_name" content="SHOESHOP.ID" />
             <meta property="og:title" content="SHOESHOP.ID | Built for your everyday" />
@@ -399,53 +546,78 @@ export default function Home({ models = [] }) {
         <a className="shoe-skip" href="#storefront-main">Skip to content</a>
         <Header />
         <main id="storefront-main" tabIndex={-1}>
-            <section ref={heroRef} className="shoe-hero shoe-hero--parallax" aria-labelledby="hero-title">
-                <div className="shoe-hero__sticky">
-                    <div className="shoe-hero__aura" aria-hidden="true">
-                        <span className="shoe-hero__aura-ring shoe-hero__aura-ring--one" />
-                        <span className="shoe-hero__aura-ring shoe-hero__aura-ring--two" />
-                        <span className="shoe-hero__aura-ring shoe-hero__aura-ring--three" />
+            <HeroJourney boot={boot} t={t} hero3D={hero3D} sceneReady={sceneReady} onReady={() => setSceneReady(true)} progressRef={heroProgress} />
+
+            <section className="shoe-proof" aria-label="SHOESHOP.ID values">
+                <div className="shoe-proof__marquee">
+                    <div className="shoe-proof__track">
+                        {PROOF.map((item) => <span key={item}>{item}</span>)}
+                        {PROOF.map((item) => <span key={`${item}-echo`} aria-hidden="true">{item}</span>)}
                     </div>
-                    <div className="shoe-hero__copy">
-                        <p className="shoe-eyebrow">{t.home.eyebrow}</p>
-                        <h1 id="hero-title">{String(t.home.title).split('\n').map((line, index) => <span className="shoe-hero__line" key={`${line}-${index}`}>{line}</span>)}</h1>
-                        <p>{t.home.body}</p>
-                        <div className="shoe-actions"><Link href="/sketch/shop" className="shoe-button shoe-button--primary">{t.home.shop} <span aria-hidden="true">&rarr;</span></Link><Link href="/sketch/custom" className="shoe-button shoe-button--secondary">{t.home.studio}</Link></div>
-                        <p className="shoe-hero__proof">Full-grain leather · Goodyear welted · Re-solable</p>
-                    </div>
-                    <div className={`shoe-hero__visual${sceneReady ? ' is-live' : ''}`}>
-                        <span className="shoe-hero__ring" aria-hidden="true" />
-                        <span className="shoe-hero__ground" aria-hidden="true" />
-                        <div className="shoe-hero__photo"><ParallaxImage eager speed={.055} className="shoe-media" src={boot?.image || '/assets/images/products/boots/boots.jpeg'} alt={boot?.name || 'Leather boots'} /></div>
-                        {hero3D && <Suspense fallback={null}><HomeShoeScene progressRef={heroProgress} onReady={() => setSceneReady(true)} /></Suspense>}
-                        <div className="shoe-hero__orbit" aria-hidden="true">
-                            <span className="shoe-hero__orbit-label shoe-hero__orbit-label--a">full grain</span>
-                            <span className="shoe-hero__orbit-label shoe-hero__orbit-label--b">goodyear welt</span>
-                            <span className="shoe-hero__orbit-label shoe-hero__orbit-label--c">re-solable</span>
-                            <span className="shoe-hero__orbit-label shoe-hero__orbit-label--d">made in indonesia</span>
-                        </div>
-                        <span className="shoe-hero__note">Built for your<br />everyday stride</span>
-                    </div>
-                    <a href="#collection" className="shoe-scroll-note">find your pair <span aria-hidden="true">&darr;</span></a>
                 </div>
             </section>
-            <section className="shoe-proof" aria-label="SHOESHOP.ID values"><div><span>FULL GRAIN</span><span>GOODYEAR WELT</span><span>HANDMADE IN INDONESIA</span><span>RE-SOLABLE</span></div></section>
-            <section className="shoe-ribbon" aria-hidden="true">
-                <div ref={ribbonTrack} className="shoe-ribbon__track">
-                    {['handmade in indonesia', 'goodyear welt', 'full-grain leather', 're-solable', 'handmade in indonesia', 'goodyear welt', 'full-grain leather', 're-solable'].map((label, index) => <span key={`${label}-${index}`}>{label}<i /></span>)}
-                </div>
-            </section>
-            <section id="collection" className="shoe-section shoe-collection" aria-labelledby="collection-title"><div className="shoe-collection__intro" data-reveal><p className="shoe-eyebrow">one shoe, many lives</p><h2 id="collection-title">Start with<br /><em>your silhouette.</em></h2><p>Five grounded forms for the commute, the weekend, and every plan in between.</p><Link href="/sketch/shop" className="shoe-text-link">View all preset pairs <span aria-hidden="true">&rarr;</span></Link></div><div className="shoe-collection__grid" data-reveal>{models.map((model, index) => <ProductCard key={model.slug} model={model} index={index} />)}</div></section>
+
+            <CollectionRail models={models} />
             <TaglineReveal />
-            <section className="shoe-studio" aria-labelledby="studio-title"><div className="shoe-studio__title" data-reveal><p className="shoe-eyebrow">try before it takes shape</p><h2 id="studio-title">Your pair,<br /><em>in 3D.</em></h2><p>Choose a silhouette first. The interactive model opens only inside the Custom Studio, once you are ready to make it yours.</p><Link href="/sketch/custom" className="shoe-button shoe-button--primary">Choose a model <span aria-hidden="true">&rarr;</span></Link></div><ParallaxImage speed={.07} className="shoe-studio__stage shoe-media" src={boot?.gallery?.[0] || boot?.image || '/assets/images/products/boots/front-side.jpeg'} alt={`Front view of ${boot?.name || 'leather boots'}`} /></section>
-            <section className="shoe-section shoe-gallery" aria-labelledby="gallery-title"><div className="shoe-gallery__head" data-reveal><div><p className="shoe-eyebrow">the whole picture</p><h2 id="gallery-title">Every angle<br /><em>matters.</em></h2></div><p>The leather, the sole, the shape, the finish. These are the details that make a pair yours for longer.</p></div><div className="shoe-gallery__track" role="region" aria-label="Product photo gallery" data-reveal>{galleryItems.map(({ src, alt }, index) => <GalleryFigure key={src} src={src} alt={alt} index={index} />)}</div></section>
-            <FromMaterialToPair images={gallery.slice(0, 5)} />
-            <section className="shoe-materials shoe-section" aria-labelledby="materials-title"><div className="shoe-materials__head" data-reveal><div><p className="shoe-eyebrow">choose your character</p><h2 id="materials-title">Material, <em>your way.</em></h2></div><p>Start with a finish that will age with you. Every choice is visible in the studio before you commit.</p></div><div className="shoe-materials__grid" data-reveal>{[['Cognac', '#a47148', 'Warm, already lived-in'], ['Espresso', '#3b2722', 'Deep and quietly formal'], ['Leather', '#604848', 'Soft contrast, strong presence'], ['Forest', '#3c4a3a', 'A grounded green note'], ['Brass', '#c9a24a', 'Small details, warm light'], ['Rust', '#a9502e', 'For a little street energy']].map(([name, color, desc]) => <Link key={name} href="/sketch/custom" className="shoe-material"><span className="shoe-material__swatch" style={{ backgroundColor: color }} /><span><b>{name}</b><small>{desc}</small></span><i aria-hidden="true">&rarr;</i></Link>)}</div></section>
-            <section className="shoe-section shoe-features" aria-label="SHOESHOP.ID craftsmanship"><article className="shoe-feature" data-reveal><div className="shoe-feature__copy"><p className="shoe-eyebrow">built from the ground up</p><h2>Closer to<br /><em>the craft.</em></h2><p>Good leather gets better with time. Strong construction means your favorite pair can keep earning its story.</p><Link href="/sketch/our-story" className="shoe-text-link">How we make them <span aria-hidden="true">&rarr;</span></Link></div><ParallaxImage speed={.09} className="shoe-feature__image shoe-media" src={featureOne?.gallery?.[1] || featureOne?.image || '/assets/images/products/pantofel/PANTOFEL.jpeg'} alt={`Detail of ${featureOne?.name || 'leather shoe'}`} /></article><article className="shoe-feature shoe-feature--reverse" data-reveal><div className="shoe-feature__copy"><p className="shoe-eyebrow">no almost-right pairs</p><h2>Details, in<br /><em>your hands.</em></h2><p>Choose leather, thread, sole, and finishing touches. The 3D view opens after selecting your preferred model.</p><Link href={`/sketch/custom/${chelsea?.slug || 'boots'}`} className="shoe-text-link">Customize a model <span aria-hidden="true">&rarr;</span></Link></div><ParallaxImage speed={.08} className="shoe-feature__3d shoe-media" src={chelsea?.gallery?.[0] || chelsea?.image || '/assets/images/products/chelsea-boots/front-side.jpeg'} alt={`Front view of ${chelsea?.name || 'Chelsea boots'}`} /></article></section>
-            <section className="shoe-editorial" aria-label="Stories and customer note"><div className="shoe-editorial__quote" data-reveal><p className="shoe-eyebrow">a note from the workshop</p><blockquote>“Handcrafted, not mass-produced.”</blockquote><cite>Made in Indonesia, designed for the everyday.</cite></div><div className="shoe-journal" data-reveal><p className="shoe-eyebrow">journal / field notes</p><Link href="/sketch/our-story"><span>01</span><b>How a shoe earns its patina</b><i>&rarr;</i></Link><Link href="/sketch/sizing"><span>02</span><b>Finding your fit without a fitting room</b><i>&rarr;</i></Link><Link href="/sketch/our-story"><span>03</span><b>Five stages behind every pair</b><i>&rarr;</i></Link></div></section>
+            <FromMaterialToPair images={processImages} />
+            <GalleryRows items={galleryItems} />
+
+            <section className="shoe-studio" aria-labelledby="studio-title" data-drift-scope>
+                <div className="shoe-studio__rings" aria-hidden="true">
+                    <span data-drift="70" />
+                    <span data-drift="-50" />
+                </div>
+                <div className="shoe-studio__title" data-reveal>
+                    <p className="shoe-eyebrow">try before it takes shape</p>
+                    <h2 id="studio-title">Your pair,<br /><em>in 3D.</em></h2>
+                    <p>Choose a silhouette first. The interactive model opens only inside the Custom Studio, once you are ready to make it yours.</p>
+                    <Link href="/sketch/custom" className="shoe-button shoe-button--primary">Choose a model <span aria-hidden="true">&rarr;</span></Link>
+                </div>
+                <ParallaxImage speed={.07} zoom={.1} className="shoe-studio__stage shoe-media" src={boot?.gallery?.[0] || boot?.image || '/assets/images/opt/boots/front-side.webp'} alt={`Front view of ${boot?.name || 'leather boots'}`} />
+            </section>
+
+            <section className="shoe-materials shoe-section" aria-labelledby="materials-title" data-drift-scope>
+                <span className="shoe-materials__ghost" aria-hidden="true" data-drift="80" data-drift-axis="x">finish</span>
+                <div className="shoe-materials__head" data-reveal>
+                    <div><p className="shoe-eyebrow">choose your character</p><h2 id="materials-title">Material, <em>your way.</em></h2></div>
+                    <p>Start with a finish that will age with you. Every choice is visible in the studio before you commit.</p>
+                </div>
+                <div className="shoe-materials__grid" data-reveal>{[['Cognac', '#a47148', 'Warm, already lived-in'], ['Espresso', '#3b2722', 'Deep and quietly formal'], ['Leather', '#604848', 'Soft contrast, strong presence'], ['Forest', '#3c4a3a', 'A grounded green note'], ['Brass', '#c9a24a', 'Small details, warm light'], ['Rust', '#a9502e', 'For a little street energy']].map(([name, color, desc]) => <Link key={name} href="/sketch/custom" className="shoe-material"><span className="shoe-material__swatch" style={{ backgroundColor: color }} /><span><b>{name}</b><small>{desc}</small></span><i aria-hidden="true">&rarr;</i></Link>)}</div>
+            </section>
+
+            <section className="shoe-editorial" aria-label="Stories and customer note" data-drift-scope>
+                <span className="shoe-editorial__ghost" aria-hidden="true" data-drift="60">“</span>
+                <div className="shoe-editorial__quote" data-reveal>
+                    <p className="shoe-eyebrow">a note from the workshop</p>
+                    <blockquote>“Handcrafted, not mass-produced.”</blockquote>
+                    <cite>Made in Indonesia, designed for the everyday.</cite>
+                </div>
+                <div className="shoe-journal" data-reveal>
+                    <p className="shoe-eyebrow">journal / field notes</p>
+                    <Link href="/sketch/our-story"><span>01</span><b>How a shoe earns its patina</b><i>&rarr;</i></Link>
+                    <Link href="/sketch/sizing"><span>02</span><b>Finding your fit without a fitting room</b><i>&rarr;</i></Link>
+                    <Link href="/sketch/our-story"><span>03</span><b>Five stages behind every pair</b><i>&rarr;</i></Link>
+                </div>
+            </section>
+
             <Newsletter />
-            <section className="shoe-final" aria-labelledby="final-title"><ShoeMark className="shoe-final__mark" /><div data-reveal><p className="shoe-eyebrow">your next pair starts here</p><h2 id="final-title">Make every<br /><em>step yours.</em></h2><Link href="/sketch/custom" className="shoe-button shoe-button--primary">Build in 3D <span aria-hidden="true">&rarr;</span></Link><p className="shoe-reassurance">See your choices and final price before checkout</p></div></section>
+
+            <section className="shoe-final" aria-labelledby="final-title" data-drift-scope>
+                <span className="shoe-final__ghost" aria-hidden="true" data-drift="70" data-drift-axis="x">walk</span>
+                <ShoeMark className="shoe-final__mark" />
+                <div data-reveal>
+                    <p className="shoe-eyebrow">your next pair starts here</p>
+                    <h2 id="final-title">Make every<br /><em>step yours.</em></h2>
+                    <Link href="/sketch/custom" className="shoe-button shoe-button--primary">Build in 3D <span aria-hidden="true">&rarr;</span></Link>
+                    <p className="shoe-reassurance">See your choices and final price before checkout</p>
+                </div>
+            </section>
         </main>
-        <footer className="shoe-footer"><div className="shoe-footer__brand"><Link className="shoe-wordmark" href="/sketch/home">SHOE<span>SHOP</span>.ID</Link><p>Daily casual leather.<br />A little more you.</p></div><nav aria-label="Shop links"><h2>Shop</h2><Link href="/sketch/shop">All presets</Link><Link href="/sketch/custom">3D Custom</Link><Link href="/sketch/cart">Your cart</Link></nav><nav aria-label="Information links"><h2>Know more</h2><Link href="/sketch/our-story">Our craft</Link><Link href="/sketch/sizing">Size guide</Link><Link href="/sketch/account/orders">Your orders</Link></nav><div className="shoe-footer__legal"><span>© {new Date().getFullYear()} SHOESHOP.ID</span><Link href="/sketch/home">Back to top &uarr;</Link></div></footer>
+        <footer className="shoe-footer">
+            <div className="shoe-footer__brand"><Link className="shoe-wordmark" href="/sketch/home">SHOE<span>SHOP</span>.ID</Link><p>Daily casual leather.<br />A little more you.</p></div>
+            <nav aria-label="Shop links"><h2>Shop</h2><Link href="/sketch/shop">All presets</Link><Link href="/sketch/custom">3D Custom</Link><Link href="/sketch/cart">Your cart</Link></nav>
+            <nav aria-label="Information links"><h2>Know more</h2><Link href="/sketch/our-story">Our craft</Link><Link href="/sketch/sizing">Size guide</Link><Link href="/sketch/account/orders">Your orders</Link></nav>
+            <div className="shoe-footer__legal"><span>© {new Date().getFullYear()} SHOESHOP.ID</span><Link href="/sketch/home">Back to top &uarr;</Link></div>
+        </footer>
     </div>;
 }
