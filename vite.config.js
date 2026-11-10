@@ -64,7 +64,8 @@ const copyPublicAssets = {
     },
 };
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+    base: command === 'build' ? '/build/' : '/',
     plugins: [react(), copyPublicAssets],
     resolve: {
         alias: {
@@ -78,11 +79,6 @@ export default defineConfig({
         emptyOutDir: true,
         rollupOptions: {
             input: resolve('resources/js/app.jsx'),
-            output: {
-                manualChunks: {
-                    three: ['three', '@react-three/fiber', '@react-three/drei'],
-                },
-            },
         },
     },
-});
+}));
