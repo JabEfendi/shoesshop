@@ -106,6 +106,17 @@ Hasil probe route (Playwright headless):
 
 Semua route: tidak ada `pageerror`, tidak ada response ≥400, tidak ada overflow horizontal.
 
+Verifikasi dev server (Chrome headless + CDP, `http://localhost:5173`):
+
+| Route | Viewport | Hasil |
+|---|---|---|
+| `/sketch/home` | desktop 1440 | 3D canvas aktif, GSAP + HomeShoeScene termuat, 0 error |
+| `/sketch/home` | mobile 390 | tanpa canvas/GSAP/three, foto fallback termuat, 0 error |
+| `/sketch/shop`, `/sketch/custom`, `/sketch/our-story` | desktop | 0 error, tanpa 3D |
+| `/sketch/custom/boots` | desktop | canvas 3D aktif, 0 error |
+
+Semua request 200 (tidak ada 404 chunk), `scrollOverflowX = 0`, tidak ada gambar rusak. Satu warning React `fetchPriority` ditemukan lalu diperbaiki (pakai atribut lowercase `fetchpriority`).
+
 ---
 
 ## 5. Yang perlu dilanjutkan (prioritas)
