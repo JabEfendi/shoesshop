@@ -269,12 +269,12 @@ const GALLERY_DRIFT = [0.06, -0.045, 0.055, -0.06, 0.04];
 
 function ProductCard({ model, index }) {
     const drift = useParallax(PRODUCT_DRIFT[index % PRODUCT_DRIFT.length], { max: 26, cover: true });
-    return <article className={`shoe-product shoe-product--${index % 2 ? 'offset' : 'base'}`}><Link href={`/sketch/shop/${model.slug}`} className="shoe-product__photo"><div ref={drift} className="shoe-product__layer"><img src={model.image} alt={model.name} loading="lazy" fetchPriority="low" decoding="async" /></div><span>0{index + 1}</span><b aria-hidden="true">&rarr;</b></Link><div className="shoe-product__copy"><p>{model.type === 'casual' ? 'Daily casual' : 'Smart formal'}</p><h3>{model.name}</h3><Link href={`/sketch/custom/${model.slug}`}>Customize this pair <span aria-hidden="true">&rarr;</span></Link></div></article>;
+    return <article className={`shoe-product shoe-product--${index % 2 ? 'offset' : 'base'}`}><Link href={`/sketch/shop/${model.slug}`} className="shoe-product__photo"><div ref={drift} className="shoe-product__layer"><img src={model.image} alt={model.name} loading="lazy" fetchpriority="low" decoding="async" /></div><span>0{index + 1}</span><b aria-hidden="true">&rarr;</b></Link><div className="shoe-product__copy"><p>{model.type === 'casual' ? 'Daily casual' : 'Smart formal'}</p><h3>{model.name}</h3><Link href={`/sketch/custom/${model.slug}`}>Customize this pair <span aria-hidden="true">&rarr;</span></Link></div></article>;
 }
 
 function GalleryFigure({ src, alt, index }) {
     const drift = useParallax(GALLERY_DRIFT[index % GALLERY_DRIFT.length], { max: 30, cover: true });
-    return <figure className={`shoe-gallery__image shoe-gallery__image--${index % 5}`}><div ref={drift} className="shoe-gallery__layer"><img src={src} alt={alt} loading="lazy" fetchPriority="low" decoding="async" /></div></figure>;
+    return <figure className={`shoe-gallery__image shoe-gallery__image--${index % 5}`}><div ref={drift} className="shoe-gallery__layer"><img src={src} alt={alt} loading="lazy" fetchpriority="low" decoding="async" /></div></figure>;
 }
 
 const DEPTH_CHAPTERS = [
