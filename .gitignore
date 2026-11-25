@@ -50,6 +50,15 @@ bootstrap/cache/*.php
 /3d execute/iGibsonChallenge2021/
 /3d execute/trellis2-finetuning/
 
+# Aset/tool besar yang tidak perlu masuk repo (lihat docs/ASSETS.md).
+/scripts/tools/nodejs/
+/scripts/pylibs/
+/storage/tmp/
+/public/assets/evid/
+/public/assets/3d-models/*
+!/public/assets/3d-models/chelsea-boot-home.glb
+!/public/assets/3d-models/leather-boot-home.glb
+
 # Sementara tidak di-commit sampai token GitHub punya scope `workflow`.
 # Hapus baris ini setelah token diperbarui lalu `git add -f`.
 /.github/workflows/ci.yml
