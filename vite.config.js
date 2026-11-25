@@ -3,6 +3,10 @@ import { extname, resolve, sep } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// Vercel menetapkan env VERCEL=1. Build Laravel tetap ke public/build.
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const OUT_DIR = IS_VERCEL ? 'dist' : 'public/build';
+
 const copyPublicAssets = {
     name: 'copy-public-assets',
     configureServer(server) {
@@ -41,11 +45,11 @@ const copyPublicAssets = {
     },
     closeBundle() {
         const source = resolve('public/assets');
-        const destination = resolve('public/build/assets');
+        const destination = resolve(OUT_DIR, 'assets');
         const modelsSource = resolve('public/3d-assets');
-        const modelsDestination = resolve('public/build/3d-assets');
+        const modelsDestination = resolve(OUT_DIR, '3d-assets');
         const faviconSource = resolve('public/favicon.svg');
-        const faviconDestination = resolve('public/build/favicon.svg');
+        const faviconDestination = resolve(OUT_DIR, 'favicon.svg');
 
         if (existsSync(source)) {
             cpSync(source, destination, {
@@ -65,7 +69,7 @@ const copyPublicAssets = {
 };
 
 export default defineConfig(({ command }) => ({
-    base: command === 'build' ? '/build/' : '/',
+    base: IS_VERCEL ? '/' : command === 'build' ? '/build/' : '/',
     plugins: [react(), copyPublicAssets],
     resolve: {
         alias: {
@@ -74,11 +78,11 @@ export default defineConfig(({ command }) => ({
     },
     publicDir: false,
     build: {
-        outDir: 'public/build',
-        manifest: 'manifest.json',
+        outDir: OUT_DIR,
+        manifest: IS_VERCEL ? false : 'manifest.json',
         emptyOutDir: true,
         rollupOptions: {
-            input: resolve('resources/js/app.jsx'),
+            input: IS_VERCEL ? resolve('index.html') : resolve('resources/js/app.jsx'),
         },
     },
 }));

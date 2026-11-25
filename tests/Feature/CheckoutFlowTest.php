@@ -40,6 +40,7 @@ class CheckoutFlowTest extends TestCase
             'postal_code' => '16411',
             'shipping_method' => 'jne-regular',
             'payment_method' => 'qris',
+            'tos' => true,
         ])->assertRedirect('/sketch/account/orders');
 
         $order = Order::query()->sole()->first();
@@ -57,6 +58,50 @@ class CheckoutFlowTest extends TestCase
     {
         $this->get('/sketch/checkout')->assertRedirect('/login');
         $this->get('/sketch/account/orders')->assertRedirect('/login');
+    }
+
+    public function test_checkout_respects_active_order_limit(): void
+    {
+        config()->set('shop.max_active_orders_per_user', 1);
+        config()->set('shop.daily_production_capacity', 100);
+
+        $this->post('/cart', [
+            'type' => 'custom',
+            'model_slug' => 'boots',
+            'size' => 42,
+            'selection' => ['kulit' => 1, 'outsole' => 2],
+        ])->assertRedirect('/sketch/cart');
+
+        $user = User::create(['name' => 'Limit Test', 'email' => 'limit@example.test', 'password' => 'password123']);
+
+        Order::create([
+            'number' => 'INV-LIMIT-'.strtoupper(uniqid()),
+            'user_id' => $user->id,
+            'status' => 'awaiting_payment',
+            'payment_status' => 'pending',
+            'payment_method' => 'qris',
+            'shipping_method' => 'jne-regular',
+            'shipping_price' => 18000,
+            'subtotal' => 1000000,
+            'total' => 1018000,
+            'dp_amount' => 509000,
+            'recipient_name' => 'Limit Test',
+            'phone' => '081234567890',
+            'address' => 'Jl. Test',
+            'city' => 'Depok',
+            'postal_code' => '16411',
+        ]);
+
+        $this->actingAs($user)->postJson('/checkout', [
+            'recipient_name' => 'Limit Test',
+            'phone' => '081234567890',
+            'address' => 'Jl. Test No. 1',
+            'city' => 'Depok',
+            'postal_code' => '16411',
+            'shipping_method' => 'jne-regular',
+            'payment_method' => 'qris',
+            'tos' => true,
+        ])->assertUnprocessable()->assertJsonPath('errors.checkout.0', fn ($message) => str_contains($message, 'pesanan aktif'));
     }
 
     public function test_customer_can_register_and_access_private_order_dashboard(): void
@@ -79,5 +124,33 @@ class CheckoutFlowTest extends TestCase
         $this->post('/cart', [
             'type' => 'custom', 'model_slug' => 'boots', 'size' => 42, 'selection' => ['kulit' => 99],
         ])->assertStatus(422);
+    }
+
+    public function test_static_spa_json_endpoints_expose_cart_checkout_and_auth(): void
+    {
+        $this->getJson('/auth/user')->assertOk()->assertJson(['user' => null]);
+
+        $itemId = $this->postJson('/cart', [
+            'type' => 'preset', 'model_slug' => 'boots', 'size' => 42,
+        ])->assertOk()->assertJsonPath('items.0.model_slug', 'boots')->json('items.0.id');
+
+        $this->getJson('/sketch/cart')->assertOk()->assertJsonPath('subtotal', 1250000);
+
+        $this->patchJson('/cart/'.$itemId, ['qty' => 2])->assertOk()->assertJsonPath('subtotal', 2500000);
+        $this->deleteJson('/cart/'.$itemId)->assertOk()->assertJsonCount(0, 'items');
+
+        $user = User::create(['name' => 'Rafie JSON', 'email' => 'json@example.test', 'password' => 'password123']);
+
+        $this->actingAs($user)->getJson('/auth/user')
+            ->assertOk()
+            ->assertJsonPath('user.email', 'json@example.test');
+
+        $this->postJson('/cart', ['type' => 'preset', 'model_slug' => 'derby', 'size' => 41])->assertOk();
+
+        $this->actingAs($user)->getJson('/checkout')
+            ->assertOk()
+            ->assertJsonPath('subtotal', 845000)
+            ->assertJsonPath('alamat_default.penerima', 'Rafie JSON')
+            ->assertJsonStructure(['expedisi', 'payment_rules', 'alamat_default']);
     }
 }

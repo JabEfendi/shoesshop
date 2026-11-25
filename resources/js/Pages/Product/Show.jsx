@@ -12,7 +12,7 @@ export default function ProductShow({ product, category_labels, customization_op
                 { label: product?.name, active: true },
             ]}>
             <Hero
-                image={product?.thumbnail || '/assets/images/products/boots/front-side.jpeg'}
+                image={product?.thumbnail || '/assets/images/opt/boots/front-side.webp'}
                 imageSpeed={0.16}
                 height="42vh"
                 minHeight={320}
@@ -22,7 +22,7 @@ export default function ProductShow({ product, category_labels, customization_op
                 subtitle="Kustomisasi material, warna, dan aksesori secara real-time. Putar model 360°, zoom, dan lihat harga berubah langsung."
             />
 
-            <section style={{ background: '#f7f3ec', padding: 'clamp(36px,5vw,64px) 0' }}>
+            <section style={{ background: '#fbf8f0', padding: 'clamp(36px,5vw,64px) 0' }}>
                 <div className="hm-container">
                     <Reveal className="atelier-studio-intro"><span className="hm-kicker">The material studio</span><h2 className="hm-serif">Satu bentuk. Pilihan personal.</h2><div className="atelier-checkout-guide"><span>01 / Pilih material</span><span>02 / Putar & periksa</span><span>03 / Review harga</span></div></Reveal>
                     <Reveal>
@@ -38,14 +38,14 @@ export default function ProductShow({ product, category_labels, customization_op
                             <Reveal>
                                 <div className="hm-panel p-4 h-100">
                                     <h5 className="hm-display mb-3" style={{ fontWeight: 800 }}>
-                                        <i className="fas fa-info-circle mr-2" style={{ color: '#a9822f' }} />Detail Produk
+                                        <i className="fas fa-info-circle mr-2" style={{ color: '#5b4744' }} />Detail Produk
                                     </h5>
-                                    <ul className="list-unstyled mb-0" style={{ lineHeight: 2, fontSize: 13.5, color: '#55524c' }}>
-                                        <li><i className="fas fa-check mr-2" style={{ color: '#4a7c59', fontSize: 11 }} />Bahan kulit sapi pilihan (Full Grain)</li>
-                                        <li><i className="fas fa-check mr-2" style={{ color: '#4a7c59', fontSize: 11 }} />Konstruksi jahit Goodyear Welt</li>
-                                        <li><i className="fas fa-check mr-2" style={{ color: '#4a7c59', fontSize: 11 }} />Tahan air ringan (water repellent)</li>
-                                        <li><i className="fas fa-check mr-2" style={{ color: '#4a7c59', fontSize: 11 }} />Anti-slip outsole</li>
-                                        <li><i className="fas fa-check mr-2" style={{ color: '#4a7c59', fontSize: 11 }} />Include shoe bag + perawatan kit</li>
+                                    <ul className="list-unstyled mb-0" style={{ lineHeight: 2, fontSize: 13.5, color: '#64634f' }}>
+                                        <li><i className="fas fa-check mr-2" style={{ color: '#4c6338', fontSize: 11 }} />Bahan kulit sapi pilihan (Full Grain)</li>
+                                        <li><i className="fas fa-check mr-2" style={{ color: '#4c6338', fontSize: 11 }} />Konstruksi jahit Goodyear Welt</li>
+                                        <li><i className="fas fa-check mr-2" style={{ color: '#4c6338', fontSize: 11 }} />Tahan air ringan (water repellent)</li>
+                                        <li><i className="fas fa-check mr-2" style={{ color: '#4c6338', fontSize: 11 }} />Anti-slip outsole</li>
+                                        <li><i className="fas fa-check mr-2" style={{ color: '#4c6338', fontSize: 11 }} />Include shoe bag + perawatan kit</li>
                                     </ul>
                                 </div>
                             </Reveal>
@@ -54,14 +54,14 @@ export default function ProductShow({ product, category_labels, customization_op
                             <Reveal delay={1}>
                                 <div className="hm-panel p-4 h-100">
                                     <h5 className="hm-display mb-3" style={{ fontWeight: 800 }}>
-                                        <i className="fas fa-shield-halved mr-2" style={{ color: '#a9822f' }} />Garansi & Layanan
+                                        <i className="fas fa-shield-halved mr-2" style={{ color: '#5b4744' }} />Garansi & Layanan
                                     </h5>
-                                    <ul className="list-unstyled mb-0" style={{ lineHeight: 2, fontSize: 13.5, color: '#55524c' }}>
-                                        <li><i className="fas fa-shield-alt mr-2" style={{ color: '#a9822f', fontSize: 11 }} />Garansi jahitan 12 bulan</li>
-                                        <li><i className="fas fa-shield-alt mr-2" style={{ color: '#a9822f', fontSize: 11 }} />Garansi sole terlepas 6 bulan</li>
-                                        <li><i className="fas fa-shield-alt mr-2" style={{ color: '#a9822f', fontSize: 11 }} />Free re-soling pertama</li>
-                                        <li><i className="fas fa-shield-alt mr-2" style={{ color: '#a9822f', fontSize: 11 }} />Konsultasi perawatan gratis seumur hidup</li>
-                                        <li><i className="fas fa-truck mr-2" style={{ color: '#4a7c59', fontSize: 11 }} />Gratis ongkir Jabodetabek</li>
+                                    <ul className="list-unstyled mb-0" style={{ lineHeight: 2, fontSize: 13.5, color: '#64634f' }}>
+                                        <li><i className="fas fa-shield-alt mr-2" style={{ color: '#5b4744', fontSize: 11 }} />Garansi jahitan 12 bulan</li>
+                                        <li><i className="fas fa-shield-alt mr-2" style={{ color: '#5b4744', fontSize: 11 }} />Garansi sole terlepas 6 bulan</li>
+                                        <li><i className="fas fa-shield-alt mr-2" style={{ color: '#5b4744', fontSize: 11 }} />Free re-soling pertama</li>
+                                        <li><i className="fas fa-shield-alt mr-2" style={{ color: '#5b4744', fontSize: 11 }} />Konsultasi perawatan gratis seumur hidup</li>
+                                        <li><i className="fas fa-truck mr-2" style={{ color: '#4c6338', fontSize: 11 }} />Gratis ongkir Jabodetabek</li>
                                     </ul>
                                 </div>
                             </Reveal>

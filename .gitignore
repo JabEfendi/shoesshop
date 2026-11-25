@@ -8,6 +8,7 @@
 /vendor
 .env
 .env.backup
+.env.backup-*
 .env.production
 .phpunit.result.cache
 .idea
@@ -21,8 +22,6 @@ yarn-error.log
 /.idea
 /.vscode
 .phpunit.cache
-composer.lock
-package-lock.json
 yarn.lock
 pnpm-lock.yaml
 .composer_home/
@@ -40,3 +39,18 @@ bootstrap/cache/*.php
 /storage/logs/*
 !/storage/logs/.gitkeep
 /output/pdf/_preview/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Repo referensi 3D (di-clone terpisah, bukan submodule proyek ini).
+/3d execute/2Dto3D-Shoes/
+/3d execute/glTF-Sample-Assets/
+/3d execute/iGibsonChallenge2021/
+/3d execute/trellis2-finetuning/
+
+# Sementara tidak di-commit sampai token GitHub punya scope `workflow`.
+# Hapus baris ini setelah token diperbarui lalu `git add -f`.
+/.github/workflows/ci.yml
+

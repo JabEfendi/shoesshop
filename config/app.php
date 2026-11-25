@@ -40,6 +40,8 @@ return [
         Illuminate\Validation\ValidationServiceProvider::class,
         Illuminate\View\ViewServiceProvider::class,
         Inertia\ServiceProvider::class,
+        App\Providers\AppServiceProvider::class,
+        App\Providers\PaymentServiceProvider::class,
     ],
     'aliases' => [
         'App' => Illuminate\Support\Facades\App::class,

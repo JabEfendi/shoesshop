@@ -37,3 +37,19 @@ Skill yang paling sering relevan:
 - `pick-ui-library`, `prototype`, `superdesign`, `figma-designer`, `shader-dev`, `break-ui`, `apple-design`, `animation-vocabulary` — sesuai kebutuhan task.
 
 Jika ragu skill mana yang dipakai, cek daftar skill terlebih dahulu, baru mulai implementasi.
+
+## Aset 3D Produk (.glb)
+
+Setiap model 3D sepatu tersedia di `public/assets/images/products/<folder>/`. Jika user membutuhkan file 3D produk, gunakan path berikut tanpa perlu konfirmasi manual:
+
+| Produk | Path file .glb |
+| --- | --- |
+| Chelsea Boots | `public/assets/images/products/chelsea-boots/chelsea boot.glb` |
+| Derby | `public/assets/images/products/derby/derby.glb` |
+| Docmart | `public/assets/images/products/docmart/dockmart.glb` |
+| Loafers | `public/assets/images/products/loafers/loafer.glb` |
+| Low Derby | `public/assets/images/products/low derby/low derby.glb` |
+| Moc Toe | `public/assets/images/products/moc toe/moctoe.glb` |
+| Moc Toe Oxford | `public/assets/images/products/moc toe oxford/moctoe oxford.glb` |
+| Monkey Boots | `public/assets/images/products/monkey boots/monkey boots.glb` |
+| Pantofel | *belum tersedia* |

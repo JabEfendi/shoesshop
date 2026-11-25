@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Support\SketchCatalog;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -26,7 +27,22 @@ class ProductController extends Controller
         $product = Product::where('slug', $slug)
             ->wherePublished(true)
             ->with('customizationOptions')
-            ->firstOrFail();
+            ->first();
+
+        // Katalog sketch adalah sumber konten utama untuk halaman produk.
+        // DB boleh belum punya baris untuk semua slug (mis. data lama).
+        if (! $product) {
+            $catalog = SketchCatalog::find($slug);
+            abort_unless($catalog, 404);
+
+            return Inertia::render('Sketch/ProductDetail', [
+                'product' => [
+                    'slug' => $catalog['slug'],
+                    'name' => $catalog['name'],
+                    'base_price' => $catalog['price'],
+                ],
+            ]);
+        }
 
         $groupedOptions = [];
         foreach ($product->customizationByCategory() as $cat => $opts) {

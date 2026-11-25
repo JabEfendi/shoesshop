@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Product;
 use App\Models\CustomizationOption;
+use App\Support\SketchCatalog;
 use Illuminate\Database\Seeder;
 
 class ProductSeeder extends Seeder
@@ -14,7 +15,7 @@ class ProductSeeder extends Seeder
             'name'           => 'Premium Leather Boot 6"',
             'description'    => 'Sepatu boot kulit premium dengan konstruksi Goodyear welt, tahan air ringan, dan nyaman untuk penggunaan sehari-hari maupun outdoor ringan.',
             'base_price'     => 1250000,
-            'thumbnail'      => '/assets/images/products/boots/v2/boots.jpeg',
+            'thumbnail'      => '/assets/images/opt/boots/out-side.webp',
             'glb_model_path' => '/3d-assets/leather-boot-optimized.glb',
             'published'      => true,
         ]);
@@ -86,9 +87,57 @@ class ProductSeeder extends Seeder
                     ['hw-gold-brass',      'Pull Tab Brass Gold',            'mesh_hardware',  30000,  '#b8860b', 0.35, 0.75],
                 ],
             ],
+            'derby' => [
+                'material_upper' => [
+                    ['kulit-coklat-tua',   'Kulit Coklat Tua (Derby)',       'mesh_upper',     0,      '#4a2c1a', 0.85, 0.05],
+                    ['kulit-tan',          'Kulit Tan Natural',              'mesh_upper',     0,      '#8b5a2b', 0.80, 0.05],
+                    ['kulit-hitam-full',   'Kulit Hitam Full Grain',         'mesh_upper',     25000,  '#1a1a1a', 0.75, 0.10],
+                    ['kulit-burgundy',     'Kulit Burgundy Oak',             'mesh_upper',     75000,  '#5e1f1f', 0.80, 0.05],
+                ],
+                'sole' => [
+                    ['sole-karet-hitam',   'Sol Karet Hitam Standar',        'mesh_sole',      0,      '#1a1a1a', 0.60, 0.00],
+                    ['sole-kulit-coklat',  'Sol Kulit Coklat (Dress)',       'mesh_sole',      125000, '#6b3a0d', 0.50, 0.10],
+                    ['sole-commando',      'Sol Commando Lug',               'mesh_sole',      150000, '#2a2a2a', 0.70, 0.02],
+                ],
+                'insole' => [
+                    ['insole-eva-standar', 'Insole EVA Standar',             'mesh_insole',    0,      '#2b2b2b', 0.80, 0.00],
+                    ['insole-kulit',       'Insole Kulit Premium',           'mesh_insole',    45000,  '#8b5a2b', 0.70, 0.10],
+                    ['insole-memory',      'Insole Memory Foam Ortho',       'mesh_insole',    95000,  '#3e4b5c', 0.90, 0.00],
+                ],
+                'laces' => [
+                    ['laces-waxed-coklat', 'Tali Waxed Coklat Tua',          'mesh_laces',     0,      '#4a2c1a', 0.45, 0.10],
+                    ['laces-flat-hitam',   'Tali Flat Hitam',                'mesh_laces',     0,      '#1a1a1a', 0.55, 0.00],
+                    ['laces-bulat-tan',    'Tali Bulat Tan Natural',         'mesh_laces',     15000,  '#b38247', 0.75, 0.02],
+                ],
+                'hardware' => [
+                    ['hw-nikel-silver',    'Eyelet Nikel Silver',            'mesh_hardware',  0,      '#c0c0c0', 0.30, 0.85],
+                    ['hw-gold-brass',      'Eyelet Kuning Brass',            'mesh_hardware',  35000,  '#b8860b', 0.35, 0.75],
+                    ['hw-black-pvd',       'Eyelet Black PVD Matte',         'mesh_hardware',  45000,  '#2a2a2a', 0.55, 0.60],
+                ],
+            ],
         ];
 
-        foreach ([$leather, $chelsea] as $product) {
+        // Selaraskan katalog DB dengan slug yang dipakai SPA / /products/{slug}.
+        foreach (SketchCatalog::catalog()['models'] as $model) {
+            Product::updateOrCreate(['slug' => $model['slug']], [
+                'name' => $model['name'],
+                'description' => 'Sepatu kulit '.$model['name'].' buatan tangan dengan konstruksi rapi dan bahan full grain leather.',
+                'base_price' => $model['price'],
+                'weight_grams' => $model['weight'] ?? 0,
+                'thumbnail' => $model['image'],
+                'glb_model_path' => $model['glb'],
+                'published' => true,
+            ]);
+        }
+
+        // Baris lama dipertahankan agar opsi kustomisasi lama tidak hilang,
+        // tetapi disembunyikan dari katalog publik.
+        Product::whereIn('slug', ['leather-boot', 'chelsea-boot'])->update(['published' => false]);
+
+        $derby = Product::where('slug', 'derby')->first();
+
+        foreach ([$leather, $chelsea, $derby] as $product) {
+            if (! $product) continue;
             $list = $options[$product->slug] ?? [];
             foreach ($list as $category => $rows) {
                 $sort = 0;

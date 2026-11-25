@@ -1,17 +1,17 @@
-import { Link } from '@inertiajs/react';
+﻿import { Link } from '@inertiajs/react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 import { Hero, ParallaxImage, Reveal, SectionHeading, Marquee } from '../../Components/Parallax/index.jsx';
 
 const CONSTRUCTION = [
-    ['01', 'Upper Full Grain', 'Kulit lapisan terluar — semakin dipakai semakin cantik patinanya.', 'fa-cowhide'],
-    ['02', 'Goodyear Welt Strip', 'Lipatan kulit tepi yang dijahit tembus dengan upper + insole — inti kekuatan.', 'fa-diagram-next'],
+    ['01', 'Upper Full Grain', 'Kulit lapisan terluar ÔÇö semakin dipakai semakin cantik patinanya.', 'fa-cowhide'],
+    ['02', 'Goodyear Welt Strip', 'Lipatan kulit tepi yang dijahit tembus dengan upper + insole ÔÇö inti kekuatan.', 'fa-diagram-next'],
     ['03', 'Rib of Cork Filling', 'Isi gabus alami yang menyesuaikan bentuk telapak kaki seiring waktu.', 'fa-layer-group'],
-    ['04', 'Outsole Anti-slip', 'Karet pilihan atau kulit asli — tebal, kuat, dan bisa diganti tanpa ganti upper.', 'fa-shoe-prints'],
+    ['04', 'Outsole Anti-slip', 'Karet pilihan atau kulit asli ÔÇö tebal, kuat, dan bisa diganti tanpa ganti upper.', 'fa-shoe-prints'],
 ];
 
 export default function OurStory() {
     return (
-        <SketchLayout title="Our Story — Craftsmanship | SHOESHOP.ID" active="Craft"
+        <SketchLayout title="Our Story ÔÇö Craftsmanship | SHOESHOP.ID" active="Craft"
             breadcrumb={[
                 { label: 'Home', href: '/sketch/home', done: true },
                 { label: 'Our Story / Craftsmanship', active: true },
@@ -22,10 +22,10 @@ export default function OurStory() {
                 imageSpeed={0.2}
                 height="92vh"
                 minHeight={580}
-                eyebrow="Brand Story · Craftsmanship"
+                eyebrow="Brand Story ┬À Craftsmanship"
                 kickerIcon="fas fa-hammer"
                 title={<>Sepatu kulit yang <span className="accent">tidak cuma buat 1 musim.</span></>}
-                subtitle="SHOESHOP.ID lahir dari kegelisahan mencari sepatu kulit yang pas untuk Gen Z & Millennials — tidak terlalu formal ke kantor, tidak terlalu murahan untuk hangout, dan harganya tidak menguras dompet."
+                subtitle="SHOESHOP.ID lahir dari kegelisahan mencari sepatu kulit yang pas untuk Gen Z & Millennials ÔÇö tidak terlalu formal ke kantor, tidak terlalu murahan untuk hangout, dan harganya tidak menguras dompet."
                 actions={
                     <>
                         <Link href="/sketch/custom" className="hm-btn hm-btn-gold"><i className="fas fa-sliders" /> Mulai Custom</Link>
@@ -47,7 +47,7 @@ export default function OurStory() {
                             <Reveal><span className="hm-kicker">Filosofi Kami</span></Reveal>
                             <Reveal delay={1}>
                                 <h2 className="hm-serif mt-3 mb-4" style={{ fontSize: 'clamp(1.9rem,4vw,3rem)', lineHeight: 1.25, fontStyle: 'italic' }}>
-                                    “Setiap pasang sepatu adalah janji — pada kaki yang memakainya, dan pada tangan yang membuatnya.”
+                                    ÔÇ£Setiap pasang sepatu adalah janji ÔÇö pada kaki yang memakainya, dan pada tangan yang membuatnya.ÔÇØ
                                 </h2>
                             </Reveal>
                             <Reveal delay={2}>
@@ -102,7 +102,7 @@ export default function OurStory() {
                     <Reveal delay={2}>
                         <p className="hm-lead mx-auto" style={{ color: 'rgba(255,255,255,.75)', maxWidth: 620 }}>
                             Di sinilah kulit dipilih, dipotong, dijahit, dan diselesaikan. Suara mesin jahit tua
-                            berpadu dengan bau khas kulit — tempat di mana sepatumu mulai mengambil bentuk.
+                            berpadu dengan bau khas kulit ÔÇö tempat di mana sepatumu mulai mengambil bentuk.
                         </p>
                     </Reveal>
                 </div>
@@ -112,9 +112,9 @@ export default function OurStory() {
             <section style={{ background: '#fff', padding: 'clamp(70px,10vw,120px) 0' }}>
                 <div className="hm-container">
                     <SectionHeading
-                        eyebrow="Craft · Konstruksi"
+                        eyebrow="Craft ┬À Konstruksi"
                         title="Kenapa Goodyear Welt?"
-                        lead="Konstruksi jahit welt tepi membuat sepatu tidak mudah bocor, jahitannya tidak mudah lepas, dan yang terpenting — bisa di-re-soling berkali-kali."
+                        lead="Konstruksi jahit welt tepi membuat sepatu tidak mudah bocor, jahitannya tidak mudah lepas, dan yang terpenting ÔÇö bisa di-re-soling berkali-kali."
                     />
                     <div className="row">
                         {CONSTRUCTION.map(([n, t, d, ic], i) => (
@@ -161,16 +161,16 @@ export default function OurStory() {
                                 <p className="hm-lead mb-4" style={{ maxWidth: 520 }}>
                                     Lima silhouette yang cocok untuk kuliah, WFO, hangout malam, sampai kondangan.
                                     Custom detail kulit, tali, eyelet, outsole, hingga storm welt water-repellent
-                                    untuk musim hujan. Harga berubah realtime — tanpa biaya tersembunyi.
+                                    untuk musim hujan. Harga berubah realtime ÔÇö tanpa biaya tersembunyi.
                                 </p>
                             </Reveal>
                             <Reveal delay={3}>
                                 <ul className="list-unstyled" style={{ lineHeight: 2.3, fontSize: 14 }}>
                                     {[
                                         'Full grain leather pilihan',
-                                        'Konstruksi Goodyear Welt — tahan & re-solable',
+                                        'Konstruksi Goodyear Welt ÔÇö tahan & re-solable',
                                         'Delapan elemen bebas custom',
-                                        'Produksi ± 7 hari kerja',
+                                        'Produksi ┬▒ 7 hari kerja',
                                         'Garansi jahitan 12 bulan + re-soling pertama gratis',
                                     ].map(t => (
                                         <li key={t}><i className="fas fa-check mr-2" style={{ color: '#4a7c59', fontSize: 11 }} />{t}</li>

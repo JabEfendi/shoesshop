@@ -14,6 +14,7 @@ class Product extends Model
 
     protected $casts = [
         'base_price' => 'integer',
+        'weight_grams' => 'integer',
         'published'  => 'boolean',
     ];
 

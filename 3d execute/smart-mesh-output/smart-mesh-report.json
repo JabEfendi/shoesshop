@@ -1,0 +1,2363 @@
+[
+  {
+    "source": "D:\\Project\\shoesshop\\public\\assets\\images\\products\\chelsea-boots\\chelsea boot.glb",
+    "output_glb": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\chelsea-boot-smart.glb",
+    "preview": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\chelsea-boot.png",
+    "parts": 4,
+    "counts": {
+      "mesh_upper": 2,
+      "mesh_sole": 2,
+      "mesh_insole": 0,
+      "mesh_laces": 0,
+      "mesh_hardware": 0,
+      "mesh_stitching": 0
+    },
+    "missing": [
+      "mesh_insole",
+      "mesh_laces",
+      "mesh_hardware",
+      "mesh_stitching"
+    ],
+    "details": [
+      {
+        "part": "tripo_00a1f243_c106_4c00_b97d_bc9f180e4a92.001",
+        "verts": 3550,
+        "cat": "mesh_upper",
+        "x": [
+          0.038,
+          0.962
+        ],
+        "y": [
+          0.02,
+          1.0
+        ],
+        "z": [
+          0.05,
+          0.859
+        ]
+      },
+      {
+        "part": "tripo_00a1f243_c106_4c00_b97d_bc9f180e4a92",
+        "verts": 686,
+        "cat": "mesh_sole",
+        "x": [
+          0.0,
+          1.0
+        ],
+        "y": [
+          0.0,
+          1.0
+        ],
+        "z": [
+          0.0,
+          0.17
+        ]
+      },
+      {
+        "part": "tripo_00a1f243_c106_4c00_b97d_bc9f180e4a92.003",
+        "verts": 410,
+        "cat": "mesh_upper",
+        "x": [
+          0.329,
+          0.532
+        ],
+        "y": [
+          0.9,
+          0.959
+        ],
+        "z": [
+          0.804,
+          1.0
+        ]
+      },
+      {
+        "part": "tripo_00a1f243_c106_4c00_b97d_bc9f180e4a92.004",
+        "verts": 404,
+        "cat": "mesh_sole",
+        "x": [
+          0.044,
+          0.961
+        ],
+        "y": [
+          0.015,
+          0.985
+        ],
+        "z": [
+          0.055,
+          0.165
+        ]
+      }
+    ]
+  },
+  {
+    "source": "D:\\Project\\shoesshop\\public\\assets\\images\\products\\derby\\derby.glb",
+    "output_glb": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\derby-smart.glb",
+    "preview": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\derby.png",
+    "parts": 23,
+    "counts": {
+      "mesh_upper": 8,
+      "mesh_sole": 2,
+      "mesh_insole": 1,
+      "mesh_laces": 2,
+      "mesh_hardware": 10,
+      "mesh_stitching": 0
+    },
+    "missing": [
+      "mesh_stitching"
+    ],
+    "details": [
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.005",
+        "verts": 3184,
+        "cat": "mesh_laces",
+        "x": [
+          0.291,
+          0.691
+        ],
+        "y": [
+          0.426,
+          0.637
+        ],
+        "z": [
+          0.377,
+          0.861
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.001",
+        "verts": 3102,
+        "cat": "mesh_upper",
+        "x": [
+          0.042,
+          0.96
+        ],
+        "y": [
+          0.022,
+          0.703
+        ],
+        "z": [
+          0.043,
+          0.94
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.004",
+        "verts": 2817,
+        "cat": "mesh_upper",
+        "x": [
+          0.092,
+          0.869
+        ],
+        "y": [
+          0.41,
+          0.965
+        ],
+        "z": [
+          0.12,
+          0.923
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5",
+        "verts": 2594,
+        "cat": "mesh_sole",
+        "x": [
+          0.029,
+          0.974
+        ],
+        "y": [
+          0.01,
+          0.984
+        ],
+        "z": [
+          0.044,
+          0.172
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.002",
+        "verts": 1850,
+        "cat": "mesh_sole",
+        "x": [
+          0.0,
+          1.0
+        ],
+        "y": [
+          0.0,
+          1.0
+        ],
+        "z": [
+          0.0,
+          0.164
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.015",
+        "verts": 1701,
+        "cat": "mesh_laces",
+        "x": [
+          0.099,
+          0.863
+        ],
+        "y": [
+          0.518,
+          0.61
+        ],
+        "z": [
+          0.749,
+          0.912
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.007",
+        "verts": 1108,
+        "cat": "mesh_upper",
+        "x": [
+          0.092,
+          0.843
+        ],
+        "y": [
+          0.749,
+          0.992
+        ],
+        "z": [
+          0.145,
+          0.468
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.018",
+        "verts": 768,
+        "cat": "mesh_upper",
+        "x": [
+          0.389,
+          0.537
+        ],
+        "y": [
+          0.916,
+          0.953
+        ],
+        "z": [
+          0.884,
+          1.0
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.003",
+        "verts": 758,
+        "cat": "mesh_insole",
+        "x": [
+          0.078,
+          0.938
+        ],
+        "y": [
+          0.027,
+          0.97
+        ],
+        "z": [
+          0.046,
+          0.184
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.009",
+        "verts": 629,
+        "cat": "mesh_upper",
+        "x": [
+          0.331,
+          0.591
+        ],
+        "y": [
+          0.925,
+          0.969
+        ],
+        "z": [
+          0.449,
+          0.891
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.016",
+        "verts": 216,
+        "cat": "mesh_upper",
+        "x": [
+          0.364,
+          0.626
+        ],
+        "y": [
+          0.615,
+          0.643
+        ],
+        "z": [
+          0.763,
+          0.874
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.014",
+        "verts": 131,
+        "cat": "mesh_hardware",
+        "x": [
+          0.32,
+          0.385
+        ],
+        "y": [
+          0.604,
+          0.629
+        ],
+        "z": [
+          0.762,
+          0.799
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.010",
+        "verts": 129,
+        "cat": "mesh_hardware",
+        "x": [
+          0.302,
+          0.368
+        ],
+        "y": [
+          0.542,
+          0.567
+        ],
+        "z": [
+          0.544,
+          0.584
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.020",
+        "verts": 127,
+        "cat": "mesh_hardware",
+        "x": [
+          0.597,
+          0.661
+        ],
+        "y": [
+          0.543,
+          0.568
+        ],
+        "z": [
+          0.545,
+          0.585
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.006",
+        "verts": 126,
+        "cat": "mesh_hardware",
+        "x": [
+          0.297,
+          0.362
+        ],
+        "y": [
+          0.479,
+          0.504
+        ],
+        "z": [
+          0.427,
+          0.466
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.011",
+        "verts": 126,
+        "cat": "mesh_hardware",
+        "x": [
+          0.309,
+          0.374
+        ],
+        "y": [
+          0.566,
+          0.591
+        ],
+        "z": [
+          0.608,
+          0.647
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.019",
+        "verts": 123,
+        "cat": "mesh_hardware",
+        "x": [
+          0.61,
+          0.674
+        ],
+        "y": [
+          0.48,
+          0.504
+        ],
+        "z": [
+          0.427,
+          0.466
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.012",
+        "verts": 122,
+        "cat": "mesh_hardware",
+        "x": [
+          0.314,
+          0.38
+        ],
+        "y": [
+          0.588,
+          0.612
+        ],
+        "z": [
+          0.686,
+          0.723
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.017",
+        "verts": 118,
+        "cat": "mesh_hardware",
+        "x": [
+          0.331,
+          0.396
+        ],
+        "y": [
+          0.617,
+          0.641
+        ],
+        "z": [
+          0.838,
+          0.873
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.013",
+        "verts": 86,
+        "cat": "mesh_upper",
+        "x": [
+          0.197,
+          0.27
+        ],
+        "y": [
+          0.515,
+          0.53
+        ],
+        "z": [
+          0.705,
+          0.767
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.021",
+        "verts": 80,
+        "cat": "mesh_hardware",
+        "x": [
+          0.68,
+          0.742
+        ],
+        "y": [
+          0.507,
+          0.527
+        ],
+        "z": [
+          0.705,
+          0.767
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.022",
+        "verts": 63,
+        "cat": "mesh_hardware",
+        "x": [
+          0.362,
+          0.598
+        ],
+        "y": [
+          0.591,
+          0.624
+        ],
+        "z": [
+          0.692,
+          0.781
+        ]
+      },
+      {
+        "part": "f92208b7_08cb_4e8e_9573_568f4c6561a5.008",
+        "verts": 13,
+        "cat": "mesh_upper",
+        "x": [
+          0.204,
+          0.712
+        ],
+        "y": [
+          0.872,
+          0.949
+        ],
+        "z": [
+          0.168,
+          0.171
+        ]
+      }
+    ]
+  },
+  {
+    "source": "D:\\Project\\shoesshop\\public\\assets\\images\\products\\docmart\\dockmart.glb",
+    "output_glb": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\dockmart-smart.glb",
+    "preview": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\dockmart.png",
+    "parts": 9,
+    "counts": {
+      "mesh_upper": 2,
+      "mesh_sole": 1,
+      "mesh_insole": 0,
+      "mesh_laces": 5,
+      "mesh_hardware": 1,
+      "mesh_stitching": 0
+    },
+    "missing": [
+      "mesh_insole",
+      "mesh_stitching"
+    ],
+    "details": [
+      {
+        "part": "eb6fcc43_b0d8_4818_a1cd_e8eb38c8ce33.001",
+        "verts": 7525,
+        "cat": "mesh_upper",
+        "x": [
+          0.104,
+          0.896
+        ],
+        "y": [
+          0.032,
+          0.985
+        ],
+        "z": [
+          0.179,
+          0.986
+        ]
+      },
+      {
+        "part": "eb6fcc43_b0d8_4818_a1cd_e8eb38c8ce33",
+        "verts": 2535,
+        "cat": "mesh_sole",
+        "x": [
+          0.0,
+          1.0
+        ],
+        "y": [
+          0.0,
+          1.0
+        ],
+        "z": [
+          0.0,
+          0.359
+        ]
+      },
+      {
+        "part": "eb6fcc43_b0d8_4818_a1cd_e8eb38c8ce33.002",
+        "verts": 1803,
+        "cat": "mesh_upper",
+        "x": [
+          0.06,
+          0.932
+        ],
+        "y": [
+          0.041,
+          0.58
+        ],
+        "z": [
+          0.198,
+          1.0
+        ]
+      },
+      {
+        "part": "eb6fcc43_b0d8_4818_a1cd_e8eb38c8ce33.004",
+        "verts": 863,
+        "cat": "mesh_laces",
+        "x": [
+          0.275,
+          0.687
+        ],
+        "y": [
+          0.364,
+          0.444
+        ],
+        "z": [
+          0.75,
+          0.899
+        ]
+      },
+      {
+        "part": "eb6fcc43_b0d8_4818_a1cd_e8eb38c8ce33.007",
+        "verts": 500,
+        "cat": "mesh_laces",
+        "x": [
+          0.596,
+          0.659
+        ],
+        "y": [
+          0.468,
+          0.499
+        ],
+        "z": [
+          0.885,
+          0.95
+        ]
+      },
+      {
+        "part": "eb6fcc43_b0d8_4818_a1cd_e8eb38c8ce33.006",
+        "verts": 497,
+        "cat": "mesh_laces",
+        "x": [
+          0.638,
+          0.697
+        ],
+        "y": [
+          0.369,
+          0.398
+        ],
+        "z": [
+          0.753,
+          0.814
+        ]
+      },
+      {
+        "part": "eb6fcc43_b0d8_4818_a1cd_e8eb38c8ce33.005",
+        "verts": 488,
+        "cat": "mesh_laces",
+        "x": [
+          0.281,
+          0.341
+        ],
+        "y": [
+          0.421,
+          0.449
+        ],
+        "z": [
+          0.798,
+          0.857
+        ]
+      },
+      {
+        "part": "eb6fcc43_b0d8_4818_a1cd_e8eb38c8ce33.003",
+        "verts": 485,
+        "cat": "mesh_laces",
+        "x": [
+          0.259,
+          0.322
+        ],
+        "y": [
+          0.37,
+          0.401
+        ],
+        "z": [
+          0.73,
+          0.795
+        ]
+      },
+      {
+        "part": "eb6fcc43_b0d8_4818_a1cd_e8eb38c8ce33.009",
+        "verts": 160,
+        "cat": "mesh_hardware",
+        "x": [
+          0.615,
+          0.664
+        ],
+        "y": [
+          0.418,
+          0.442
+        ],
+        "z": [
+          0.831,
+          0.879
+        ]
+      }
+    ]
+  },
+  {
+    "source": "D:\\Project\\shoesshop\\public\\assets\\images\\products\\loafers\\loafer.glb",
+    "output_glb": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\loafer-smart.glb",
+    "preview": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\loafer.png",
+    "parts": 3,
+    "counts": {
+      "mesh_upper": 2,
+      "mesh_sole": 1,
+      "mesh_insole": 0,
+      "mesh_laces": 0,
+      "mesh_hardware": 0,
+      "mesh_stitching": 0
+    },
+    "missing": [
+      "mesh_insole",
+      "mesh_laces",
+      "mesh_hardware",
+      "mesh_stitching"
+    ],
+    "details": [
+      {
+        "part": "tripo_1a94d9cf_4810_4970_869b_b900cd0ef9b8.001",
+        "verts": 13996,
+        "cat": "mesh_upper",
+        "x": [
+          0.025,
+          0.955
+        ],
+        "y": [
+          0.005,
+          1.0
+        ],
+        "z": [
+          0.035,
+          1.0
+        ]
+      },
+      {
+        "part": "tripo_1a94d9cf_4810_4970_869b_b900cd0ef9b8",
+        "verts": 1046,
+        "cat": "mesh_sole",
+        "x": [
+          0.0,
+          1.0
+        ],
+        "y": [
+          0.0,
+          1.0
+        ],
+        "z": [
+          0.0,
+          0.26
+        ]
+      },
+      {
+        "part": "tripo_1a94d9cf_4810_4970_869b_b900cd0ef9b8.002",
+        "verts": 420,
+        "cat": "mesh_upper",
+        "x": [
+          0.309,
+          0.723
+        ],
+        "y": [
+          0.386,
+          0.409
+        ],
+        "z": [
+          0.664,
+          0.802
+        ]
+      }
+    ]
+  },
+  {
+    "source": "D:\\Project\\shoesshop\\public\\assets\\images\\products\\low derby\\low derby.glb",
+    "output_glb": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\low-derby-smart.glb",
+    "preview": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\low-derby.png",
+    "parts": 54,
+    "counts": {
+      "mesh_upper": 47,
+      "mesh_sole": 2,
+      "mesh_insole": 0,
+      "mesh_laces": 5,
+      "mesh_hardware": 0,
+      "mesh_stitching": 0
+    },
+    "missing": [
+      "mesh_insole",
+      "mesh_hardware",
+      "mesh_stitching"
+    ],
+    "details": [
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.004",
+        "verts": 9061,
+        "cat": "mesh_upper",
+        "x": [
+          0.069,
+          0.935
+        ],
+        "y": [
+          0.041,
+          0.987
+        ],
+        "z": [
+          0.198,
+          1.0
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10",
+        "verts": 4043,
+        "cat": "mesh_sole",
+        "x": [
+          0.0,
+          1.0
+        ],
+        "y": [
+          0.0,
+          1.0
+        ],
+        "z": [
+          0.0,
+          0.363
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.037",
+        "verts": 994,
+        "cat": "mesh_upper",
+        "x": [
+          0.561,
+          0.89
+        ],
+        "y": [
+          0.348,
+          0.941
+        ],
+        "z": [
+          0.206,
+          0.911
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.041",
+        "verts": 659,
+        "cat": "mesh_laces",
+        "x": [
+          0.348,
+          0.685
+        ],
+        "y": [
+          0.417,
+          0.464
+        ],
+        "z": [
+          0.602,
+          0.8
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.014",
+        "verts": 640,
+        "cat": "mesh_laces",
+        "x": [
+          0.309,
+          0.638
+        ],
+        "y": [
+          0.445,
+          0.512
+        ],
+        "z": [
+          0.702,
+          0.875
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.015",
+        "verts": 635,
+        "cat": "mesh_laces",
+        "x": [
+          0.358,
+          0.679
+        ],
+        "y": [
+          0.457,
+          0.512
+        ],
+        "z": [
+          0.697,
+          0.883
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.013",
+        "verts": 383,
+        "cat": "mesh_laces",
+        "x": [
+          0.311,
+          0.384
+        ],
+        "y": [
+          0.431,
+          0.461
+        ],
+        "z": [
+          0.705,
+          0.768
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.012",
+        "verts": 330,
+        "cat": "mesh_sole",
+        "x": [
+          0.052,
+          0.953
+        ],
+        "y": [
+          0.028,
+          0.984
+        ],
+        "z": [
+          0.183,
+          0.352
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.040",
+        "verts": 265,
+        "cat": "mesh_laces",
+        "x": [
+          0.33,
+          0.644
+        ],
+        "y": [
+          0.406,
+          0.464
+        ],
+        "z": [
+          0.603,
+          0.795
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.038",
+        "verts": 232,
+        "cat": "mesh_upper",
+        "x": [
+          0.76,
+          0.796
+        ],
+        "y": [
+          0.355,
+          0.396
+        ],
+        "z": [
+          0.491,
+          0.562
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.030",
+        "verts": 164,
+        "cat": "mesh_upper",
+        "x": [
+          0.501,
+          0.588
+        ],
+        "y": [
+          0.024,
+          0.039
+        ],
+        "z": [
+          0.278,
+          0.294
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.008",
+        "verts": 163,
+        "cat": "mesh_upper",
+        "x": [
+          0.408,
+          0.495
+        ],
+        "y": [
+          0.024,
+          0.035
+        ],
+        "z": [
+          0.281,
+          0.294
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.031",
+        "verts": 154,
+        "cat": "mesh_upper",
+        "x": [
+          0.593,
+          0.678
+        ],
+        "y": [
+          0.034,
+          0.053
+        ],
+        "z": [
+          0.267,
+          0.287
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.007",
+        "verts": 127,
+        "cat": "mesh_upper",
+        "x": [
+          0.321,
+          0.403
+        ],
+        "y": [
+          0.029,
+          0.045
+        ],
+        "z": [
+          0.274,
+          0.289
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.032",
+        "verts": 109,
+        "cat": "mesh_upper",
+        "x": [
+          0.684,
+          0.769
+        ],
+        "y": [
+          0.052,
+          0.081
+        ],
+        "z": [
+          0.252,
+          0.274
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.006",
+        "verts": 105,
+        "cat": "mesh_upper",
+        "x": [
+          0.228,
+          0.315
+        ],
+        "y": [
+          0.043,
+          0.067
+        ],
+        "z": [
+          0.258,
+          0.278
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.002",
+        "verts": 57,
+        "cat": "mesh_upper",
+        "x": [
+          0.125,
+          0.142
+        ],
+        "y": [
+          0.115,
+          0.124
+        ],
+        "z": [
+          0.234,
+          0.247
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.003",
+        "verts": 57,
+        "cat": "mesh_upper",
+        "x": [
+          0.074,
+          0.088
+        ],
+        "y": [
+          0.172,
+          0.182
+        ],
+        "z": [
+          0.215,
+          0.226
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.005",
+        "verts": 57,
+        "cat": "mesh_upper",
+        "x": [
+          0.049,
+          0.062
+        ],
+        "y": [
+          0.244,
+          0.253
+        ],
+        "z": [
+          0.198,
+          0.209
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.033",
+        "verts": 57,
+        "cat": "mesh_upper",
+        "x": [
+          0.803,
+          0.821
+        ],
+        "y": [
+          0.097,
+          0.106
+        ],
+        "z": [
+          0.241,
+          0.253
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.034",
+        "verts": 57,
+        "cat": "mesh_upper",
+        "x": [
+          0.848,
+          0.866
+        ],
+        "y": [
+          0.13,
+          0.14
+        ],
+        "z": [
+          0.23,
+          0.241
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.035",
+        "verts": 57,
+        "cat": "mesh_upper",
+        "x": [
+          0.894,
+          0.91
+        ],
+        "y": [
+          0.179,
+          0.188
+        ],
+        "z": [
+          0.212,
+          0.223
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.039",
+        "verts": 57,
+        "cat": "mesh_upper",
+        "x": [
+          0.94,
+          0.952
+        ],
+        "y": [
+          0.273,
+          0.281
+        ],
+        "z": [
+          0.192,
+          0.203
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.001",
+        "verts": 55,
+        "cat": "mesh_upper",
+        "x": [
+          0.174,
+          0.194
+        ],
+        "y": [
+          0.082,
+          0.092
+        ],
+        "z": [
+          0.247,
+          0.259
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.009",
+        "verts": 55,
+        "cat": "mesh_upper",
+        "x": [
+          0.048,
+          0.059
+        ],
+        "y": [
+          0.296,
+          0.304
+        ],
+        "z": [
+          0.19,
+          0.2
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.018",
+        "verts": 55,
+        "cat": "mesh_upper",
+        "x": [
+          0.196,
+          0.206
+        ],
+        "y": [
+          0.703,
+          0.711
+        ],
+        "z": [
+          0.276,
+          0.286
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.021",
+        "verts": 55,
+        "cat": "mesh_upper",
+        "x": [
+          0.201,
+          0.21
+        ],
+        "y": [
+          0.652,
+          0.66
+        ],
+        "z": [
+          0.254,
+          0.265
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.036",
+        "verts": 55,
+        "cat": "mesh_upper",
+        "x": [
+          0.925,
+          0.938
+        ],
+        "y": [
+          0.23,
+          0.238
+        ],
+        "z": [
+          0.2,
+          0.21
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.017",
+        "verts": 54,
+        "cat": "mesh_upper",
+        "x": [
+          0.195,
+          0.206
+        ],
+        "y": [
+          0.563,
+          0.571
+        ],
+        "z": [
+          0.209,
+          0.22
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.020",
+        "verts": 54,
+        "cat": "mesh_upper",
+        "x": [
+          0.202,
+          0.212
+        ],
+        "y": [
+          0.609,
+          0.617
+        ],
+        "z": [
+          0.234,
+          0.244
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.022",
+        "verts": 54,
+        "cat": "mesh_upper",
+        "x": [
+          0.187,
+          0.196
+        ],
+        "y": [
+          0.769,
+          0.778
+        ],
+        "z": [
+          0.3,
+          0.31
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.025",
+        "verts": 54,
+        "cat": "mesh_upper",
+        "x": [
+          0.19,
+          0.202
+        ],
+        "y": [
+          0.881,
+          0.889
+        ],
+        "z": [
+          0.308,
+          0.317
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.047",
+        "verts": 54,
+        "cat": "mesh_upper",
+        "x": [
+          0.805,
+          0.814
+        ],
+        "y": [
+          0.709,
+          0.718
+        ],
+        "z": [
+          0.287,
+          0.297
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.049",
+        "verts": 54,
+        "cat": "mesh_upper",
+        "x": [
+          0.77,
+          0.779
+        ],
+        "y": [
+          0.837,
+          0.843
+        ],
+        "z": [
+          0.311,
+          0.32
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.010",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.054,
+          0.065
+        ],
+        "y": [
+          0.33,
+          0.337
+        ],
+        "z": [
+          0.188,
+          0.197
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.016",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.169,
+          0.18
+        ],
+        "y": [
+          0.504,
+          0.51
+        ],
+        "z": [
+          0.186,
+          0.195
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.019",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.19,
+          0.199
+        ],
+        "y": [
+          0.748,
+          0.757
+        ],
+        "z": [
+          0.294,
+          0.304
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.023",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.181,
+          0.19
+        ],
+        "y": [
+          0.811,
+          0.819
+        ],
+        "z": [
+          0.308,
+          0.317
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.024",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.18,
+          0.189
+        ],
+        "y": [
+          0.84,
+          0.848
+        ],
+        "z": [
+          0.309,
+          0.319
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.026",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.217,
+          0.233
+        ],
+        "y": [
+          0.915,
+          0.923
+        ],
+        "z": [
+          0.305,
+          0.315
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.043",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.843,
+          0.852
+        ],
+        "y": [
+          0.549,
+          0.554
+        ],
+        "z": [
+          0.201,
+          0.21
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.044",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.828,
+          0.838
+        ],
+        "y": [
+          0.593,
+          0.6
+        ],
+        "z": [
+          0.226,
+          0.236
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.045",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.82,
+          0.83
+        ],
+        "y": [
+          0.631,
+          0.638
+        ],
+        "z": [
+          0.248,
+          0.258
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.046",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.813,
+          0.823
+        ],
+        "y": [
+          0.668,
+          0.675
+        ],
+        "z": [
+          0.269,
+          0.278
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.048",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.796,
+          0.805
+        ],
+        "y": [
+          0.753,
+          0.762
+        ],
+        "z": [
+          0.302,
+          0.31
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.050",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.745,
+          0.758
+        ],
+        "y": [
+          0.873,
+          0.881
+        ],
+        "z": [
+          0.309,
+          0.319
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.052",
+        "verts": 53,
+        "cat": "mesh_upper",
+        "x": [
+          0.707,
+          0.723
+        ],
+        "y": [
+          0.908,
+          0.916
+        ],
+        "z": [
+          0.306,
+          0.315
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.011",
+        "verts": 52,
+        "cat": "mesh_upper",
+        "x": [
+          0.09,
+          0.102
+        ],
+        "y": [
+          0.407,
+          0.414
+        ],
+        "z": [
+          0.181,
+          0.189
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.028",
+        "verts": 48,
+        "cat": "mesh_upper",
+        "x": [
+          0.363,
+          0.387
+        ],
+        "y": [
+          0.973,
+          0.98
+        ],
+        "z": [
+          0.305,
+          0.313
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.029",
+        "verts": 48,
+        "cat": "mesh_upper",
+        "x": [
+          0.467,
+          0.491
+        ],
+        "y": [
+          0.981,
+          0.985
+        ],
+        "z": [
+          0.305,
+          0.313
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.042",
+        "verts": 48,
+        "cat": "mesh_upper",
+        "x": [
+          0.858,
+          0.867
+        ],
+        "y": [
+          0.509,
+          0.514
+        ],
+        "z": [
+          0.188,
+          0.195
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.051",
+        "verts": 48,
+        "cat": "mesh_upper",
+        "x": [
+          0.576,
+          0.596
+        ],
+        "y": [
+          0.967,
+          0.973
+        ],
+        "z": [
+          0.305,
+          0.313
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.053",
+        "verts": 48,
+        "cat": "mesh_upper",
+        "x": [
+          0.651,
+          0.667
+        ],
+        "y": [
+          0.942,
+          0.949
+        ],
+        "z": [
+          0.305,
+          0.313
+        ]
+      },
+      {
+        "part": "tripo_26c46be4_e096_4af7_8075_7d15bf080d10.027",
+        "verts": 47,
+        "cat": "mesh_upper",
+        "x": [
+          0.277,
+          0.295
+        ],
+        "y": [
+          0.949,
+          0.957
+        ],
+        "z": [
+          0.305,
+          0.313
+        ]
+      }
+    ]
+  },
+  {
+    "source": "D:\\Project\\shoesshop\\public\\assets\\images\\products\\moc toe\\moctoe.glb",
+    "output_glb": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\moctoe-smart.glb",
+    "preview": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\moctoe.png",
+    "parts": 6,
+    "counts": {
+      "mesh_upper": 5,
+      "mesh_sole": 1,
+      "mesh_insole": 0,
+      "mesh_laces": 0,
+      "mesh_hardware": 0,
+      "mesh_stitching": 0
+    },
+    "missing": [
+      "mesh_insole",
+      "mesh_laces",
+      "mesh_hardware",
+      "mesh_stitching"
+    ],
+    "details": [
+      {
+        "part": "tripo_5fb837b7_32c3_452b_b6d5_5cf4d8eaec3d.003",
+        "verts": 1714,
+        "cat": "mesh_upper",
+        "x": [
+          0.097,
+          0.906
+        ],
+        "y": [
+          0.321,
+          0.997
+        ],
+        "z": [
+          0.137,
+          0.882
+        ]
+      },
+      {
+        "part": "tripo_5fb837b7_32c3_452b_b6d5_5cf4d8eaec3d",
+        "verts": 1095,
+        "cat": "mesh_sole",
+        "x": [
+          0.0,
+          1.0
+        ],
+        "y": [
+          0.0,
+          1.0
+        ],
+        "z": [
+          0.0,
+          0.206
+        ]
+      },
+      {
+        "part": "tripo_5fb837b7_32c3_452b_b6d5_5cf4d8eaec3d.004",
+        "verts": 1022,
+        "cat": "mesh_upper",
+        "x": [
+          0.275,
+          0.784
+        ],
+        "y": [
+          0.343,
+          0.594
+        ],
+        "z": [
+          0.414,
+          0.779
+        ]
+      },
+      {
+        "part": "tripo_5fb837b7_32c3_452b_b6d5_5cf4d8eaec3d.001",
+        "verts": 536,
+        "cat": "mesh_upper",
+        "x": [
+          0.038,
+          0.949
+        ],
+        "y": [
+          0.013,
+          0.645
+        ],
+        "z": [
+          0.069,
+          0.39
+        ]
+      },
+      {
+        "part": "tripo_5fb837b7_32c3_452b_b6d5_5cf4d8eaec3d.005",
+        "verts": 437,
+        "cat": "mesh_upper",
+        "x": [
+          0.206,
+          0.778
+        ],
+        "y": [
+          0.552,
+          0.883
+        ],
+        "z": [
+          0.855,
+          0.918
+        ]
+      },
+      {
+        "part": "tripo_5fb837b7_32c3_452b_b6d5_5cf4d8eaec3d.002",
+        "verts": 352,
+        "cat": "mesh_upper",
+        "x": [
+          0.216,
+          0.835
+        ],
+        "y": [
+          0.043,
+          0.697
+        ],
+        "z": [
+          0.241,
+          1.0
+        ]
+      }
+    ]
+  },
+  {
+    "source": "D:\\Project\\shoesshop\\public\\assets\\images\\products\\moc toe oxford\\moctoe oxford.glb",
+    "output_glb": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\moctoe-oxford-smart.glb",
+    "preview": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\moctoe-oxford.png",
+    "parts": 12,
+    "counts": {
+      "mesh_upper": 5,
+      "mesh_sole": 1,
+      "mesh_insole": 0,
+      "mesh_laces": 6,
+      "mesh_hardware": 0,
+      "mesh_stitching": 0
+    },
+    "missing": [
+      "mesh_insole",
+      "mesh_hardware",
+      "mesh_stitching"
+    ],
+    "details": [
+      {
+        "part": "df018871_b0a1_4674_b614_cd9517b181bd.001",
+        "verts": 2643,
+        "cat": "mesh_upper",
+        "x": [
+          0.05,
+          0.95
+        ],
+        "y": [
+          0.028,
+          0.984
+        ],
+        "z": [
+          0.169,
+          1.0
+        ]
+      },
+      {
+        "part": "df018871_b0a1_4674_b614_cd9517b181bd",
+        "verts": 928,
+        "cat": "mesh_sole",
+        "x": [
+          0.0,
+          1.0
+        ],
+        "y": [
+          0.0,
+          1.0
+        ],
+        "z": [
+          0.0,
+          0.279
+        ]
+      },
+      {
+        "part": "df018871_b0a1_4674_b614_cd9517b181bd.002",
+        "verts": 538,
+        "cat": "mesh_upper",
+        "x": [
+          0.179,
+          0.821
+        ],
+        "y": [
+          0.056,
+          0.372
+        ],
+        "z": [
+          0.385,
+          0.561
+        ]
+      },
+      {
+        "part": "df018871_b0a1_4674_b614_cd9517b181bd.008",
+        "verts": 209,
+        "cat": "mesh_upper",
+        "x": [
+          0.29,
+          0.71
+        ],
+        "y": [
+          0.9,
+          0.988
+        ],
+        "z": [
+          0.269,
+          0.878
+        ]
+      },
+      {
+        "part": "df018871_b0a1_4674_b614_cd9517b181bd.003",
+        "verts": 103,
+        "cat": "mesh_upper",
+        "x": [
+          0.307,
+          0.693
+        ],
+        "y": [
+          0.343,
+          0.36
+        ],
+        "z": [
+          0.602,
+          0.688
+        ]
+      },
+      {
+        "part": "df018871_b0a1_4674_b614_cd9517b181bd.004",
+        "verts": 89,
+        "cat": "mesh_upper",
+        "x": [
+          0.315,
+          0.684
+        ],
+        "y": [
+          0.363,
+          0.397
+        ],
+        "z": [
+          0.64,
+          0.703
+        ]
+      },
+      {
+        "part": "df018871_b0a1_4674_b614_cd9517b181bd.006",
+        "verts": 88,
+        "cat": "mesh_laces",
+        "x": [
+          0.333,
+          0.682
+        ],
+        "y": [
+          0.383,
+          0.432
+        ],
+        "z": [
+          0.583,
+          0.756
+        ]
+      },
+      {
+        "part": "df018871_b0a1_4674_b614_cd9517b181bd.011",
+        "verts": 86,
+        "cat": "mesh_laces",
+        "x": [
+          0.385,
+          0.67
+        ],
+        "y": [
+          0.463,
+          0.512
+        ],
+        "z": [
+          0.73,
+          0.879
+        ]
+      },
+      {
+        "part": "df018871_b0a1_4674_b614_cd9517b181bd.009",
+        "verts": 85,
+        "cat": "mesh_laces",
+        "x": [
+          0.328,
+          0.667
+        ],
+        "y": [
+          0.374,
+          0.432
+        ],
+        "z": [
+          0.576,
+          0.756
+        ]
+      },
+      {
+        "part": "df018871_b0a1_4674_b614_cd9517b181bd.010",
+        "verts": 84,
+        "cat": "mesh_laces",
+        "x": [
+          0.386,
+          0.671
+        ],
+        "y": [
+          0.416,
+          0.475
+        ],
+        "z": [
+          0.659,
+          0.821
+        ]
+      },
+      {
+        "part": "df018871_b0a1_4674_b614_cd9517b181bd.005",
+        "verts": 81,
+        "cat": "mesh_laces",
+        "x": [
+          0.329,
+          0.618
+        ],
+        "y": [
+          0.427,
+          0.475
+        ],
+        "z": [
+          0.69,
+          0.821
+        ]
+      },
+      {
+        "part": "df018871_b0a1_4674_b614_cd9517b181bd.007",
+        "verts": 81,
+        "cat": "mesh_laces",
+        "x": [
+          0.329,
+          0.618
+        ],
+        "y": [
+          0.463,
+          0.511
+        ],
+        "z": [
+          0.757,
+          0.879
+        ]
+      }
+    ]
+  },
+  {
+    "source": "D:\\Project\\shoesshop\\public\\assets\\images\\products\\monkey boots\\monkey boots.glb",
+    "output_glb": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\monkey-boots-smart.glb",
+    "preview": "D:\\Project\\shoesshop\\3d execute\\smart-mesh-output\\monkey-boots.png",
+    "parts": 18,
+    "counts": {
+      "mesh_upper": 6,
+      "mesh_sole": 2,
+      "mesh_insole": 0,
+      "mesh_laces": 10,
+      "mesh_hardware": 0,
+      "mesh_stitching": 0
+    },
+    "missing": [
+      "mesh_insole",
+      "mesh_hardware",
+      "mesh_stitching"
+    ],
+    "details": [
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.002",
+        "verts": 2312,
+        "cat": "mesh_upper",
+        "x": [
+          0.05,
+          0.95
+        ],
+        "y": [
+          0.024,
+          0.992
+        ],
+        "z": [
+          0.101,
+          0.999
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790",
+        "verts": 814,
+        "cat": "mesh_sole",
+        "x": [
+          0.0,
+          1.0
+        ],
+        "y": [
+          0.0,
+          1.0
+        ],
+        "z": [
+          0.0,
+          0.19
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.009",
+        "verts": 245,
+        "cat": "mesh_laces",
+        "x": [
+          0.297,
+          0.728
+        ],
+        "y": [
+          0.406,
+          0.559
+        ],
+        "z": [
+          0.458,
+          0.676
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.012",
+        "verts": 190,
+        "cat": "mesh_laces",
+        "x": [
+          0.267,
+          0.696
+        ],
+        "y": [
+          0.559,
+          0.638
+        ],
+        "z": [
+          0.74,
+          0.928
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.010",
+        "verts": 172,
+        "cat": "mesh_laces",
+        "x": [
+          0.286,
+          0.703
+        ],
+        "y": [
+          0.532,
+          0.628
+        ],
+        "z": [
+          0.663,
+          0.842
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.001",
+        "verts": 167,
+        "cat": "mesh_sole",
+        "x": [
+          0.036,
+          0.96
+        ],
+        "y": [
+          0.022,
+          0.984
+        ],
+        "z": [
+          0.112,
+          0.204
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.007",
+        "verts": 153,
+        "cat": "mesh_laces",
+        "x": [
+          0.299,
+          0.722
+        ],
+        "y": [
+          0.458,
+          0.581
+        ],
+        "z": [
+          0.527,
+          0.689
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.015",
+        "verts": 135,
+        "cat": "mesh_upper",
+        "x": [
+          0.417,
+          0.584
+        ],
+        "y": [
+          0.917,
+          0.968
+        ],
+        "z": [
+          0.545,
+          1.0
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.011",
+        "verts": 107,
+        "cat": "mesh_laces",
+        "x": [
+          0.464,
+          0.556
+        ],
+        "y": [
+          0.499,
+          0.54
+        ],
+        "z": [
+          0.622,
+          0.692
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.003",
+        "verts": 100,
+        "cat": "mesh_upper",
+        "x": [
+          0.302,
+          0.713
+        ],
+        "y": [
+          0.216,
+          0.297
+        ],
+        "z": [
+          0.322,
+          0.385
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.014",
+        "verts": 94,
+        "cat": "mesh_laces",
+        "x": [
+          0.281,
+          0.696
+        ],
+        "y": [
+          0.579,
+          0.626
+        ],
+        "z": [
+          0.822,
+          0.923
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.008",
+        "verts": 87,
+        "cat": "mesh_laces",
+        "x": [
+          0.331,
+          0.733
+        ],
+        "y": [
+          0.406,
+          0.493
+        ],
+        "z": [
+          0.45,
+          0.55
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.013",
+        "verts": 87,
+        "cat": "mesh_laces",
+        "x": [
+          0.315,
+          0.712
+        ],
+        "y": [
+          0.523,
+          0.609
+        ],
+        "z": [
+          0.662,
+          0.76
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.017",
+        "verts": 78,
+        "cat": "mesh_laces",
+        "x": [
+          0.338,
+          0.727
+        ],
+        "y": [
+          0.346,
+          0.439
+        ],
+        "z": [
+          0.409,
+          0.493
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.006",
+        "verts": 77,
+        "cat": "mesh_laces",
+        "x": [
+          0.31,
+          0.704
+        ],
+        "y": [
+          0.35,
+          0.432
+        ],
+        "z": [
+          0.406,
+          0.489
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.016",
+        "verts": 77,
+        "cat": "mesh_upper",
+        "x": [
+          0.343,
+          0.725
+        ],
+        "y": [
+          0.216,
+          0.301
+        ],
+        "z": [
+          0.329,
+          0.395
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.005",
+        "verts": 74,
+        "cat": "mesh_upper",
+        "x": [
+          0.341,
+          0.72
+        ],
+        "y": [
+          0.277,
+          0.371
+        ],
+        "z": [
+          0.375,
+          0.445
+        ]
+      },
+      {
+        "part": "tripo_75039672_2bcc_45e3_b84e_79f848ea4790.004",
+        "verts": 73,
+        "cat": "mesh_upper",
+        "x": [
+          0.315,
+          0.713
+        ],
+        "y": [
+          0.278,
+          0.363
+        ],
+        "z": [
+          0.361,
+          0.432
+        ]
+      }
+    ]
+  }
+]

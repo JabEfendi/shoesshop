@@ -56,6 +56,7 @@ export default function ShoeConfigurator({ product, categoryLabels, customizatio
     const [glbOk, setGlbOk] = useState(false);
     const [checkingGlb, setCheckingGlb] = useState(true);
     const [previewMode, setPreviewMode] = useState('auto'); // auto | '3d' | 'photo' | '2d'
+    const [showFullModel, setShowFullModel] = useState(true);
     // Mode AUTO Priority:
     //   1. Jika file .glb tersedia  → 🧊 Mode 3D (Per-Mesh Presisi / Heuristic Clipping)
     //   2. Jika .glb error          → ⭐ Mode PHOTO (Recolor HSL Luminance Lock foto asli)
@@ -70,9 +71,14 @@ export default function ShoeConfigurator({ product, categoryLabels, customizatio
     }, [product, customizationOptions, initFromProps]);
 
     useEffect(() => {
-        let p = product?.glb_model_path;
-        if (!p) p = '/3d-assets/leather-boot-optimized.glb';
-        setFallbackGLB(p);
+        if (!product) {
+            setFallbackGLB('/3d-assets/leather-boot-optimized.glb');
+            return;
+        }
+
+        // Produk tanpa GLB (mis. Pantofel) harus jatuh ke mode foto,
+        // bukan meminjam model boot yang tidak sesuai.
+        setFallbackGLB(product.glb_model_path || null);
     }, [product]);
 
     const finalGLB = glbModelPath || fallbackGLB;
@@ -200,6 +206,19 @@ export default function ShoeConfigurator({ product, categoryLabels, customizatio
                                     desc="⭐ REKOMENDASI: Recolor FOTO ASLI per-bagian (teksur kulit + bayangan 100% dipertahankan, gak perlu potong mesh Blender)" />
                                 <ModePill modeId="2d" icon="fa-layer-group" label="2D Layered"
                                     desc="Stacking layer PNG transparan per-bagian (jika sudah punya PNG potongan)" />
+                                {effectiveMode === '3d' && (
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm px-2 py-1 mr-1 mb-0 text-industrial-300"
+                                        aria-pressed={showFullModel}
+                                        onClick={() => setShowFullModel(value => !value)}
+                                        title={showFullModel ? 'Tampilkan warna custom per bagian' : 'Tampilkan seluruh model GLB tanpa potongan'}
+                                        style={{ background: 'transparent', border: '1px solid #ffb74d66', fontSize: 11.5, borderRadius: 5 }}
+                                    >
+                                        <i className={`fas ${showFullModel ? 'fa-palette' : 'fa-cube'} mr-1`}></i>
+                                        {showFullModel ? 'Warna' : 'Model utuh'}
+                                    </button>
+                                )}
                             </div>
                             <div className="text-industrial-300 ml-2 d-none d-lg-block" style={{ fontSize: 11.5 }}>
                                 {checkingGlb && effectiveMode === '3d' && (
@@ -238,6 +257,7 @@ export default function ShoeConfigurator({ product, categoryLabels, customizatio
                                         containerRef={wrapRef}
                                         onMeshReport={onMeshReport}
                                         model={product?.slug || 'leather-boot'}
+                                        showFull={showFullModel}
                                     />
                                 ) : effectiveMode === 'photo' ? (
                                     <PhotorealRecoloringPreview

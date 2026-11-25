@@ -49,23 +49,54 @@ export const addCartItem = ({ type, model_slug, size, selection = {}, fit = {}, 
 
 export const getOrders = () => read(ORDER_KEY);
 
+/* Tahap produksi internal — mirror dari app/Enums/ProductionStage.php */
+export const PRODUCTION_STAGES = [
+    { key: 'queued', label: 'Pesanan dibuat', description: 'Pesanan tercatat dan menunggu pembayaran DP.' },
+    { key: 'cutting', label: 'Pola & potong kulit', description: 'Kulit dipilih, dipola, dan dipotong sesuai ukuran.' },
+    { key: 'stitching', label: 'Jahit upper', description: 'Panel upper dijahit dan dibentuk.' },
+    { key: 'soling', label: 'Pemasangan sol', description: 'Upper disatukan dengan sol dan welt.' },
+    { key: 'qc', label: 'Quality control', description: 'Pemeriksaan jahitan, sol, dan finishing.' },
+    { key: 'ready_to_ship', label: 'Siap kirim', description: 'Pesanan lolos QC dan disiapkan untuk pengiriman.' },
+    { key: 'shipped', label: 'Dikirim', description: 'Paket diserahkan ke kurir.' },
+    { key: 'delivered', label: 'Diterima', description: 'Paket diterima penerima.' },
+];
+
+export const buildTracking = (order) => {
+    const stage = order?.production_stage || 'queued';
+    const currentIndex = Math.max(0, PRODUCTION_STAGES.findIndex((step) => step.key === stage));
+
+    return {
+        stage,
+        stage_label: PRODUCTION_STAGES[currentIndex]?.label || 'Pesanan dibuat',
+        stage_updated_at: order?.production_stage_updated_at || null,
+        steps: PRODUCTION_STAGES.map((step, index) => ({
+            ...step,
+            status: index < currentIndex ? 'done' : index === currentIndex ? 'active' : 'pending',
+        })),
+        shipment: order?.shipment || null,
+    };
+};
+
 export const createOrder = (data = {}) => {
     const items = getCart();
     if (items.length === 0) return null;
     const subtotal = cartSubtotal(items);
-    const shipping = 18000;
+    const shipping = Number(data.shipping_price) || 18000;
     const total = subtotal + shipping;
     const now = new Date();
     const order = {
         id: `INV-${now.getTime()}`,
         tgl: now.toLocaleDateString('id-ID'),
         status: 'awaiting_payment',
+        production_stage: 'queued',
+        production_stage_updated_at: now.toISOString(),
         payment_status: 'pending',
         shipping_method: data.shipping_method || 'JNE Reguler',
         payment_method: data.payment_method || 'qris',
         items: items.map((item) => ({ n: item.name, size: item.size, qty: item.qty, price: item.unit_total })),
         tagihan: { total, dp: Math.ceil(total / 2), pelunasan_sisa: Math.floor(total / 2), lunas: false },
     };
+    order.tracking = buildTracking(order);
     write(ORDER_KEY, [order, ...getOrders()]);
     write(CART_KEY, []);
     return order;

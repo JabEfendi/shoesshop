@@ -267,7 +267,16 @@ function ShoeModelMeshStrategy({ scene, meshRefs, baseDefaultsReported, onMeshRe
 
 /* -------- STRATEGI B: Clipping-Plane Heuristic (1 mesh bisa multi-warna) -------- */
 function ClippedRegion({ sourceScene, category, option, regionBox, model }) {
-    const appliedScene = useMemo(() => sourceScene.clone(true), [sourceScene]);
+    const appliedScene = useMemo(() => {
+        const clone = sourceScene.clone(true);
+        clone.traverse(obj => {
+            if (!obj?.isMesh) return;
+            obj.material = Array.isArray(obj.material)
+                ? obj.material.map(m => (m ? m.clone() : m))
+                : (obj.material ? obj.material.clone() : obj.material);
+        });
+        return clone;
+    }, [sourceScene]);
     const groupRef = useRef(null);
 
     const { planesDef, opacity } = useMemo(() => {
@@ -344,7 +353,7 @@ function ClippedGroup({ planes, opacity, children }) {
     return <group ref={group}>{children}</group>;
 }
 
-function ShoeModelHeuristicStrategy({ scene, meshRefs, baseDefaultsReported, onMeshReport, model }) {
+function ShoeModelHeuristicStrategy({ scene, meshRefs, baseDefaultsReported, onMeshReport, model, worldScale = 1, worldOffsetY = 0 }) {
     const selected = useShoeStore(s => s.selected);
     const prepared = useMemo(() => {
         const s = scene.clone(true);
@@ -381,8 +390,12 @@ function ShoeModelHeuristicStrategy({ scene, meshRefs, baseDefaultsReported, onM
 
     const regionBox = useMemo(() => {
         const b = new THREE.Box3().setFromObject(prepared.scene);
+        b.min.multiplyScalar(worldScale);
+        b.max.multiplyScalar(worldScale);
+        b.min.y += worldOffsetY;
+        b.max.y += worldOffsetY;
         return b;
-    }, [prepared.scene]);
+    }, [prepared.scene, worldScale, worldOffsetY]);
 
     useEffect(() => {
         if (baseDefaultsReported.current) return;
@@ -445,8 +458,25 @@ function ShoeModelHeuristicStrategy({ scene, meshRefs, baseDefaultsReported, onM
     );
 }
 
+/* -------- Full unclipped model (lihat seluruh isi GLB) -------- */
+function FullShoeModel({ scene }) {
+    const fullScene = useMemo(() => {
+        const clone = scene.clone(true);
+        clone.updateMatrixWorld(true);
+        clone.traverse(obj => {
+            if (!obj?.isMesh) return;
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            obj.frustumCulled = false;
+        });
+        return clone;
+    }, [scene]);
+
+    return <primitive object={fullScene} />;
+}
+
 /* -------- ShoeModel wrapper + strategy selector -------- */
-function ShoeModelRaw({ glbPath, scale = 1, onMeshReport, model = 'leather-boot' }) {
+function ShoeModelRaw({ glbPath, scale = 1, onMeshReport, model = 'leather-boot', showFull = false }) {
     const meshRefs = useRef({});
     const baseDefaultsReported = useRef(false);
     const [strategy, setStrategy] = useState(null); // 'mesh' | 'heuristic'
@@ -457,7 +487,13 @@ function ShoeModelRaw({ glbPath, scale = 1, onMeshReport, model = 'leather-boot'
         const s = scene.clone(true);
         s.updateMatrixWorld(true);
         let meshCount = 0;
-        s.traverse(obj => { if (obj?.isMesh) meshCount++; });
+        let vertexCount = 0;
+        s.traverse(obj => {
+            if (!obj?.isMesh) return;
+            meshCount++;
+            const pos = obj.geometry?.attributes?.position;
+            if (pos?.count) vertexCount += pos.count;
+        });
         /* Strategy: per-mesh kalau >= 4 mesh terpisah ATAU nama meshes match dengan
            pattern DB ('mesh_sole' / 'mesh_upper') ATAU pattern Tripo export ('sole(region)') */
         const namedTargets = ['mesh_upper', 'mesh_sole', 'mesh_insole', 'mesh_laces', 'mesh_hardware', 'mesh_stitching'];
@@ -473,27 +509,30 @@ function ShoeModelRaw({ glbPath, scale = 1, onMeshReport, model = 'leather-boot'
             // Pattern contains: nama mesh ada nama region, mis "mesh_sole_region"
             for (const r of regionTargets) { if (k.indexOf(r) !== -1 && (k.indexOf('mesh') !== -1 || k.indexOf('region') !== -1)) { hasNamed++; return; } }
         });
-        // Force STRATEGY = 'mesh' (Per-Mesh Presisi) SELALU! Tidak usah condition heuristic clipping yang 6x render → WebGL Context Lost!
-        // hasNamed=6, meshCount=7 → 100% match pattern (mesh_xxx atau xxx(region)).
-        setStrategy('mesh');
+        /* Named meshes → per-mesh targeting. Merged/multi-mesh exports → region recoloring,
+           but only for light assets: cloning a 1M-vertex scene 6x drops the WebGL context. */
+        const lightEnough = vertexCount <= 150000;
+        setStrategy(hasNamed > 0 || (meshCount >= 4 && lightEnough) ? 'mesh' : (lightEnough ? 'heuristic' : 'mesh'));
         const box = new THREE.Box3().setFromObject(s);
         const size = new THREE.Vector3();
         box.getSize(size);
         const boxMinY = box.min.y;
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const targetSize = 1.25;  // ⬇️ Zoom Out (dulu 1.9 = terlalu besar → sole keluar viewport bawah)
+        const targetSize = 1.15;
         const fit = targetSize / maxDim;
         return { fittedScene: s, autoScale: fit, size, boxMinY };
     }, [scene]);
 
     const finalScale = autoScale * scale;
-    const liftTune = 0.18; /* ⬆️ Object di-naik-kan 18cm ke ATAS (agar sole tidak keluar viewport bawah) */
+    const liftTune = 0.06;
     const groundY = -boxMinY * finalScale + liftTune;
 
     return (
         <group position={[0, groundY, 0]}>
             <group scale={[finalScale, finalScale, finalScale]} name="ShoeRoot">
-                {strategy === 'mesh' ? (
+                {showFull ? (
+                    <FullShoeModel scene={fittedScene} />
+                ) : strategy === 'mesh' ? (
                     <ShoeModelMeshStrategy
                         scene={fittedScene}
                         meshRefs={meshRefs}
@@ -507,6 +546,8 @@ function ShoeModelRaw({ glbPath, scale = 1, onMeshReport, model = 'leather-boot'
                         baseDefaultsReported={baseDefaultsReported}
                         onMeshReport={onMeshReport}
                         model={model}
+                        worldScale={finalScale}
+                        worldOffsetY={groundY}
                     />
                 ) : null}
             </group>
@@ -551,11 +592,11 @@ function AutoRotateIdle({ enabled = true }) {
         const idleMs = Date.now() - ref.current.lastInteract;
         if (idleMs > 3500) {
             ref.current.angle += delta * 0.35;
-            const r = 3.4;
+            const r = 3.9;
             camera.position.x = Math.sin(ref.current.angle) * r;
             camera.position.z = Math.cos(ref.current.angle) * r;
-            camera.position.y = 0.95 + Math.sin(ref.current.angle * 0.5) * 0.2;
-            camera.lookAt(0, 0, 0);
+            camera.position.y = 1.15 + Math.sin(ref.current.angle * 0.5) * 0.16;
+            camera.lookAt(0, 0.45, 0);
         }
     });
     useEffect(() => {
@@ -582,13 +623,14 @@ export function ShoeConfiguratorCanvas({
     onMeshReport,
     containerRef,
     model = 'leather-boot',
+    showFull = false,
     children,
 }) {
     return (
         <Canvas
             shadows
             dpr={[1, 2]}
-            camera={{ position: [0, 0.95, 3.4], fov: 35, near: 0.01, far: 200 }}
+            camera={{ position: [0, 1.15, 3.9], fov: 35, near: 0.01, far: 200 }}
             gl={{
                 antialias: true,
                 alpha: true,
@@ -634,7 +676,7 @@ export function ShoeConfiguratorCanvas({
                 color="#ffb14d"
             />
 
-            <ShoeModel glbPath={glbPath} scale={scale} onMeshReport={onMeshReport} model={model} />
+            <ShoeModel glbPath={glbPath} scale={scale} onMeshReport={onMeshReport} model={model} showFull={showFull} />
 
             <AccumulativeShadows
                 position={[0, 0.002, 0]}
@@ -671,7 +713,7 @@ export function ShoeConfiguratorCanvas({
                 maxDistance={8}
                 minPolarAngle={0.02}
                 maxPolarAngle={Math.PI - 0.02}
-                target={[0, 0, 0]}
+                target={[0, 0.45, 0]}
                 enableDamping
                 dampingFactor={0.08}
             />

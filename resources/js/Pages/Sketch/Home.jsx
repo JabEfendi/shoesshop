@@ -1,9 +1,11 @@
-import { Head, Link } from '@inertiajs/react';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+﻿import { Head, Link } from '@inertiajs/react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../../../css/home.css';
-import { useParallax, usePointerParallax } from '../../Components/Parallax';
+import { Marquee, useParallax, usePointerParallax } from '../../Components/Parallax';
 import { useHorizontalRail, usePageParallax } from '../../lib/usePageParallax';
 import { useLanguage } from '../../lib/i18n';
+import { isServerMode, submitJson } from '../../lib/api';
+import { Footer as SiteFooter, Header as SiteHeader } from '../../Components/Sketch/SketchLayout';
 
 const HomeShoeScene = lazy(() => import('../../Components/Sketch/HomeShoeScene'));
 
@@ -57,7 +59,7 @@ function canRenderWebGL() {
     }
 }
 
-function useHome3D() {
+function useScene3D({ flag = null, event = null } = {}) {
     const [enabled, setEnabled] = useState(false);
 
     useEffect(() => {
@@ -65,7 +67,12 @@ function useHome3D() {
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
         const saveData = navigator.connection?.saveData === true;
         let timer = 0;
-        const update = () => setEnabled(desktop.matches && !reduced.matches && !saveData && canRenderWebGL());
+        const update = () => {
+            const next = desktop.matches && !reduced.matches && !saveData && canRenderWebGL();
+            if (flag) window[flag] = next;
+            if (next && event) window.dispatchEvent(new Event(event));
+            setEnabled(next);
+        };
         timer = window.setTimeout(update, 250);
         desktop.addEventListener?.('change', update);
         reduced.addEventListener?.('change', update);
@@ -74,24 +81,24 @@ function useHome3D() {
             desktop.removeEventListener?.('change', update);
             reduced.removeEventListener?.('change', update);
         };
-    }, []);
+    }, [flag, event]);
 
     return enabled;
 }
 
-const NAVIGATION = [
-    ['/sketch/shop', 'Collection'],
-    ['/sketch/custom', '3D Custom'],
-    ['/sketch/our-story', 'Craft'],
-    ['/sketch/sizing', 'Size guide'],
-    ['/sketch/cart', 'Cart'],
-];
+function useHome3D() {
+    return useScene3D({ flag: '__SHOESSHOP_HERO_3D__', event: 'shoesshop:hero-3d' });
+}
+
+function useStory3D() {
+    return useScene3D();
+}
 
 const TAGLINE = 'Made by hand, worn for years, repaired to keep going.';
 const PROOF = ['Full grain', 'Goodyear welt', 'Handmade in Indonesia', 'Re solable'];
 
 function ShoeMark({ className = '' }) {
-    return <svg className={`shoe-mark ${className}`} viewBox="0 0 118 72" aria-hidden="true"><path d="M18 12c12 3 18 11 25 26 9 17 27 18 43 20 15 2 23 7 23 15H13C3 73 1 66 5 58l8-16c3-7 2-17 5-30Z" fill="currentColor" /><path d="M27 23c7 3 12 8 17 17M45 20c7 4 13 10 17 19M63 30c6 3 12 7 16 12" fill="none" stroke="#f2ebd0" strokeWidth="3" strokeLinecap="round" /></svg>;
+    return <svg className={`shoe-mark ${className}`} viewBox="0 0 118 72" aria-hidden="true"><path d="M18 12c12 3 18 11 25 26 9 17 27 18 43 20 15 2 23 7 23 15H13C3 73 1 66 5 58l8-16c3-7 2-17 5-30Z" fill="currentColor" /><path d="M27 23c7 3 12 8 17 17M45 20c7 4 13 10 17 19M63 30c6 3 12 7 16 12" fill="none" stroke="#f3eee1" strokeWidth="3" strokeLinecap="round" /></svg>;
 }
 
 function useSectionReveal() {
@@ -125,82 +132,6 @@ function useSectionReveal() {
     return root;
 }
 
-function Header() {
-    const [scrolled, setScrolled] = useState(false);
-    const [open, setOpen] = useState(false);
-    const menuButton = useRef(null);
-    const closeButton = useRef(null);
-    const dialog = useRef(null);
-    const progress = useRef(null);
-
-    useEffect(() => {
-        let frame = 0;
-        const update = () => {
-            frame = 0;
-            setScrolled(window.scrollY > 8);
-            const max = document.documentElement.scrollHeight - window.innerHeight;
-            if (progress.current) progress.current.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
-        };
-        const onScroll = () => {
-            if (!frame) frame = window.requestAnimationFrame(update);
-        };
-        update();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll);
-        return () => {
-            window.removeEventListener('scroll', onScroll);
-            window.removeEventListener('resize', onScroll);
-            if (frame) window.cancelAnimationFrame(frame);
-        };
-    }, []);
-
-    useEffect(() => {
-        if (!open) return undefined;
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        closeButton.current?.focus();
-
-        const onKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                setOpen(false);
-                return;
-            }
-            if (event.key !== 'Tab' || !dialog.current) return;
-            const focusable = dialog.current.querySelectorAll('a[href], button:not([disabled])');
-            if (!focusable.length) return;
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
-            }
-        };
-
-        document.addEventListener('keydown', onKeyDown);
-        return () => {
-            document.body.style.overflow = previousOverflow;
-            document.removeEventListener('keydown', onKeyDown);
-            menuButton.current?.focus();
-        };
-    }, [open]);
-
-    return <header className={`shoe-header ${scrolled ? 'is-scrolled' : ''}`}>
-        <span ref={progress} className="shoe-header__progress" aria-hidden="true" />
-        <Link className="shoe-wordmark" href="/sketch/home" aria-label="SHOESHOP.ID home">SHOE<span>SHOP</span>.ID</Link>
-        <nav className="shoe-nav" aria-label="Primary navigation">{NAVIGATION.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}</nav>
-        <div className="shoe-header__actions"><Link href="/sketch/custom" className="shoe-button shoe-button--primary">Build yours <span aria-hidden="true">&rarr;</span></Link><button ref={menuButton} onClick={() => setOpen(true)} className="shoe-menu-button" aria-label="Open menu" aria-expanded={open}><i /><i /></button></div>
-        {open && <div ref={dialog} className="shoe-menu-overlay" role="dialog" aria-modal="true" aria-label="Navigation menu">
-            <div className="shoe-menu-overlay__top"><Link className="shoe-wordmark" href="/sketch/home" onClick={() => setOpen(false)}>SHOE<span>SHOP</span>.ID</Link><button ref={closeButton} onClick={() => setOpen(false)} className="shoe-close">Close</button></div>
-            <nav aria-label="Mobile navigation">{NAVIGATION.map(([href, label], index) => <Link key={href} href={href} onClick={() => setOpen(false)} style={{ '--i': index }}><small>0{index + 1}</small>{label}</Link>)}</nav>
-            <Link href="/sketch/custom" className="shoe-button shoe-button--primary" onClick={() => setOpen(false)}>Build your pair <span aria-hidden="true">&rarr;</span></Link>
-            <ShoeMark className="shoe-menu-overlay__mark" />
-        </div>}
-    </header>;
-}
-
 function HeroJourney({ boot, t, hero3D, sceneReady, onReady, progressRef }) {
     const sectionRef = useRef(null);
     const stickyRef = useRef(null);
@@ -229,7 +160,7 @@ function HeroJourney({ boot, t, hero3D, sceneReady, onReady, progressRef }) {
                 <h1 id="hero-title">{titleLines.map((line, index) => <span key={`${line}-${index}`}>{line}</span>)}</h1>
                 <p>{t.home.body}</p>
                 <div className="shoe-actions"><Link href="/sketch/shop" className="shoe-button shoe-button--primary">{t.home.shop} <span aria-hidden="true">&rarr;</span></Link><Link href="/sketch/custom" className="shoe-button shoe-button--secondary">{t.home.studio}</Link></div>
-                <p className="shoe-journey__proof">Full grain leather · Goodyear welted · Re solable</p>
+                <p className="shoe-journey__proof">Full grain leather Â· Goodyear welted Â· Re solable</p>
             </div>
 
             <div className="shoe-journey__copy shoe-journey__copy--story" aria-live="polite">
@@ -264,17 +195,40 @@ function ParallaxImage({ src, alt, className, speed = .08, zoom = 0, eager = fal
     return <div className={className}><div ref={layer} className="shoe-media__layer"><img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" /></div></div>;
 }
 
-const PRODUCT_DRIFT = [0.055, -0.04, 0.06, -0.05, 0.045];
-const GALLERY_DRIFT = [0.06, -0.045, 0.055, -0.06, 0.04];
+const PRODUCT_DRIFT = [0.055, -0.04, 0.06, -0.05, 0.045, -0.05, 0.055, -0.045, 0.05, -0.055];
+const BESTSELLERS = ['boots', 'chelsea', 'derby', 'docmart'];
 
-function ProductCard({ model, index }) {
+function ProductCard({ model, index, badge, aligned = false }) {
     const drift = useParallax(PRODUCT_DRIFT[index % PRODUCT_DRIFT.length], { max: 26, cover: true });
-    return <article className={`shoe-product shoe-product--${index % 2 ? 'offset' : 'base'}`}><Link href={`/sketch/shop/${model.slug}`} className="shoe-product__photo"><div ref={drift} className="shoe-product__layer"><img src={model.image} alt={model.name} loading="lazy" fetchpriority="low" decoding="async" /></div><span>0{index + 1}</span><b aria-hidden="true">&rarr;</b></Link><div className="shoe-product__copy"><p>{model.type === 'casual' ? 'Daily casual' : 'Smart formal'}</p><h3>{model.name}</h3><Link href={`/sketch/custom/${model.slug}`}>Customize this pair <span aria-hidden="true">&rarr;</span></Link></div></article>;
-}
+    const images = useMemo(() => [...new Set([model.image, ...(model.gallery || [])].filter(Boolean))], [model]);
+    const [active, setActive] = useState(0);
+    const current = images[active] || model.image;
 
-function GalleryFigure({ src, alt, index }) {
-    const drift = useParallax(GALLERY_DRIFT[index % GALLERY_DRIFT.length], { max: 30, cover: true });
-    return <figure className={`shoe-gallery__image shoe-gallery__image--${index % 5}`}><div ref={drift} className="shoe-gallery__layer"><img src={src} alt={alt} loading="lazy" fetchpriority="low" decoding="async" /></div></figure>;
+    const step = (event, delta) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setActive((value) => Math.max(0, Math.min(images.length - 1, value + delta)));
+    };
+
+    return <article className={`shoe-product shoe-product--${!aligned && index % 2 ? 'offset' : 'base'}`}>
+        <div className="shoe-product__photo">
+            <Link href={`/sketch/shop/${model.slug}`} className="shoe-product__media" aria-label={`Lihat ${model.name}`}>
+                <div ref={drift} className="shoe-product__layer"><img src={current} alt={`${model.name} - foto ${active + 1}`} loading="lazy" fetchpriority="low" decoding="async" /></div>
+            </Link>
+            {badge
+                ? <span className="shoe-product__badge">{badge}</span>
+                : <span>{String(index + 1).padStart(2, '0')}</span>}
+            {images.length > 1 && <div className="shoe-product__nav">
+                <button type="button" className="shoe-product__nav-button shoe-product__nav-button--prev" aria-label="Foto sebelumnya" onClick={(event) => step(event, -1)} disabled={active === 0}>
+                    <i className="fas fa-chevron-left" />
+                </button>
+                <button type="button" className="shoe-product__nav-button shoe-product__nav-button--next" aria-label="Foto berikutnya" onClick={(event) => step(event, 1)} disabled={active === images.length - 1}>
+                    <i className="fas fa-chevron-right" />
+                </button>
+            </div>}
+        </div>
+        <div className="shoe-product__copy"><p>{model.type === 'casual' ? 'Daily casual' : 'Smart formal'}</p><h3>{model.name}</h3><Link href={`/sketch/custom/${model.slug}`}>Customize this pair <span aria-hidden="true">&rarr;</span></Link></div>
+    </article>;
 }
 
 const DEPTH_CHAPTERS = [
@@ -309,7 +263,7 @@ function CollectionRail({ models }) {
             <div className="shoe-collection-rail__intro" data-reveal>
                 <p className="shoe-eyebrow">one shoe, many lives</p>
                 <h2 id="collection-title">Start with<br /><em>your silhouette.</em></h2>
-                <p>Five grounded forms for the commute, the weekend, and every plan in between.</p>
+                <p>Ten grounded forms for the commute, the weekend, and every plan in between.</p>
                 <Link href="/sketch/shop" className="shoe-text-link">View all preset pairs <span aria-hidden="true">&rarr;</span></Link>
                 <span className="shoe-collection-rail__hint" aria-hidden="true"><i />Scroll to move through the line</span>
             </div>
@@ -360,16 +314,44 @@ function TaglineReveal() {
 function Newsletter() {
     const [email, setEmail] = useState('');
     const [status, setStatus] = useState('idle');
+    const [message, setMessage] = useState('');
+    const [processing, setProcessing] = useState(false);
+    const honeypot = useRef(null);
 
-    const submit = (event) => {
+    const submit = async (event) => {
         event.preventDefault();
         const value = email.trim();
+
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
             setStatus('error');
+            setMessage('Enter a valid email, like name@domain.com.');
             return;
         }
-        setStatus('success');
-        setEmail('');
+
+        if (!isServerMode()) {
+            setStatus('error');
+            setMessage('Newsletter aktif saat situs dilayani server Laravel.');
+            return;
+        }
+
+        setProcessing(true);
+        const result = await submitJson('/newsletter', {
+            email: value,
+            source: 'homepage',
+            website: honeypot.current?.value || '',
+        });
+        setProcessing(false);
+
+        if (result.ok) {
+            setStatus('success');
+            setMessage(result.body?.message || 'You are on the list. Watch your inbox.');
+            setEmail('');
+            if (honeypot.current) honeypot.current.value = '';
+            return;
+        }
+
+        setStatus('error');
+        setMessage(result.body?.message || 'Gagal mendaftar. Coba lagi.');
     };
 
     const describedBy = status === 'error' ? 'newsletter-error newsletter-help' : 'newsletter-help';
@@ -382,6 +364,7 @@ function Newsletter() {
         </div>
         <form noValidate onSubmit={submit} aria-describedby="newsletter-help" data-reveal>
             <label htmlFor="newsletter-email">Email address</label>
+            <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
             <div>
                 <input
                     id="newsletter-email"
@@ -392,15 +375,15 @@ function Newsletter() {
                     enterKeyHint="send"
                     placeholder="nama@email.com"
                     value={email}
-                    onChange={(event) => { setEmail(event.target.value); if (status !== 'idle') setStatus('idle'); }}
+                    onChange={(event) => { setEmail(event.target.value); if (status !== 'idle') { setStatus('idle'); setMessage(''); } }}
                     aria-invalid={status === 'error'}
                     aria-describedby={describedBy}
                     required
                 />
-                <button type="submit" className="shoe-button shoe-button--primary">Join the list <span aria-hidden="true">&rarr;</span></button>
+                <button type="submit" disabled={processing} className="shoe-button shoe-button--primary">{processing ? 'Joiningâ€¦' : 'Join the list'} <span aria-hidden="true">&rarr;</span></button>
             </div>
-            {status === 'error' && <small id="newsletter-error" className="shoe-newsletter__error" role="alert">Enter a valid email, like name@domain.com.</small>}
-            {status === 'success' && <small className="shoe-newsletter__success" role="status" aria-live="polite">You are on the list. Watch your inbox.</small>}
+            {status === 'error' && <small id="newsletter-error" className="shoe-newsletter__error" role="alert">{message}</small>}
+            {status === 'success' && <small className="shoe-newsletter__success" role="status" aria-live="polite">{message}</small>}
             <small id="newsletter-help">New releases, care notes, and the occasional workshop story. No noise.</small>
         </form>
     </section>;
@@ -416,8 +399,10 @@ const PROCESS_STEPS = [
 
 function FromMaterialToPair({ images }) {
     const sectionRef = useRef(null);
+    const storyProgress = useRef(0);
     const [step, setStep] = useState(0);
     const [reducedMotion, setReducedMotion] = useState(false);
+    const story3D = useStory3D();
 
     useEffect(() => {
         const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -428,7 +413,6 @@ function FromMaterialToPair({ images }) {
     }, []);
 
     useEffect(() => {
-        if (reducedMotion) return undefined;
         let frame = 0;
         const update = () => {
             frame = 0;
@@ -438,7 +422,9 @@ function FromMaterialToPair({ images }) {
             const progress = scrollable > 0
                 ? Math.max(0, Math.min(1, -section.getBoundingClientRect().top / scrollable))
                 : 0;
-            setStep(Math.min(PROCESS_STEPS.length - 1, Math.floor(progress * PROCESS_STEPS.length)));
+            storyProgress.current = progress;
+            const next = Math.min(PROCESS_STEPS.length - 1, Math.floor(progress * PROCESS_STEPS.length));
+            setStep((current) => (current === next ? current : next));
         };
         const onScroll = () => {
             if (!frame) frame = window.requestAnimationFrame(update);
@@ -451,14 +437,16 @@ function FromMaterialToPair({ images }) {
             window.removeEventListener('resize', onScroll);
             if (frame) window.cancelAnimationFrame(frame);
         };
-    }, [reducedMotion]);
+    }, []);
 
     const activeImage = images[step] || images[0];
     const progress = (step + 1) / PROCESS_STEPS.length;
     return <section ref={sectionRef} className="shoe-process-story" aria-labelledby="process-title" data-drift-scope>
         <span className="shoe-process-story__ghost" aria-hidden="true" data-drift="70">craft</span>
         <div className="shoe-process-story__visual">
-            <div className="shoe-process__image"><img key={activeImage} src={activeImage} alt={`${PROCESS_STEPS[step][1]} stage of making a SHOESHOP.ID pair`} loading="lazy" decoding="async" /></div>
+            {story3D
+                ? <div className="shoe-process__stage"><Suspense fallback={null}><HomeShoeScene variant="story" progressRef={storyProgress} /></Suspense></div>
+                : activeImage && <div className="shoe-process__image"><img key={activeImage} src={activeImage} alt={`${PROCESS_STEPS[step][1]} stage of making a SHOESHOP.ID pair`} loading="lazy" decoding="async" /></div>}
             <span className="shoe-process__stamp">SHOESHOP.ID<br />MADE IN INDONESIA</span>
         </div>
         <div className="shoe-process-story__content">
@@ -475,24 +463,17 @@ function FromMaterialToPair({ images }) {
     </section>;
 }
 
-function GalleryRows({ items }) {
-    const rows = useMemo(() => {
-        const half = Math.ceil(items.length / 2);
-        return [items.slice(0, Math.min(7, half)), items.slice(half, half + 7)];
-    }, [items]);
-
-    return <section className="shoe-section shoe-gallery" aria-labelledby="gallery-title">
-        <div className="shoe-gallery__head" data-reveal>
-            <div><p className="shoe-eyebrow">the whole picture</p><h2 id="gallery-title">Every angle<br /><em>matters.</em></h2></div>
-            <p>The leather, the sole, the shape, the finish. These are the details that make a pair yours for longer.</p>
+function BestSellers({ models }) {
+    return <section className="shoe-section shoe-bestsellers" aria-labelledby="bestsellers-title">
+        <div className="shoe-bestsellers__head" data-reveal>
+            <div><p className="shoe-eyebrow">best sellers</p><h2 id="bestsellers-title">Most loved<br /><em>pairs.</em></h2></div>
+            <p>The four silhouettes our customers keep coming back to, ready to wear or to make your own.</p>
         </div>
-        <div className="shoe-gallery__rows" role="region" aria-label="Product photo gallery">
-            <div className="shoe-gallery__row" data-gal-row="1">
-                {rows[0].map(({ src, alt }, index) => <GalleryFigure key={`${src}-${index}`} src={src} alt={alt} index={index} />)}
-            </div>
-            <div className="shoe-gallery__row shoe-gallery__row--b" data-gal-row="-1">
-                {rows[1].map(({ src, alt }, index) => <GalleryFigure key={`${src}-${index}`} src={src} alt={alt} index={index} />)}
-            </div>
+        <div className="shoe-bestsellers__rail" data-reveal>
+            {models.map((model, index) => <ProductCard key={model.slug} model={model} index={index} aligned badge="Terlaris" />)}
+        </div>
+        <div className="shoe-bestsellers__foot" data-reveal>
+            <Link href="/sketch/shop" className="shoe-button shoe-button--primary">View all bestsellers <span aria-hidden="true">&rarr;</span></Link>
         </div>
     </section>;
 }
@@ -509,17 +490,15 @@ export default function Home({ models = [] }) {
         if (!hero3D) setSceneReady(false);
     }, [hero3D]);
 
-    const galleryItems = useMemo(() => {
-        const seen = new Set();
-        const items = [];
-        models.forEach((model) => {
-            [model.image, ...(model.gallery || [])].filter(Boolean).forEach((src) => {
-                if (seen.has(src)) return;
-                seen.add(src);
-                items.push({ src, alt: `${model.name} leather shoe detail` });
-            });
-        });
-        return items;
+    const handleSceneReady = useCallback(() => {
+        setSceneReady(true);
+        window.__SHOESSHOP_HERO_READY__ = true;
+        window.dispatchEvent(new Event('shoesshop:hero-ready'));
+    }, []);
+
+    const bestSellers = useMemo(() => {
+        const bySlug = new Map(models.map((model) => [model.slug, model]));
+        return BESTSELLERS.map((slug) => bySlug.get(slug)).filter(Boolean);
     }, [models]);
 
     const processImages = useMemo(() => {
@@ -532,7 +511,7 @@ export default function Home({ models = [] }) {
     const boot = models.find((model) => model.slug === 'boots') || models[0];
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const ogImage = boot?.image ? `${origin}${boot.image}` : '';
-    return <div ref={pageRef} className="shoe-landing">
+    return <div ref={pageRef} className="shoe-landing hm-storefront">
         <Head title="SHOESHOP.ID | Built for your everyday">
             <meta name="description" content="Explore ready-to-wear leather shoes or build your own pair in the SHOESHOP.ID 3D studio." />
             <meta name="theme-color" content="#f3eee1" />
@@ -544,23 +523,18 @@ export default function Home({ models = [] }) {
             <meta name="twitter:card" content="summary_large_image" />
         </Head>
         <a className="shoe-skip" href="#storefront-main">Skip to content</a>
-        <Header />
+        <SiteHeader active="Home" />
         <main id="storefront-main" tabIndex={-1}>
-            <HeroJourney boot={boot} t={t} hero3D={hero3D} sceneReady={sceneReady} onReady={() => setSceneReady(true)} progressRef={heroProgress} />
+            <HeroJourney boot={boot} t={t} hero3D={hero3D} sceneReady={sceneReady} onReady={handleSceneReady} progressRef={heroProgress} />
 
-            <section className="shoe-proof" aria-label="SHOESHOP.ID values">
-                <div className="shoe-proof__marquee">
-                    <div className="shoe-proof__track">
-                        {PROOF.map((item) => <span key={item}>{item}</span>)}
-                        {PROOF.map((item) => <span key={`${item}-echo`} aria-hidden="true">{item}</span>)}
-                    </div>
-                </div>
-            </section>
+            <div className="hm-marquee-band" aria-label="SHOESHOP.ID values">
+                <Marquee items={PROOF} />
+            </div>
 
             <CollectionRail models={models} />
             <TaglineReveal />
             <FromMaterialToPair images={processImages} />
-            <GalleryRows items={galleryItems} />
+            <BestSellers models={bestSellers} />
 
             <section className="shoe-studio" aria-labelledby="studio-title" data-drift-scope>
                 <div className="shoe-studio__rings" aria-hidden="true">
@@ -576,20 +550,11 @@ export default function Home({ models = [] }) {
                 <ParallaxImage speed={.07} zoom={.1} className="shoe-studio__stage shoe-media" src={boot?.gallery?.[0] || boot?.image || '/assets/images/opt/boots/front-side.webp'} alt={`Front view of ${boot?.name || 'leather boots'}`} />
             </section>
 
-            <section className="shoe-materials shoe-section" aria-labelledby="materials-title" data-drift-scope>
-                <span className="shoe-materials__ghost" aria-hidden="true" data-drift="80" data-drift-axis="x">finish</span>
-                <div className="shoe-materials__head" data-reveal>
-                    <div><p className="shoe-eyebrow">choose your character</p><h2 id="materials-title">Material, <em>your way.</em></h2></div>
-                    <p>Start with a finish that will age with you. Every choice is visible in the studio before you commit.</p>
-                </div>
-                <div className="shoe-materials__grid" data-reveal>{[['Cognac', '#a47148', 'Warm, already lived-in'], ['Espresso', '#3b2722', 'Deep and quietly formal'], ['Leather', '#604848', 'Soft contrast, strong presence'], ['Forest', '#3c4a3a', 'A grounded green note'], ['Brass', '#c9a24a', 'Small details, warm light'], ['Rust', '#a9502e', 'For a little street energy']].map(([name, color, desc]) => <Link key={name} href="/sketch/custom" className="shoe-material"><span className="shoe-material__swatch" style={{ backgroundColor: color }} /><span><b>{name}</b><small>{desc}</small></span><i aria-hidden="true">&rarr;</i></Link>)}</div>
-            </section>
-
             <section className="shoe-editorial" aria-label="Stories and customer note" data-drift-scope>
-                <span className="shoe-editorial__ghost" aria-hidden="true" data-drift="60">“</span>
+                <span className="shoe-editorial__ghost" aria-hidden="true" data-drift="60">â€œ</span>
                 <div className="shoe-editorial__quote" data-reveal>
                     <p className="shoe-eyebrow">a note from the workshop</p>
-                    <blockquote>“Handcrafted, not mass-produced.”</blockquote>
+                    <blockquote>â€œHandcrafted, not mass-produced.â€</blockquote>
                     <cite>Made in Indonesia, designed for the everyday.</cite>
                 </div>
                 <div className="shoe-journal" data-reveal>
@@ -613,11 +578,6 @@ export default function Home({ models = [] }) {
                 </div>
             </section>
         </main>
-        <footer className="shoe-footer">
-            <div className="shoe-footer__brand"><Link className="shoe-wordmark" href="/sketch/home">SHOE<span>SHOP</span>.ID</Link><p>Daily casual leather.<br />A little more you.</p></div>
-            <nav aria-label="Shop links"><h2>Shop</h2><Link href="/sketch/shop">All presets</Link><Link href="/sketch/custom">3D Custom</Link><Link href="/sketch/cart">Your cart</Link></nav>
-            <nav aria-label="Information links"><h2>Know more</h2><Link href="/sketch/our-story">Our craft</Link><Link href="/sketch/sizing">Size guide</Link><Link href="/sketch/account/orders">Your orders</Link></nav>
-            <div className="shoe-footer__legal"><span>© {new Date().getFullYear()} SHOESHOP.ID</span><Link href="/sketch/home">Back to top &uarr;</Link></div>
-        </footer>
+        <SiteFooter />
     </div>;
 }

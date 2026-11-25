@@ -338,9 +338,9 @@ export default function PhotorealRecoloringPreview({
             const targetHsl = targetHex ? hexToHsl(targetHex) : null; // [h,s,l]
             if (!targetHsl && cat !== 'stitching') continue;
 
-            const maskFolder = cfg._meta ? (
-                `angles/${cfg._meta.view_angle || 'front-3q'}`
-            ) : null;
+            const maskFolder = cfg._meta?.mask_files === true
+                ? `angles/${cfg._meta.view_angle || 'front-3q'}`
+                : null;
             const maskCanvas = await ensureMask(cat, maskFolder, cw, ch);
             const mctx2 = maskCanvas.getContext('2d');
             const maskData = mctx2.getImageData(0, 0, cw, ch);

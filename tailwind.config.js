@@ -47,7 +47,8 @@ export default {
             },
             fontFamily: {
                 sans: ['Inter', 'Arial', 'sans-serif'],
-                display: ['Playfair Display', 'Georgia', 'serif'],
+                display: ['Cormorant Garamond', 'Georgia', 'serif'],
+                serif: ['Cormorant Garamond', 'Georgia', 'serif'],
                 mono: ['DM Mono', 'Consolas', 'monospace'],
             },
             boxShadow: {

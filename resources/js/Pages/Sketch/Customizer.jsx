@@ -68,7 +68,7 @@ export default function Customizer({ model, elements }) {
                 { label: 'Ukuran' },
                 { label: 'Checkout' },
             ]}>
-            <section style={{ background: '#f7f3ec' }}>
+            <section style={{ background: '#fbf8f0' }}>
                 <div className="hm-container py-4 py-md-5">
                     <Reveal>
                         <div className="d-flex flex-wrap justify-content-between align-items-end mb-4">
@@ -77,7 +77,7 @@ export default function Customizer({ model, elements }) {
                                 <h1 className="hm-display mt-2 mb-1" style={{ fontWeight: 800, fontSize: 'clamp(1.7rem,3.6vw,2.6rem)' }}>
                                     Custom <span className="accent">{model.name}</span>
                                 </h1>
-                                <p className="mb-0" style={{ fontSize: 14, color: '#6b665d' }}>
+                                <p className="mb-0" style={{ fontSize: 14, color: '#64634f' }}>
                                     Ubah delapan elemen, lihat model 3D-nya berubah realtime.
                                 </p>
                             </div>
@@ -91,7 +91,7 @@ export default function Customizer({ model, elements }) {
                         {/* 3D STAGE */}
                         <div className="col-lg-7 mb-4">
                             <Reveal>
-                                <div className="hm-panel p-2" style={{ background: '#0e1015', border: '1px solid rgba(201,169,98,.25)' }}>
+                                <div className="hm-panel p-2" style={{ background: '#0e1015', border: '1px solid rgba(91,71,68,.25)' }}>
                                     <Suspense fallback={<div style={{ height: 560 }} className="d-flex align-items-center justify-content-center text-white">Memuat preview 3D...</div>}><Shoe3DStage glb={model.glb} slug={model.previewSlug || model.slug} model={model.previewSlug || model.slug} height={560} /></Suspense>
                                     <div className="d-flex flex-wrap justify-content-between align-items-center px-3 py-3" style={{ borderTop: '1px solid rgba(255,255,255,.08)' }}>
                                         <div className="hm-mono" style={{ fontSize: 10.5, letterSpacing: '.1em', color: 'rgba(255,255,255,.55)', textTransform: 'uppercase' }}>
@@ -103,7 +103,7 @@ export default function Customizer({ model, elements }) {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="mt-2 hm-mono" style={{ fontSize: 11, color: '#8a857b' }}>
+                                <div className="mt-2 hm-mono" style={{ fontSize: 11, color: '#64634f' }}>
                                     <i className="fas fa-circle-info mr-1" /> {summary.length > 90 ? summary.slice(0, 88) + '…' : summary}
                                 </div>
                             </Reveal>
@@ -113,7 +113,7 @@ export default function Customizer({ model, elements }) {
                         <div className="col-lg-5 mb-4">
                             <Reveal delay={1}>
                                 <div className="hm-panel p-3 mb-3">
-                                    <div className="hm-mono mb-2" style={{ fontSize: 10.5, letterSpacing: '.16em', textTransform: 'uppercase', color: '#8a857b' }}>
+                                    <div className="hm-mono mb-2" style={{ fontSize: 10.5, letterSpacing: '.16em', textTransform: 'uppercase', color: '#64634f' }}>
                                         <i className="fas fa-list-ol mr-2" /> Pilih elemen
                                     </div>
                                     <div className="d-flex flex-wrap gap-2">
@@ -126,8 +126,8 @@ export default function Customizer({ model, elements }) {
                                                     style={{
                                                         fontWeight: isA ? 700 : 600, fontSize: 12.5, borderRadius: 4,
                                                         background: isA ? 'var(--hm-navy)' : '#fff',
-                                                        color: isA ? '#fff' : '#14161c',
-                                                        border: isA ? '1px solid var(--hm-navy)' : '1px solid rgba(20,22,28,.14)',
+                                                        color: isA ? '#fff' : '#2e2f24',
+                                                        border: isA ? '1px solid var(--hm-navy)' : '1px solid rgba(46,47,36,.14)',
                                                     }}>
                                                     <i className={`fas ${ELEMENT_ICONS[e.slug] || 'fa-circle-dot'} mr-2`} style={{ color: isA ? 'var(--hm-brass-2)' : 'var(--hm-brass)' }} />
                                                     {e.label}
@@ -146,12 +146,12 @@ export default function Customizer({ model, elements }) {
                                             <i className={`fas ${ELEMENT_ICONS[activeElement.slug] || 'fa-circle-dot'} mr-2`} style={{ color: 'var(--hm-brass)' }} />
                                             {activeElement.label}
                                         </span>
-                                        <span className="hm-mono" style={{ fontSize: 10.5, color: '#8a857b' }}>
+                                        <span className="hm-mono" style={{ fontSize: 10.5, color: '#64634f' }}>
                                             {elements.map(e => e.slug).indexOf(activeEl) + 1} / {elements.length}
                                         </span>
                                     </div>
                                     <div className="atelier-option-progress" aria-hidden="true"><span style={{ width: `${((elements.findIndex(e => e.slug === activeEl) + 1) / elements.length) * 100}%` }} /></div>
-                                    <div key={activeEl} className="atelier-option-enter" style={{ background: '#14161c', padding: 12, borderRadius: 8, maxHeight: 320, overflowY: 'auto' }}>
+                                    <div key={activeEl} className="atelier-option-enter" style={{ background: '#2e2f24', padding: 12, borderRadius: 8, maxHeight: 320, overflowY: 'auto' }}>
                                         {activeElement.defaults.map((v, i) => (
                                             <OptionRow key={i} v={v} active={sel[activeEl] === i}
                                                 onClick={() => setSel(s => ({ ...s, [activeEl]: i }))} />
@@ -161,17 +161,17 @@ export default function Customizer({ model, elements }) {
                                     <hr className="hm-rule my-4" />
 
                                     <div style={{ fontSize: 13 }}>
-                                        <div className="d-flex justify-content-between mb-1" style={{ color: '#6b665d' }}>
+                                        <div className="d-flex justify-content-between mb-1" style={{ color: '#64634f' }}>
                                             <span>Base {model.name}</span><span>{fmt(model.price)}</span>
                                         </div>
                                         {elements.filter(e => e.defaults[sel[e.slug]]?.p > 0).map(e => (
-                                            <div key={e.slug} className="d-flex justify-content-between mb-1" style={{ color: '#a9822f' }}>
+                                            <div key={e.slug} className="d-flex justify-content-between mb-1" style={{ color: '#5b4744' }}>
                                                 <span>+ {e.defaults[sel[e.slug]].n}</span><span>+ {fmt(e.defaults[sel[e.slug]].p)}</span>
                                             </div>
                                         ))}
-                                        <div className="d-flex justify-content-between align-items-end border-top mt-3 pt-3" style={{ borderColor: 'rgba(20,22,28,.1)' }}>
-                                            <span className="hm-mono" style={{ fontSize: 10.5, letterSpacing: '.12em', color: '#6b665d' }}>TOTAL SEBELUM ONGKIR</span>
-                                            <span key={total} aria-live="polite" className="hm-display atelier-price-update" style={{ fontWeight: 800, fontSize: 26, color: '#14161c' }}>{fmt(total)}</span>
+                                        <div className="d-flex justify-content-between align-items-end border-top mt-3 pt-3" style={{ borderColor: 'rgba(46,47,36,.1)' }}>
+                                            <span className="hm-mono" style={{ fontSize: 10.5, letterSpacing: '.12em', color: '#64634f' }}>TOTAL SEBELUM ONGKIR</span>
+                                            <span key={total} aria-live="polite" className="hm-display atelier-price-update" style={{ fontWeight: 800, fontSize: 26, color: '#2e2f24' }}>{fmt(total)}</span>
                                         </div>
                                     </div>
 
@@ -183,7 +183,7 @@ export default function Customizer({ model, elements }) {
                                             Review Konfigurasi <i className="fas fa-arrow-right" />
                                         </Link>
                                     </div>
-                                    <div className="text-center mt-2 hm-mono" style={{ fontSize: 10.5, color: '#8a857b' }}>
+                                    <div className="text-center mt-2 hm-mono" style={{ fontSize: 10.5, color: '#64634f' }}>
                                         <i className="fas fa-clock mr-1" /> Produksi ± 7 hari · DP 50% saat checkout
                                     </div>
                                 </div>

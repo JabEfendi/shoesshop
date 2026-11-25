@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,15 +20,31 @@ class AuthController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+
         $credentials = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'Email atau kata sandi tidak sesuai.'])->onlyInput('email');
+            $message = 'Email atau kata sandi tidak sesuai.';
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $message,
+                    'errors' => ['email' => [$message]],
+                ], 422);
+            }
+
+            return back()->withErrors(['email' => $message])->onlyInput('email');
         }
 
         $request->session()->regenerate();
+        $redirect = $this->redirectAfterAuth($request->user());
 
-        return redirect()->intended(route('sketch.orders'));
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'redirect' => $redirect]);
+        }
+
+        return redirect()->intended($redirect);
     }
 
     public function register(): Response
@@ -36,17 +54,102 @@ class AuthController extends Controller
 
     public function registerStore(Request $request)
     {
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', PasswordRule::min(8)],
         ]);
 
         $user = User::create($data);
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('sketch.orders'));
+        if (config('shop.require_email_verification', false)) {
+            $user->sendEmailVerificationNotification();
+        }
+
+        $redirect = $this->redirectAfterAuth($user);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'redirect' => $redirect]);
+        }
+
+        return redirect()->intended($redirect);
+    }
+
+    private function redirectAfterAuth(User $user): string
+    {
+        if (config('shop.require_email_verification', false) && ! $user->hasVerifiedEmail()) {
+            return route('verification.notice');
+        }
+
+        return route('sketch.orders');
+    }
+
+    public function showForgotPassword(): Response
+    {
+        return Inertia::render('Auth/ForgotPassword');
+    }
+
+    public function sendResetLink(Request $request)
+    {
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+
+        $request->validate(['email' => ['required', 'email']]);
+
+        Password::sendResetLink($request->only('email'));
+
+        // Selalu jawab dengan pesan yang sama agar penyerang tidak bisa
+        // menebak email mana yang terdaftar (account enumeration).
+        $message = 'Jika email terdaftar, tautan reset kata sandi sudah dikirim.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => $message]);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    public function showResetPassword(Request $request, string $token): Response
+    {
+        return Inertia::render('Auth/ResetPassword', [
+            'token' => $token,
+            'email' => $request->query('email', ''),
+        ]);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+
+        $data = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'confirmed', PasswordRule::min(8)],
+        ]);
+
+        $status = Password::reset($data, function (User $user, string $password) {
+            $user->forceFill([
+                'password' => $password,
+                'remember_token' => Str::random(60),
+            ])->save();
+        });
+
+        $message = $status === Password::PASSWORD_RESET
+            ? 'Kata sandi berhasil diperbarui. Silakan masuk.'
+            : 'Tautan reset tidak valid atau sudah kedaluwarsa.';
+
+        if ($request->expectsJson()) {
+            return $status === Password::PASSWORD_RESET
+                ? response()->json(['ok' => true, 'message' => $message, 'redirect' => route('login')])
+                : response()->json(['message' => $message, 'errors' => ['email' => [$message]]], 422);
+        }
+
+        return $status === Password::PASSWORD_RESET
+            ? redirect()->route('login')->with('success', $message)
+            : back()->withErrors(['email' => $message])->with('error', $message);
     }
 
     public function destroy(Request $request)

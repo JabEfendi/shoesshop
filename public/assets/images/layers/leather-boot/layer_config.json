@@ -3,7 +3,7 @@
     "model_slug": "leather-boot",
     "view_angle": "front-3q",
     "canvas_size": { "width": 800, "height": 600 },
-    "base_photo": "/assets/images/products/boots/front-side.jpeg",
+    "base_photo": "/assets/images/opt/boots/front-side.webp",
     "use_photo_as_bg": true,
     "layer_mode": "overlay_2d"
   },

@@ -42,6 +42,7 @@ export default function Shoe3DStage({
     const [checking, setChecking] = useState(true);
     const [glbOk, setGlbOk] = useState(false);
     const [meshes, setMeshes] = useState([]);
+    const [fullModel, setFullModel] = useState(true);
 
     useEffect(() => {
         let cancelled = false;
@@ -78,6 +79,20 @@ export default function Shoe3DStage({
                 </span>
             )}
 
+            {glbOk && (
+                <button
+                    type="button"
+                    className="hm-3d-badge"
+                    aria-pressed={fullModel}
+                    onClick={() => setFullModel(value => !value)}
+                    style={{ bottom: 14, right: 14, zIndex: 40, cursor: 'pointer' }}
+                >
+                    <i className={`fas ${fullModel ? 'fa-palette' : 'fa-cube'}`} />
+                    {fullModel ? 'Tampilkan warna' : 'Model utuh'}
+                </button>
+            )}
+
+
             {checking ? (
                 <Loading label="Memeriksa model 3D..." />
             ) : glbOk && glb ? (
@@ -89,6 +104,7 @@ export default function Shoe3DStage({
                             containerRef={wrapRef}
                             onMeshReport={report}
                             model={model}
+                            showFull={fullModel}
                         />
                     </div>
                 </Suspense>

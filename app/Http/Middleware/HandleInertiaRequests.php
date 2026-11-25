@@ -19,7 +19,7 @@ class HandleInertiaRequests extends Middleware
         return array_merge(parent::share($request), [
             'appName' => config('app.name', 'ShoeShop'),
             'auth' => [
-                'user' => fn () => $request->user()?->only('id', 'name', 'email'),
+                'user' => fn () => $request->user()?->only('id', 'name', 'email', 'is_admin', 'email_verified_at'),
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

@@ -1,8 +1,38 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { fetchJson, isServerMode, submitForm, toFieldErrors } from '../lib/api';
 import { addCartItem, createOrder, removeCart, updateCart } from './store';
 
 const NavigationContext = createContext({ navigate: () => {}, url: '/' });
+
+/** Navigasi internal tanpa reload penuh (dipakai juga oleh objek router). */
+function go(href) {
+    const target = new URL(href, window.location.origin);
+    if (target.origin !== window.location.origin) {
+        window.location.href = target.href;
+        return;
+    }
+    const next = `${target.pathname}${target.search}${target.hash}`;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (next === current) return;
+    window.history.pushState({}, '', next);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function followRedirect(response) {
+    if (!response.redirected) return;
+
+    try {
+        go(new URL(response.url, window.location.origin).href);
+    } catch (e) {
+        // Diamkan; halaman tetap di tempat.
+    }
+}
+
+function hasErrors(errors) {
+    return Object.keys(errors).length > 0;
+}
 
 export function Link({ href, onClick, children, ...props }) {
     const { navigate } = useContext(NavigationContext);
@@ -40,19 +70,82 @@ export function useForm(initialData) {
     const { navigate } = useContext(NavigationContext);
     const setData = (key, value) => setState((current) => typeof key === 'object' ? key : { ...current, [key]: value });
 
-    const post = (url) => {
+    const post = async (url, options = {}) => {
         setProcessing(true);
+        setErrors({});
+
+        // Di Laravel: kirim ke backend nyata. Di static hosting: simpan lokal.
+        if (isServerMode()) {
+            try {
+                const { response, body, status } = await submitForm(url, data);
+
+                if (status === 422) {
+                    const fieldErrors = toFieldErrors(body);
+                    setErrors(fieldErrors);
+                    options.onError?.(fieldErrors);
+                    return;
+                }
+
+                if (status === 419) {
+                    const fieldErrors = { _form: 'Sesi kedaluwarsa. Muat ulang halaman lalu coba lagi.' };
+                    setErrors(fieldErrors);
+                    options.onError?.(fieldErrors);
+                    return;
+                }
+
+                if (!response.ok) {
+                    if (status === 401) {
+                        navigate('/login');
+                        return;
+                    }
+                    const fieldErrors = toFieldErrors(body);
+                    if (!hasErrors(fieldErrors)) fieldErrors._form = 'Permintaan gagal. Silakan coba lagi.';
+                    setErrors(fieldErrors);
+                    options.onError?.(fieldErrors);
+                    return;
+                }
+
+                options.onSuccess?.(body);
+
+                // Respons JSON dari backend (mis. redirect ke Midtrans Snap / demo).
+                const paymentUrl = body?.payment_url || body?.redirect_url;
+                if (paymentUrl) {
+                    window.location.assign(paymentUrl);
+                    return;
+                }
+                if (body?.redirect) {
+                    navigate(body.redirect);
+                    return;
+                }
+
+                followRedirect(response);
+            } catch (e) {
+                setErrors({ _form: 'Tidak bisa menghubungi server.' });
+                options.onError?.();
+            } finally {
+                setProcessing(false);
+                options.onFinish?.();
+            }
+            return;
+        }
+
+        if (['/login', '/register'].includes(url)) {
+            setErrors({ _form: 'Login dan pendaftaran memerlukan server Laravel.' });
+            setProcessing(false);
+            return;
+        }
+
         const required = Object.entries(data).filter(([key, value]) => ['recipient_name', 'phone', 'address', 'city', 'postal_code', 'email', 'password', 'name', 'password_confirmation'].includes(key) && !value);
         if (required.length > 0) {
             setErrors(Object.fromEntries(required.map(([key]) => [key, 'Kolom ini wajib diisi.'])));
             setProcessing(false);
             return;
         }
-        setErrors({});
+
         window.setTimeout(() => {
-        if (url === '/checkout' || url === '/sketch/checkout') {
-                createOrder(data);
-                navigate('/sketch/account/orders');
+            if (url === '/checkout' || url === '/sketch/checkout') {
+                const order = createOrder(data);
+                navigate(order ? '/sketch/account/orders' : '/sketch/cart');
             } else {
                 navigate('/sketch/home');
             }
@@ -63,18 +156,101 @@ export function useForm(initialData) {
     return { data, setData, post, processing, errors };
 }
 
+async function serverRequest(url, data, method, options) {
+    try {
+        if (method !== 'POST') {
+            // PATCH/DELETE dikirim sebagai JSON agar Laravel mem-parse body-nya.
+            const result = await fetchJson(url, { method, body: JSON.stringify(data || {}) });
+
+            if (result.status === 401) {
+                options.onError?.(toFieldErrors(result.body));
+                go('/login');
+                return;
+            }
+            if (result.status === 419) {
+                options.onError?.({ _form: 'Sesi kedaluwarsa. Muat ulang halaman lalu coba lagi.' });
+                return;
+            }
+            if (!result.ok) {
+                options.onError?.(toFieldErrors(result.body));
+                return;
+            }
+
+            options.onSuccess?.(result.body);
+            return;
+        }
+
+        const { response, body, status } = await submitForm(url, data, 'POST');
+
+        if (status === 401) {
+            options.onError?.(toFieldErrors(body));
+            go('/login');
+            return;
+        }
+
+        if (status === 419) {
+            options.onError?.({ _form: 'Sesi kedaluwarsa. Muat ulang halaman lalu coba lagi.' });
+            return;
+        }
+
+        if (status === 422 || !response.ok) {
+            options.onError?.(toFieldErrors(body));
+            return;
+        }
+
+        options.onSuccess?.(body);
+        const paymentUrl = body?.payment_url || body?.redirect_url;
+        if (paymentUrl) {
+            window.location.assign(paymentUrl);
+            return;
+        }
+        if (body?.redirect) {
+            go(body.redirect);
+            return;
+        }
+        if (url === '/cart') go('/sketch/cart');
+        else followRedirect(response);
+    } catch (e) {
+        options.onError?.({ _form: 'Tidak bisa menghubungi server.' });
+    } finally {
+        options.onFinish?.();
+    }
+}
+
 export const router = {
     post(url, data, options = {}) {
+        if (isServerMode()) {
+            serverRequest(url, data, 'POST', options);
+            return;
+        }
+
+        if (['/login', '/register'].includes(url)) {
+            options.onError?.({ _form: 'Login dan pendaftaran memerlukan server Laravel.' });
+            return;
+        }
+
         if (url === '/cart') addCartItem(data);
         options.onSuccess?.();
         options.onFinish?.();
+
+        if (url === '/cart') go('/sketch/cart');
     },
     patch(url, data, options = {}) {
+        if (isServerMode()) {
+            serverRequest(url, data, 'PATCH', options);
+            return;
+        }
+
         updateCart(url.split('/').pop(), data.qty);
         options.onSuccess?.();
         options.onFinish?.();
     },
     delete(url, options = {}) {
+        if (isServerMode()) {
+            serverRequest(url, {}, 'DELETE', options);
+            return;
+        }
+
         removeCart(url.split('/').pop());
         options.onSuccess?.();
         options.onFinish?.();
@@ -93,10 +269,7 @@ export function StaticRouter({ children, component }) {
         url,
         component,
         navigate(href) {
-            window.history.pushState({}, '', href);
-            setUrl(window.location.pathname + window.location.search);
-            window.dispatchEvent(new PopStateEvent('popstate'));
-            window.scrollTo({ top: 0, behavior: 'auto' });
+            go(href);
         },
     }), [url, component]);
 

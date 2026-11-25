@@ -34,7 +34,7 @@ export default function CustomizerPreview({ model, elements, lead_time, garansi 
                 { label: 'Ukuran' },
                 { label: 'Checkout' },
             ]}>
-            <section style={{ background: '#f7f3ec' }}>
+            <section style={{ background: '#fbf8f0' }}>
                 <div className="hm-container py-4 py-md-5">
                     <Reveal>
                         <span className="hm-kicker"><i className="fas fa-clipboard-check mr-2" /> Customizer · Langkah 3 dari 6</span>
@@ -46,7 +46,7 @@ export default function CustomizerPreview({ model, elements, lead_time, garansi 
                     <div className="row">
                         <div className="col-lg-7 mb-4">
                             <Reveal>
-                                <div className="hm-panel p-2" style={{ background: '#0e1015', border: '1px solid rgba(201,169,98,.25)' }}>
+                                <div className="hm-panel p-2" style={{ background: '#0e1015', border: '1px solid rgba(91,71,68,.25)' }}>
                                     <Suspense fallback={<div style={{ height: 520 }} className="d-flex align-items-center justify-content-center text-white">Memuat preview 3D...</div>}><Shoe3DStage glb={model.glb} slug={model.previewSlug || model.slug} model={model.previewSlug || model.slug} height={520} badge="360° Preview Final" /></Suspense>
                                 </div>
                                 <div className="d-flex flex-wrap gap-2 mt-3">
@@ -59,18 +59,18 @@ export default function CustomizerPreview({ model, elements, lead_time, garansi 
                         <div className="col-lg-5 mb-4">
                             <Reveal delay={1}>
                                 <div className="hm-panel p-4 mb-3">
-                                    <div className="hm-mono mb-3" style={{ fontSize: 10.5, letterSpacing: '.16em', textTransform: 'uppercase', color: '#8a857b' }}>
+                                    <div className="hm-mono mb-3" style={{ fontSize: 10.5, letterSpacing: '.16em', textTransform: 'uppercase', color: '#64634f' }}>
                                         <i className="fas fa-list-check mr-2" /> Detail konfigurasi
                                     </div>
-                                    <div className="d-flex justify-content-between py-2" style={{ borderBottom: '1px solid rgba(20,22,28,.08)', fontSize: 13.5 }}>
+                                    <div className="d-flex justify-content-between py-2" style={{ borderBottom: '1px solid rgba(46,47,36,.08)', fontSize: 13.5 }}>
                                         <span className="font-weight-bold">Model</span><span>{model.name}</span>
                                     </div>
                                     {picks.map(p => (
-                                        <div key={p.el.slug} className="atelier-spec-row d-flex justify-content-between align-items-center py-2" style={{ borderBottom: '1px solid rgba(20,22,28,.06)', fontSize: 13.5 }}>
-                                            <span style={{ color: '#55524c' }}>{p.el.label}</span>
+                                        <div key={p.el.slug} className="atelier-spec-row d-flex justify-content-between align-items-center py-2" style={{ borderBottom: '1px solid rgba(46,47,36,.06)', fontSize: 13.5 }}>
+                                            <span style={{ color: '#64634f' }}>{p.el.label}</span>
                                             <span className="text-right">
                                                 <span className="font-weight-bold d-block">{p.v.n}</span>
-                                                <span className="hm-mono" style={{ fontSize: 10.5, color: p.add ? '#a9822f' : '#4a7c59' }}>
+                                                <span className="hm-mono" style={{ fontSize: 10.5, color: p.add ? '#5b4744' : '#4c6338' }}>
                                                     {p.add ? `+${fmt(p.add)}` : 'STANDARD'}
                                                 </span>
                                             </span>
@@ -80,7 +80,7 @@ export default function CustomizerPreview({ model, elements, lead_time, garansi 
                             </Reveal>
 
                             <Reveal delay={2}>
-                                <div className="hm-panel p-4" style={{ background: '#101218', color: '#fff', border: '1px solid rgba(201,169,98,.3)' }}>
+                                <div className="hm-panel p-4" style={{ background: '#2e2f24', color: '#fff', border: '1px solid rgba(91,71,68,.3)' }}>
                                     <div className="d-flex justify-content-between mb-1" style={{ fontSize: 13, color: 'rgba(255,255,255,.62)' }}>
                                         <span>Base Price</span><span>{fmt(model.price)}</span>
                                     </div>

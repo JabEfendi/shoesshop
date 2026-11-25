@@ -1,13 +1,17 @@
 # STATUS PROYEK — SHOESHOP.ID
 
 Terakhir diperbarui: 10 November 2026
-Status: **sudah di-commit** di `main` (belum di-push)
+Status: **belum di-commit** — preloader + penyeragaman inner pages (belum di-push)
 
 ---
 
 ## 1. Sudah sampai mana
 
 Homepage (`/sketch/home`) sudah dirapikan (clean editorial pass), hero 3D memakai model leather boot, seluruh halaman sudah route-level lazy loading, dan 3D/GSAP sekarang hanya dimuat saat benar-benar dibutuhkan. Base Vite sudah kondisional (`/build/` hanya saat build, `/` saat dev). Build produksi sukses dan semua route sudah dicek tanpa 404 / page error / overflow horizontal.
+
+Terbaru (batch ini):
+- **Preloader sepatu berputar** saat refresh / masuk pertama — markup+CSS inline di `index.html` dan `app.blade.php`, logika progres di `resources/js/lib/preloader.js` (menunggu chunk halaman, window `load`, webfont, gambar above-the-fold, dan model 3D hero di desktop; dengan timeout anti macet).
+- **Inner pages diseragamkan ke homepage** — palet `:root` storefront di-update ke palet bersih home (`#f3eee1` dkk), header/footer/hero/punya/panel memakai token yang sama, hero light editorial (bukan dark parallax), parallax di halaman non-home dinonaktifkan (`ParallaxImage`/`Hero` jadi statis).
 
 Perubahan terakhir sudah dipecah ke beberapa commit; yang tersisa adalah verifikasi manual dev server + push.
 

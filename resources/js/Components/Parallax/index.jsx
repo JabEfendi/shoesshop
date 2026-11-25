@@ -197,17 +197,13 @@ export function ParallaxLayer({
  */
 export function ParallaxImage({
     src,
-    speed = 0.18,
-    max = 180,
     className = '',
     style,
-    overlay = 'linear-gradient(180deg, rgba(10,11,14,.35) 0%, rgba(10,11,14,.15) 45%, rgba(10,11,14,.78) 100%)',
+    overlay = 'linear-gradient(180deg, rgba(46,47,36,.35) 0%, rgba(46,47,36,.15) 45%, rgba(46,47,36,.78) 100%)',
 }) {
-    const ref = useParallax(speed, { max, cover: true });
     return (
         <div
-            ref={ref}
-            className={`hm-parallax__media ${className}`}
+            className={`hm-parallax__media hm-parallax__media--static ${className}`}
             style={{
                 backgroundImage: overlay ? `${overlay}, url(${src})` : `url(${src})`,
                 backgroundSize: 'cover',
@@ -261,61 +257,34 @@ export function Reveal({ children, delay = 0, className = '', as: Tag = 'div', o
  */
 export function Hero({
     image,
-    imageSpeed = 0.16,
     eyebrow,
     title,
     subtitle,
     actions,
-    height = '80vh',
-    minHeight = 520,
-    overlay,
     kickerIcon,
     children,
-    align = 'left',
-    contentClassName = '',
 }) {
     return (
-        <section
-            className="hm-parallax"
-            style={{ minHeight, height, display: 'flex', alignItems: 'center' }}
-        >
-            {image && <ParallaxImage src={image} speed={imageSpeed} overlay={overlay} />}
-            {image && <div className="hm-vignette" />}
-            {image && <div className="hm-noise" />}
-
-            <div
-                className={`hm-parallax__content hm-container w-100 ${contentClassName}`}
-                style={{ textAlign: align }}
-            >
-                <Reveal>
+        <header className={`hm-page-hero ${image ? 'hm-page-hero--split' : ''}`}>
+            <div className="hm-container">
+                <Reveal className="hm-page-hero__copy">
                     {eyebrow && (
-                        <span className="hm-kicker" style={{ justifyContent: align === 'center' ? 'center' : 'flex-start' }}>
+                        <span className="hm-kicker">
                             {kickerIcon && <i className={kickerIcon} />} {eyebrow}
                         </span>
                     )}
+                    {title && <h1 className="hm-page-hero__title">{title}</h1>}
+                    {subtitle && <p className="hm-page-hero__lead">{subtitle}</p>}
+                    {actions && <div className="hm-page-hero__actions">{actions}</div>}
+                    {children}
                 </Reveal>
-                {title && (
-                    <Reveal delay={1}>
-                        <h1 className="hm-title hm-display mt-3 mb-3">{title}</h1>
-                    </Reveal>
+                {image && (
+                    <div className="hm-page-hero__media" aria-hidden="true">
+                        <img src={image} alt="" />
+                    </div>
                 )}
-                {subtitle && (
-                    <Reveal delay={2}>
-                        <p className="hm-lead mb-4" style={{ maxWidth: 640, color: 'rgba(255,255,255,.82)', marginLeft: align === 'center' ? 'auto' : 0, marginRight: align === 'center' ? 'auto' : 0 }}>
-                            {subtitle}
-                        </p>
-                    </Reveal>
-                )}
-                {actions && (
-                    <Reveal delay={3}>
-                        <div className="d-flex flex-wrap gap-3" style={{ justifyContent: align === 'center' ? 'center' : 'flex-start' }}>
-                            {actions}
-                        </div>
-                    </Reveal>
-                )}
-                {children}
             </div>
-        </section>
+        </header>
     );
 }
 
@@ -332,7 +301,7 @@ export function SectionHeading({ eyebrow, title, lead, align = 'left', light = f
             </Reveal>
             {title && (
                 <Reveal delay={1}>
-                    <h2 className="hm-display mt-3 mb-3" style={{ fontWeight: 800, fontSize: 'clamp(1.6rem, 3.4vw, 2.7rem)', color: light ? '#fff' : 'inherit' }}>
+                    <h2 className="hm-section-title" style={{ color: light ? '#fff' : 'inherit' }}>
                         {title}
                     </h2>
                 </Reveal>
@@ -355,7 +324,7 @@ export function Marquee({ items = [], className = '' }) {
     const row = (
         <div className="hm-marquee__track" aria-hidden="true">
             {items.map((it, i) => (
-                <span key={i} className="hm-display" style={{ fontSize: 'clamp(1.2rem, 3vw, 2.4rem)', fontWeight: 700, color: 'rgba(255,255,255,.22)', whiteSpace: 'nowrap' }}>
+                <span key={i} className="hm-display" style={{ fontSize: 'clamp(1.2rem, 3vw, 2.4rem)', fontWeight: 500, color: 'rgba(46,47,36,.28)', whiteSpace: 'nowrap' }}>
                     {it}
                 </span>
             ))}

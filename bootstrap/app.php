@@ -13,9 +13,15 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
+            \App\Http\Middleware\PreventPrivateResponseCaching::class,
         ]);
         $middleware->alias([
             'inertia' => \App\Http\Middleware\HandleInertiaRequests::class,
+            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+            'verified.shop' => \App\Http\Middleware\RequireVerifiedEmail::class,
+        ]);
+        $middleware->validateCsrfTokens(except: [
+            'payments/midtrans/notification',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -29,6 +29,9 @@ class StorefrontRoutesTest extends TestCase
             '/sketch/sizing',
             '/sketch/cart',
             '/sketch/our-story',
+            '/sketch/terms',
+            '/sketch/privacy',
+            '/sketch/warranty',
             '/products',
         ];
 
@@ -44,6 +47,24 @@ class StorefrontRoutesTest extends TestCase
             $this->get("/sketch/custom/{$slug}")->assertOk();
             $this->get("/sketch/custom/{$slug}/preview")->assertOk();
         }
+    }
+
+    public function test_legal_pages_expose_their_content(): void
+    {
+        foreach (['terms', 'privacy', 'warranty'] as $kind) {
+            $this->get("/sketch/{$kind}")
+                ->assertOk()
+                ->assertSee('Sketch\\/Legal', false)
+                ->assertSee('&quot;kind&quot;:&quot;'.$kind.'&quot;', false);
+        }
+    }
+
+    public function test_csrf_token_endpoint_returns_a_token(): void
+    {
+        $this->getJson('/csrf-token')
+            ->assertOk()
+            ->assertJsonStructure(['token'])
+            ->assertJsonPath('token', fn ($token) => is_string($token) && $token !== '');
     }
 
     public function test_database_backed_products_are_available(): void

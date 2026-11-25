@@ -1,0 +1,831 @@
+{
+    "models":  [
+                   {
+                       "slug":  "boots",
+                       "name":  "Boots 6\"",
+                       "desc":  "Classic high-top daily boots",
+                       "price":  1250000,
+                       "weight":  1400,
+                       "icon":  "fa-boot",
+                       "color":  "#4a2c1a",
+                       "image":  "/assets/images/opt/boots/out-side.webp",
+                       "gallery":  [
+                                       "/assets/images/opt/boots/front-side.webp",
+                                       "/assets/images/opt/boots/out-side.webp",
+                                       "/assets/images/opt/boots/in-side.webp",
+                                       "/assets/images/opt/boots/back-side.webp",
+                                       "/assets/images/opt/boots/down-side.webp"
+                                   ],
+                       "type":  "casual",
+                       "glb":  "/3d-assets/leather-boot-optimized.glb",
+                       "previewSlug":  "leather-boot",
+                       "color_variants":  [
+                                              {
+                                                  "filter":  "none",
+                                                  "hex":  "#5F4A42",
+                                                  "name":  "Brown"
+                                              },
+                                              {
+                                                  "filter":  "grayscale(0.9) brightness(0.72) contrast(1.08)",
+                                                  "hex":  "#1A1A1A",
+                                                  "name":  "Black"
+                                              },
+                                              {
+                                                  "filter":  "sepia(0.32) saturate(1.15) brightness(1.06)",
+                                                  "hex":  "#A17A5A",
+                                                  "name":  "Cognac"
+                                              }
+                                          ]
+                   },
+                   {
+                       "slug":  "chelsea",
+                       "name":  "Chelsea Boots",
+                       "desc":  "Easy-on elastic panel boots",
+                       "price":  980000,
+                       "weight":  1200,
+                       "icon":  "fa-shoe-prints",
+                       "color":  "#1a1a1a",
+                       "image":  "/assets/images/products/chelsea-boots/chelsea-pair-glossy-black.jpeg",
+                       "gallery":  [
+                                       "/assets/images/products/chelsea-boots/chelsea-pair-glossy-black.jpeg",
+                                       "/assets/images/products/chelsea-boots/front-side.jpeg",
+                                       "/assets/images/products/chelsea-boots/out-side.jpeg",
+                                       "/assets/images/products/chelsea-boots/in-side.jpeg",
+                                       "/assets/images/products/chelsea-boots/back-side.jpeg",
+                                       "/assets/images/products/chelsea-boots/down-side.jpeg"
+                                   ],
+                       "type":  "formal",
+                       "glb":  "/assets/images/products/chelsea-boots/chelsea%20boot.glb",
+                       "previewSlug":  "chelsea-boot",
+                       "color_variants":  [
+                                              {
+                                                  "filter":  "none",
+                                                  "hex":  "#5F4A42",
+                                                  "name":  "Brown"
+                                              },
+                                              {
+                                                  "filter":  "grayscale(0.9) brightness(0.72) contrast(1.08)",
+                                                  "hex":  "#1A1A1A",
+                                                  "name":  "Black"
+                                              },
+                                              {
+                                                  "filter":  "sepia(0.32) saturate(1.15) brightness(1.06)",
+                                                  "hex":  "#A17A5A",
+                                                  "name":  "Cognac"
+                                              }
+                                          ]
+                   },
+                   {
+                       "slug":  "derby",
+                       "name":  "Derby",
+                       "desc":  "Open-lace derby serba guna",
+                       "price":  845000,
+                       "weight":  1100,
+                       "icon":  "fa-shoe-prints",
+                       "color":  "#3b2a1c",
+                       "image":  "/assets/images/products/derby/depan.png",
+                       "gallery":  [
+                                       "/assets/images/products/derby/depan.png",
+                                       "/assets/images/products/derby/kanan.png",
+                                       "/assets/images/products/derby/kiri.png",
+                                       "/assets/images/products/derby/belakang_.png",
+                                       "/assets/images/products/derby/atas.png",
+                                       "/assets/images/products/derby/bawah.png"
+                                   ],
+                       "type":  "formal",
+                       "glb":  "/assets/images/products/derby/derby.glb",
+                       "color_variants":  [
+                                              {
+                                                  "filter":  "none",
+                                                  "hex":  "#5F4A42",
+                                                  "name":  "Brown"
+                                              },
+                                              {
+                                                  "filter":  "grayscale(0.9) brightness(0.72) contrast(1.08)",
+                                                  "hex":  "#1A1A1A",
+                                                  "name":  "Black"
+                                              },
+                                              {
+                                                  "filter":  "sepia(0.32) saturate(1.15) brightness(1.06)",
+                                                  "hex":  "#A17A5A",
+                                                  "name":  "Cognac"
+                                              }
+                                          ]
+                   },
+                   {
+                       "slug":  "pantofel",
+                       "name":  "Pantofel",
+                       "desc":  "Formal leather oxfords",
+                       "price":  875000,
+                       "weight":  1100,
+                       "icon":  "fa-briefcase",
+                       "color":  "#0f0f0f",
+                       "image":  "/assets/images/opt/pantofel/out-side.webp",
+                       "gallery":  [
+                                       "/assets/images/opt/pantofel/out-side.webp",
+                                       "/assets/images/opt/pantofel/front-side.webp",
+                                       "/assets/images/opt/pantofel/in-side.webp",
+                                       "/assets/images/opt/pantofel/back-side.webp",
+                                       "/assets/images/opt/pantofel/down-side.webp"
+                                   ],
+                       "type":  "formal",
+                       "glb":  null,
+                       "color_variants":  [
+                                              {
+                                                  "filter":  "none",
+                                                  "hex":  "#5F4A42",
+                                                  "name":  "Brown"
+                                              },
+                                              {
+                                                  "filter":  "grayscale(0.9) brightness(0.72) contrast(1.08)",
+                                                  "hex":  "#1A1A1A",
+                                                  "name":  "Black"
+                                              },
+                                              {
+                                                  "filter":  "sepia(0.32) saturate(1.15) brightness(1.06)",
+                                                  "hex":  "#A17A5A",
+                                                  "name":  "Cognac"
+                                              }
+                                          ]
+                   },
+                   {
+                       "slug":  "docmart",
+                       "name":  "Docmart 8-Eye",
+                       "desc":  "Iconic chunky sole boots",
+                       "price":  1325000,
+                       "weight":  1500,
+                       "icon":  "fa-shoe-forms",
+                       "color":  "#2a2a2a",
+                       "image":  "/assets/images/products/docmart/docmart.jpeg",
+                       "gallery":  [
+                                       "/assets/images/products/docmart/docmart.jpeg",
+                                       "/assets/images/products/docmart/front-side.jpeg",
+                                       "/assets/images/products/docmart/out-side.jpeg",
+                                       "/assets/images/products/docmart/in-side.jpeg",
+                                       "/assets/images/products/docmart/back-side.jpeg",
+                                       "/assets/images/products/docmart/down-side.jpeg"
+                                   ],
+                       "type":  "casual",
+                       "glb":  "/assets/images/products/docmart/dockmart.glb",
+                       "color_variants":  [
+                                              {
+                                                  "filter":  "none",
+                                                  "hex":  "#5F4A42",
+                                                  "name":  "Brown"
+                                              },
+                                              {
+                                                  "filter":  "grayscale(0.9) brightness(0.72) contrast(1.08)",
+                                                  "hex":  "#1A1A1A",
+                                                  "name":  "Black"
+                                              },
+                                              {
+                                                  "filter":  "sepia(0.32) saturate(1.15) brightness(1.06)",
+                                                  "hex":  "#A17A5A",
+                                                  "name":  "Cognac"
+                                              }
+                                          ]
+                   },
+                   {
+                       "slug":  "loafers",
+                       "name":  "Loafers",
+                       "desc":  "Slip-on penny loafers",
+                       "price":  795000,
+                       "weight":  1000,
+                       "icon":  "fa-mug-hot",
+                       "color":  "#5c3a1e",
+                       "image":  "/assets/images/products/loafers/loafers.jpeg",
+                       "gallery":  [
+                                       "/assets/images/products/loafers/loafers.jpeg",
+                                       "/assets/images/products/loafers/front-side.jpeg",
+                                       "/assets/images/products/loafers/out-side.jpeg",
+                                       "/assets/images/products/loafers/in-side.jpeg",
+                                       "/assets/images/products/loafers/back-side.jpeg",
+                                       "/assets/images/products/loafers/down-side.jpeg"
+                                   ],
+                       "type":  "formal",
+                       "glb":  "/assets/images/products/loafers/loafer.glb",
+                       "color_variants":  [
+                                              {
+                                                  "filter":  "none",
+                                                  "hex":  "#5F4A42",
+                                                  "name":  "Brown"
+                                              },
+                                              {
+                                                  "filter":  "grayscale(0.9) brightness(0.72) contrast(1.08)",
+                                                  "hex":  "#1A1A1A",
+                                                  "name":  "Black"
+                                              },
+                                              {
+                                                  "filter":  "sepia(0.32) saturate(1.15) brightness(1.06)",
+                                                  "hex":  "#A17A5A",
+                                                  "name":  "Cognac"
+                                              }
+                                          ]
+                   },
+                   {
+                       "slug":  "low-derby",
+                       "name":  "Low Derby",
+                       "desc":  "Low-cut derby ringan simpel",
+                       "price":  865000,
+                       "weight":  1100,
+                       "icon":  "fa-shoe-prints",
+                       "color":  "#4a3826",
+                       "image":  "/assets/images/products/low%20derby/depan.png",
+                       "gallery":  [
+                                       "/assets/images/products/low%20derby/depan.png",
+                                       "/assets/images/products/low%20derby/kanan.png",
+                                       "/assets/images/products/low%20derby/kiri.png",
+                                       "/assets/images/products/low%20derby/belakang_.png",
+                                       "/assets/images/products/low%20derby/atas.png",
+                                       "/assets/images/products/low%20derby/bawah.png"
+                                   ],
+                       "type":  "formal",
+                       "glb":  "/assets/images/products/low%20derby/low%20derby.glb",
+                       "color_variants":  [
+                                              {
+                                                  "filter":  "none",
+                                                  "hex":  "#5F4A42",
+                                                  "name":  "Brown"
+                                              },
+                                              {
+                                                  "filter":  "grayscale(0.9) brightness(0.72) contrast(1.08)",
+                                                  "hex":  "#1A1A1A",
+                                                  "name":  "Black"
+                                              },
+                                              {
+                                                  "filter":  "sepia(0.32) saturate(1.15) brightness(1.06)",
+                                                  "hex":  "#A17A5A",
+                                                  "name":  "Cognac"
+                                              }
+                                          ]
+                   },
+                   {
+                       "slug":  "moc-toe",
+                       "name":  "Moc Toe",
+                       "desc":  "Moc toe boots bernuansa retro",
+                       "price":  920000,
+                       "weight":  1200,
+                       "icon":  "fa-shoe-forms",
+                       "color":  "#5a4326",
+                       "image":  "/assets/images/products/moc%20toe/depan.png",
+                       "gallery":  [
+                                       "/assets/images/products/moc%20toe/depan.png",
+                                       "/assets/images/products/moc%20toe/kanan.png",
+                                       "/assets/images/products/moc%20toe/kiri.png",
+                                       "/assets/images/products/moc%20toe/belakang_.png",
+                                       "/assets/images/products/moc%20toe/atas.png",
+                                       "/assets/images/products/moc%20toe/bawah.png"
+                                   ],
+                       "type":  "casual",
+                       "glb":  "/assets/images/products/moc%20toe/moctoe.glb",
+                       "color_variants":  [
+                                              {
+                                                  "filter":  "none",
+                                                  "hex":  "#5F4A42",
+                                                  "name":  "Brown"
+                                              },
+                                              {
+                                                  "filter":  "grayscale(0.9) brightness(0.72) contrast(1.08)",
+                                                  "hex":  "#1A1A1A",
+                                                  "name":  "Black"
+                                              },
+                                              {
+                                                  "filter":  "sepia(0.32) saturate(1.15) brightness(1.06)",
+                                                  "hex":  "#A17A5A",
+                                                  "name":  "Cognac"
+                                              }
+                                          ]
+                   },
+                   {
+                       "slug":  "moc-toe-oxford",
+                       "name":  "Moc Toe Oxford",
+                       "desc":  "Oxford moc toe semi formal",
+                       "price":  945000,
+                       "weight":  1150,
+                       "icon":  "fa-briefcase",
+                       "color":  "#2b2b2b",
+                       "image":  "/assets/images/products/moc%20toe%20oxford/depan.png",
+                       "gallery":  [
+                                       "/assets/images/products/moc%20toe%20oxford/depan.png",
+                                       "/assets/images/products/moc%20toe%20oxford/kanan.png",
+                                       "/assets/images/products/moc%20toe%20oxford/kiri.png",
+                                       "/assets/images/products/moc%20toe%20oxford/belakang_.png",
+                                       "/assets/images/products/moc%20toe%20oxford/atas.png",
+                                       "/assets/images/products/moc%20toe%20oxford/bawah.png"
+                                   ],
+                       "type":  "formal",
+                       "glb":  "/assets/images/products/moc%20toe%20oxford/moctoe%20oxford.glb",
+                       "color_variants":  [
+                                              {
+                                                  "filter":  "none",
+                                                  "hex":  "#5F4A42",
+                                                  "name":  "Brown"
+                                              },
+                                              {
+                                                  "filter":  "grayscale(0.9) brightness(0.72) contrast(1.08)",
+                                                  "hex":  "#1A1A1A",
+                                                  "name":  "Black"
+                                              },
+                                              {
+                                                  "filter":  "sepia(0.32) saturate(1.15) brightness(1.06)",
+                                                  "hex":  "#A17A5A",
+                                                  "name":  "Cognac"
+                                              }
+                                          ]
+                   },
+                   {
+                       "slug":  "monkey-boots",
+                       "name":  "Monkey Boots",
+                       "desc":  "Ankle boots vintage tangguh",
+                       "price":  1050000,
+                       "weight":  1300,
+                       "icon":  "fa-boot",
+                       "color":  "#59331d",
+                       "image":  "/assets/images/products/monkey%20boots/depan.png",
+                       "gallery":  [
+                                       "/assets/images/products/monkey%20boots/depan.png",
+                                       "/assets/images/products/monkey%20boots/kanan.png",
+                                       "/assets/images/products/monkey%20boots/kiri.png",
+                                       "/assets/images/products/monkey%20boots/belakang_.png",
+                                       "/assets/images/products/monkey%20boots/atas.png",
+                                       "/assets/images/products/monkey%20boots/bawah.png"
+                                   ],
+                       "type":  "casual",
+                       "glb":  "/assets/images/products/monkey%20boots/monkey%20boots.glb",
+                       "color_variants":  [
+                                              {
+                                                  "filter":  "none",
+                                                  "hex":  "#5F4A42",
+                                                  "name":  "Brown"
+                                              },
+                                              {
+                                                  "filter":  "grayscale(0.9) brightness(0.72) contrast(1.08)",
+                                                  "hex":  "#1A1A1A",
+                                                  "name":  "Black"
+                                              },
+                                              {
+                                                  "filter":  "sepia(0.32) saturate(1.15) brightness(1.06)",
+                                                  "hex":  "#A17A5A",
+                                                  "name":  "Cognac"
+                                              }
+                                          ]
+                   }
+               ],
+    "highlights":  [
+                       "Full Grain Leather",
+                       "Goodyear Welt",
+                       "Water Repellent",
+                       "Anti-slip Outsole",
+                       "12 Bulan Garansi Jahitan"
+                   ],
+    "sizes":  [
+                  39,
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  45
+              ],
+    "size_chart":  [
+                       {
+                           "size":  39,
+                           "insole_cm":  "24.5",
+                           "recommended_for":  "Panjang kaki 23.8 - 24.2 cm"
+                       },
+                       {
+                           "size":  40,
+                           "insole_cm":  "25.2",
+                           "recommended_for":  "Panjang kaki 24.5 - 24.9 cm"
+                       },
+                       {
+                           "size":  41,
+                           "insole_cm":  "26.0",
+                           "recommended_for":  "Panjang kaki 25.3 - 25.7 cm"
+                       },
+                       {
+                           "size":  42,
+                           "insole_cm":  "26.8",
+                           "recommended_for":  "Panjang kaki 26.1 - 26.5 cm"
+                       },
+                       {
+                           "size":  43,
+                           "insole_cm":  "27.6",
+                           "recommended_for":  "Panjang kaki 26.9 - 27.3 cm"
+                       },
+                       {
+                           "size":  44,
+                           "insole_cm":  "28.4",
+                           "recommended_for":  "Panjang kaki 27.7 - 28.1 cm"
+                       },
+                       {
+                           "size":  45,
+                           "insole_cm":  "29.2",
+                           "recommended_for":  "Panjang kaki 28.5 - 28.9 cm"
+                       }
+                   ],
+    "lead_time":  "+/- 7 hari",
+    "lead_time_note":  "+/- 7 hari kerja",
+    "expedisi":  [
+                     {
+                         "id":  "jne-regular",
+                         "name":  "JNE Reguler",
+                         "etd":  "3-4 hari",
+                         "price":  18000
+                     },
+                     {
+                         "id":  "anteraja-regular",
+                         "name":  "AnterAja Reguler",
+                         "etd":  "2-3 hari",
+                         "price":  16000
+                     },
+                     {
+                         "id":  "id-express",
+                         "name":  "ID Express",
+                         "etd":  "1-2 hari",
+                         "price":  28000
+                     },
+                     {
+                         "id":  "sicepat-reg",
+                         "name":  "SiCepat REG",
+                         "etd":  "2-3 hari",
+                         "price":  17000
+                     },
+                     {
+                         "id":  "pos-reg",
+                         "name":  "Pos Indonesia Reg",
+                         "etd":  "4-6 hari",
+                         "price":  13000
+                     }
+                 ],
+    "elements":  [
+                     {
+                         "slug":  "kulit",
+                         "label":  "Kulit Upper",
+                         "icon":  "fa-cowhide",
+                         "defaults":  [
+                                          {
+                                              "n":  "Full Grain Coklat",
+                                              "p":  0,
+                                              "c":  "#4a2c1a"
+                                          },
+                                          {
+                                              "n":  "Full Grain Hitam",
+                                              "p":  25000,
+                                              "c":  "#1a1a1a"
+                                          },
+                                          {
+                                              "n":  "Pull-Up Burgundy",
+                                              "p":  75000,
+                                              "c":  "#5e1f1f"
+                                          }
+                                      ]
+                     },
+                     {
+                         "slug":  "benang-kulit",
+                         "label":  "Benang Jahit Upper",
+                         "icon":  "fa-wand-magic-sparkles",
+                         "defaults":  [
+                                          {
+                                              "n":  "Match Kulit",
+                                              "p":  0
+                                          },
+                                          {
+                                              "n":  "Kontras Putih",
+                                              "p":  10000,
+                                              "c":  "#ffffff"
+                                          },
+                                          {
+                                              "n":  "Kontras Tan",
+                                              "p":  10000,
+                                              "c":  "#b38247"
+                                          }
+                                      ]
+                     },
+                     {
+                         "slug":  "benang-outsole",
+                         "label":  "Benang Jahit Outsole",
+                         "icon":  "fa-diagram-project",
+                         "defaults":  [
+                                          {
+                                              "n":  "Standar Coklat",
+                                              "p":  0
+                                          },
+                                          {
+                                              "n":  "Heavy Copper",
+                                              "p":  15000,
+                                              "c":  "#b87333"
+                                          },
+                                          {
+                                              "n":  "Kontras Kuning",
+                                              "p":  10000,
+                                              "c":  "#f0c040"
+                                          }
+                                      ]
+                     },
+                     {
+                         "slug":  "eyelet",
+                         "label":  "Eyelet Logam",
+                         "icon":  "fa-screwdriver-wrench",
+                         "defaults":  [
+                                          {
+                                              "n":  "Silver Nikel",
+                                              "p":  0,
+                                              "c":  "#c0c0c0"
+                                          },
+                                          {
+                                              "n":  "Brass Gold",
+                                              "p":  35000,
+                                              "c":  "#b8860b"
+                                          },
+                                          {
+                                              "n":  "Black PVD",
+                                              "p":  45000,
+                                              "c":  "#2a2a2a"
+                                          }
+                                      ]
+                     },
+                     {
+                         "slug":  "panel-chelsea",
+                         "label":  "Panel Chelsea",
+                         "icon":  "fa-angles-left-right",
+                         "defaults":  [
+                                          {
+                                              "n":  "Elastis Hitam",
+                                              "p":  0,
+                                              "c":  "#1a1a1a"
+                                          },
+                                          {
+                                              "n":  "Elastis Coklat",
+                                              "p":  20000,
+                                              "c":  "#4a2c1a"
+                                          },
+                                          {
+                                              "n":  "Leather Gusset",
+                                              "p":  60000
+                                          }
+                                      ]
+                     },
+                     {
+                         "slug":  "tali",
+                         "label":  "Tali Sepatu",
+                         "icon":  "fa-link",
+                         "defaults":  [
+                                          {
+                                              "n":  "Waxed Coklat",
+                                              "p":  0,
+                                              "c":  "#4a2c1a"
+                                          },
+                                          {
+                                              "n":  "Flat Hitam",
+                                              "p":  0,
+                                              "c":  "#1a1a1a"
+                                          },
+                                          {
+                                              "n":  "Paracord OD",
+                                              "p":  25000,
+                                              "c":  "#556b2f"
+                                          }
+                                      ]
+                     },
+                     {
+                         "slug":  "storm-welt",
+                         "label":  "Storm Welt",
+                         "icon":  "fa-water",
+                         "defaults":  [
+                                          {
+                                              "n":  "Tidak Ada",
+                                              "p":  0
+                                          },
+                                          {
+                                              "n":  "Standar Welt (WR)",
+                                              "p":  85000
+                                          },
+                                          {
+                                              "n":  "Triple Welt (Premium)",
+                                              "p":  150000
+                                          }
+                                      ]
+                     },
+                     {
+                         "slug":  "outsole",
+                         "label":  "Outsole",
+                         "icon":  "fa-shoe-prints",
+                         "defaults":  [
+                                          {
+                                              "n":  "Karet Hitam",
+                                              "p":  0,
+                                              "c":  "#1a1a1a"
+                                          },
+                                          {
+                                              "n":  "Kulit Dress Coklat",
+                                              "p":  125000,
+                                              "c":  "#6b3a0d"
+                                          },
+                                          {
+                                              "n":  "Commando Lug",
+                                              "p":  150000,
+                                              "c":  "#2a2a2a"
+                                          }
+                                      ]
+                     }
+                 ],
+    "model_elements":  {
+                           "boots":  [
+                                         "kulit",
+                                         "benang-kulit",
+                                         "benang-outsole",
+                                         "eyelet",
+                                         "tali",
+                                         "storm-welt",
+                                         "outsole"
+                                     ],
+                           "chelsea":  [
+                                           "kulit",
+                                           "benang-kulit",
+                                           "benang-outsole",
+                                           "panel-chelsea",
+                                           "storm-welt",
+                                           "outsole"
+                                       ],
+                           "pantofel":  [
+                                            "kulit",
+                                            "benang-kulit",
+                                            "benang-outsole",
+                                            "eyelet",
+                                            "tali",
+                                            "outsole"
+                                        ],
+                           "docmart":  [
+                                           "kulit",
+                                           "benang-kulit",
+                                           "benang-outsole",
+                                           "eyelet",
+                                           "tali",
+                                           "storm-welt",
+                                           "outsole"
+                                       ],
+                           "loafers":  [
+                                           "kulit",
+                                           "benang-kulit",
+                                           "benang-outsole",
+                                           "outsole"
+                                       ],
+                           "derby":  [
+                                         "kulit",
+                                         "benang-outsole",
+                                         "eyelet",
+                                         "tali",
+                                         "outsole"
+                                     ],
+                           "low-derby":  [
+                                             "kulit",
+                                             "benang-kulit",
+                                             "benang-outsole",
+                                             "eyelet",
+                                             "tali",
+                                             "storm-welt",
+                                             "outsole"
+                                         ],
+                           "moc-toe":  [
+                                           "kulit",
+                                           "benang-kulit",
+                                           "benang-outsole",
+                                           "eyelet",
+                                           "tali",
+                                           "storm-welt",
+                                           "outsole"
+                                       ],
+                           "moc-toe-oxford":  [
+                                                  "kulit",
+                                                  "benang-kulit",
+                                                  "benang-outsole",
+                                                  "eyelet",
+                                                  "tali",
+                                                  "outsole"
+                                              ],
+                           "monkey-boots":  [
+                                                "kulit",
+                                                "benang-kulit",
+                                                "benang-outsole",
+                                                "eyelet",
+                                                "tali",
+                                                "storm-welt",
+                                                "outsole"
+                                            ]
+                       },
+    "customization_options":  {
+                                  "kulit":  [
+                                                {
+                                                    "n":  "Full Grain Coklat",
+                                                    "p":  0
+                                                },
+                                                {
+                                                    "n":  "Full Grain Hitam",
+                                                    "p":  25000
+                                                },
+                                                {
+                                                    "n":  "Pull-Up Burgundy",
+                                                    "p":  75000
+                                                }
+                                            ],
+                                  "benang-kulit":  [
+                                                       {
+                                                           "n":  "Match Kulit",
+                                                           "p":  0
+                                                       },
+                                                       {
+                                                           "n":  "Kontras Putih",
+                                                           "p":  10000
+                                                       },
+                                                       {
+                                                           "n":  "Kontras Tan",
+                                                           "p":  10000
+                                                       }
+                                                   ],
+                                  "benang-outsole":  [
+                                                         {
+                                                             "n":  "Standar Coklat",
+                                                             "p":  0
+                                                         },
+                                                         {
+                                                             "n":  "Heavy Copper",
+                                                             "p":  15000
+                                                         },
+                                                         {
+                                                             "n":  "Kontras Kuning",
+                                                             "p":  10000
+                                                         }
+                                                     ],
+                                  "eyelet":  [
+                                                 {
+                                                     "n":  "Silver Nikel",
+                                                     "p":  0
+                                                 },
+                                                 {
+                                                     "n":  "Brass Gold",
+                                                     "p":  35000
+                                                 },
+                                                 {
+                                                     "n":  "Black PVD",
+                                                     "p":  45000
+                                                 }
+                                             ],
+                                  "panel-chelsea":  [
+                                                        {
+                                                            "n":  "Elastis Hitam",
+                                                            "p":  0
+                                                        },
+                                                        {
+                                                            "n":  "Elastis Coklat",
+                                                            "p":  20000
+                                                        },
+                                                        {
+                                                            "n":  "Leather Gusset",
+                                                            "p":  60000
+                                                        }
+                                                    ],
+                                  "tali":  [
+                                               {
+                                                   "n":  "Waxed Coklat",
+                                                   "p":  0
+                                               },
+                                               {
+                                                   "n":  "Flat Hitam",
+                                                   "p":  0
+                                               },
+                                               {
+                                                   "n":  "Paracord OD",
+                                                   "p":  25000
+                                               }
+                                           ],
+                                  "storm-welt":  [
+                                                     {
+                                                         "n":  "Tidak Ada",
+                                                         "p":  0
+                                                     },
+                                                     {
+                                                         "n":  "Standar Welt (WR)",
+                                                         "p":  85000
+                                                     },
+                                                     {
+                                                         "n":  "Triple Welt (Premium)",
+                                                         "p":  150000
+                                                     }
+                                                 ],
+                                  "outsole":  [
+                                                  {
+                                                      "n":  "Karet Hitam",
+                                                      "p":  0
+                                                  },
+                                                  {
+                                                      "n":  "Kulit Dress Coklat",
+                                                      "p":  125000
+                                                  },
+                                                  {
+                                                      "n":  "Commando Lug",
+                                                      "p":  150000
+                                                  }
+                                              ]
+                              }
+}
