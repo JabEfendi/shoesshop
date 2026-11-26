@@ -1,11 +1,24 @@
 <?php
 
-$uri = urldecode(
-    (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? ''
+/*
+ * Router untuk `php -S` / `php artisan serve` (Range request untuk GLB besar).
+ *
+ * SECURITY: path dari URL TIDAK boleh dipercaya. Dulu `file_exists(public.$uri)`
+ * tanpa normalisasi membuat `/%2e%2e%2f.env` (dan file privat lain) bisa dibaca
+ * siapa pun. Sekarang path di-resolve lewat bootstrap/public-file-resolver.php
+ * yang memaksa hasilnya berada di dalam folder `public/`.
+ */
+
+$resolvePublicFile = require __DIR__ . '/bootstrap/public-file-resolver.php';
+
+$uri = rawurldecode(
+    (string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/')
 );
 
-if ($uri !== '/' && file_exists(__DIR__ . '/public' . $uri)) {
-    $filePath = __DIR__ . '/public' . $uri;
+
+$filePath = $resolvePublicFile(__DIR__ . '/public', $uri);
+
+if ($filePath !== null) {
     $isGet  = ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET';
     $isHead = ($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD';
 
