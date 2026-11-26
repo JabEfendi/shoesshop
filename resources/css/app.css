@@ -946,6 +946,80 @@ a { color: inherit; }
   text-transform: uppercase;
 }
 .hm-avatar:hover { opacity: 0.82; color: #fff !important; }
+
+/* Profile page */
+.pf-hero {
+  background: linear-gradient(135deg, #fbf8f1 0%, #f4ecdd 100%);
+}
+.pf-avatar {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hm-ink);
+  color: #fff;
+  font-family: var(--hm-display);
+  font-size: 24px;
+  font-weight: 600;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.pf-ic {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(169, 130, 47, 0.14);
+  color: #a9822f;
+  font-size: 15px;
+}
+.pf-subhead {
+  font-family: var(--hm-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a826f;
+  margin-bottom: 12px;
+}
+.pf-hint {
+  font-size: 13px;
+  color: #7a7361;
+  margin: -4px 0 16px;
+}
+.pf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(91, 71, 68, 0.14);
+}
+.pf-addr {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgba(91, 71, 68, 0.22);
+  border-radius: 10px;
+  background: #fbf8f1;
+}
+.pf-addr.is-default {
+  border-color: rgba(169, 130, 47, 0.55);
+  box-shadow: inset 3px 0 0 #a9822f;
+}
+.pf-addr-form {
+  padding-top: 16px;
+  border-top: 1px dashed rgba(91, 71, 68, 0.25);
+}
 .hm-cart-badge {
   position: absolute;
   top: -2px; right: -4px;
