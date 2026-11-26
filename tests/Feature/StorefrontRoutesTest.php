@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -71,6 +72,31 @@ class StorefrontRoutesTest extends TestCase
     {
         $this->get('/products/leather-boot')->assertOk();
         $this->get('/products/chelsea-boot')->assertOk();
+    }
+
+    public function test_catalog_only_slug_renders_3d_configurator_page(): void
+    {
+        // Simulasikan slug yang belum ada di tabel products (mis. DB belum di-seed
+        // untuk model tersebut). Halaman harus tetap membuka configurator 3D.
+        Product::query()->where('slug', 'monkey-boots')->delete();
+
+        $this->get('/products/monkey-boots')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Product/Show')
+                ->where('product.slug', 'monkey-boots')
+                ->has('category_labels')
+                ->has('customization_options'));
+    }
+
+    public function test_sketch_product_detail_always_has_sizes(): void
+    {
+        $this->get('/sketch/shop/boots')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Sketch/ProductDetail')
+                ->has('product.sizes')
+                ->has('product.gallery'));
     }
 
     public function test_unknown_product_and_model_slugs_return_not_found(): void

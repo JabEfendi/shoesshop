@@ -6,11 +6,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script>document.documentElement.classList.add('boot-loading');</script>
     <title inertia>{{ config('app.name', 'ShoeShop') }}</title>
-    <meta name="description" content="ShoeShop �?" sepatu kulit handmade yang dibuat per pesanan. Pilih model, atur bahan dan detail, lalu produksi dimulai setelah DP.">
+    <meta name="description" content="ShoeShop - sepatu kulit handmade yang dibuat per pesanan. Pilih model, atur bahan dan detail, lalu produksi dimulai setelah DP.">
     <meta name="theme-color" content="#F5F2EB">
     <meta property="og:site_name" content="{{ config('app.name', 'ShoeShop') }}">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="{{ config('app.name', 'ShoeShop') }} — Sepatu Kulit Handmade">
+    <meta property="og:title" content="{{ config('app.name', 'ShoeShop') }} - Sepatu Kulit Handmade">
     <meta property="og:description" content="Sepatu kulit handmade yang dibuat per pesanan. Pilih model, atur bahan dan detail, produksi dimulai setelah DP.">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="{{ asset('assets/images/opt/boots/front-side.webp') }}">

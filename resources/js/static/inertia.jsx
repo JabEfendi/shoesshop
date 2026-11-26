@@ -59,8 +59,8 @@ export function Head({ title, children }) {
 }
 
 export function usePage() {
-    const { url, component } = useContext(NavigationContext);
-    return { url, component, props: {} };
+    const { url, component, props } = useContext(NavigationContext);
+    return { url, component, props: props || {} };
 }
 
 export function useForm(initialData) {
@@ -259,19 +259,32 @@ export const router = {
 
 export function StaticRouter({ children, component }) {
     const [url, setUrl] = useState(() => window.location.pathname + window.location.search);
+    const [authUser, setAuthUser] = useState(null);
+
     useEffect(() => {
         const onPopState = () => setUrl(window.location.pathname + window.location.search);
         window.addEventListener('popstate', onPopState);
         return () => window.removeEventListener('popstate', onPopState);
     }, []);
 
+    // Status login untuk halaman yang membutuhkan (mis. upload foto kaki).
+    useEffect(() => {
+        if (!isServerMode()) return undefined;
+        let alive = true;
+        fetchJson('/auth/user').then((result) => {
+            if (alive && result.ok) setAuthUser(result.body.user || null);
+        });
+        return () => { alive = false; };
+    }, [url]);
+
     const value = useMemo(() => ({
         url,
         component,
+        props: { auth: { user: authUser } },
         navigate(href) {
             go(href);
         },
-    }), [url, component]);
+    }), [url, component, authUser]);
 
     return <NavigationContext.Provider value={value}>{children}</NavigationContext.Provider>;
 }

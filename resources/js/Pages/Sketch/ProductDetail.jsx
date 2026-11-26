@@ -4,10 +4,15 @@ import SketchLayout, { fmt } from '../../Components/Sketch/SketchLayout';
 import ColorSwatches, { resolveVariants } from '../../Components/Sketch/ColorSwatches';
 
 export default function ProductDetail({ product }) {
-    const gallery = product.gallery || [product.image].filter(Boolean);
+    const sizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : [39, 40, 41, 42, 43, 44, 45];
+    const leadTime = product.lead_time || '+/- 7 hari';
+    const image = product.image || product.thumbnail || null;
+    const gallery = (Array.isArray(product.gallery) && product.gallery.length ? product.gallery : [image]).filter(Boolean);
+    const description = product.desc || product.description || 'Sepatu kulit handmade dengan konstruksi rapi dan bahan full grain leather.';
+    const price = product.price ?? product.base_price ?? 0;
     const variants = resolveVariants(product);
-    const [size, setSize] = useState(42);
-    const [image, setImage] = useState(product.image);
+    const [size, setSize] = useState(sizes.includes(42) ? 42 : sizes[0]);
+    const [activeImage, setImage] = useState(gallery[0] || null);
     const [variant, setVariant] = useState(0);
     const [processing, setProcessing] = useState(false);
 
@@ -31,8 +36,8 @@ export default function ProductDetail({ product }) {
                         <div className="hm-pdp-gallery">
                             <div className="hm-pdp-main">
                                 <img
-                                    key={image}
-                                    src={image}
+                                    key={activeImage}
+                                    src={activeImage}
                                     alt={product.name}
                                     style={variants[variant]?.filter ? { filter: variants[variant].filter } : undefined}
                                 />
@@ -43,9 +48,9 @@ export default function ProductDetail({ product }) {
                                         <button
                                             key={g}
                                             type="button"
-                                            className={`hm-pdp-thumb${image === g ? ' is-active' : ''}`}
+                                            className={`hm-pdp-thumb${activeImage === g ? ' is-active' : ''}`}
                                             aria-label={`Lihat ${product.name}, foto ${i + 1}`}
-                                            aria-pressed={image === g}
+                                            aria-pressed={activeImage === g}
                                             onClick={() => setImage(g)}
                                         >
                                             <img src={g} alt="" loading="lazy" />
@@ -60,9 +65,9 @@ export default function ProductDetail({ product }) {
                             <h1 className="hm-heading" style={{ fontSize: 'clamp(40px, 5vw, 64px)', marginBottom: 12 }}>
                                 {product.name}
                             </h1>
-                            <p className="hm-pdp-price">{fmt(product.price)}</p>
+                            <p className="hm-pdp-price">{fmt(price)}</p>
                             <p className="hm-body-text" style={{ marginBottom: 24 }}>
-                                {product.desc}. Dipotong dan dijahit dari kulit full grain, siap dipakai
+                                {description}. Dipotong dan dijahit dari kulit full grain, siap dipakai
                                 untuk tahun-tahun berikutnya.
                             </p>
 
@@ -74,7 +79,7 @@ export default function ProductDetail({ product }) {
                             <div className="hm-pdp-block">
                                 <p className="hm-kicker" style={{ marginBottom: 10 }}>Ukuran (EU)</p>
                                 <div className="hm-size-grid">
-                                    {product.sizes.map((sz) => (
+                                    {sizes.map((sz) => (
                                         <button
                                             key={sz}
                                             type="button"
@@ -108,7 +113,7 @@ export default function ProductDetail({ product }) {
                             </div>
 
                             <div className="hm-pdp-notes">
-                                <p>Estimasi pengerjaan: {product.lead_time}</p>
+                                <p>Estimasi pengerjaan: {leadTime}</p>
                                 <p>DP 50% di awal, pelunasan setelah sepatu jadi.</p>
                                 <p>Garansi 3 hari dengan video unboxing.</p>
                             </div>

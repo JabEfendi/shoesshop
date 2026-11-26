@@ -1,11 +1,25 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 import { Reveal } from '../../Components/Parallax/index.jsx';
+import { fetchJson, isServerMode } from '../../lib/api';
 
 export default function Sizing({ chart, next_url }) {
     const { url, props } = usePage();
-    const authed = Boolean(props?.auth?.user);
+    const [serverUser, setServerUser] = useState(props?.auth?.user || null);
+    const authed = Boolean(serverUser);
+
+    // SPA statis tidak menerima props auth dari Inertia; ambil status login
+    // langsung dari endpoint /auth/user supaya upload foto kaki tidak terkunci.
+    useEffect(() => {
+        if (props?.auth?.user || !isServerMode()) return undefined;
+        let alive = true;
+        fetchJson('/auth/user').then((result) => {
+            if (alive && result.ok) setServerUser(result.body.user || null);
+        });
+        return () => { alive = false; };
+    }, [props?.auth?.user]);
+
     const params = useMemo(() => new URLSearchParams(url.split('?')[1] || ''), [url]);
     const [size, setSize] = useState(42);
     const modelSlug = params.get('model') || 'boots';

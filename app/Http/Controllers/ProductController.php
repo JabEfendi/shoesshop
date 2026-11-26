@@ -32,16 +32,9 @@ class ProductController extends Controller
         // Katalog sketch adalah sumber konten utama untuk halaman produk.
         // DB boleh belum punya baris untuk semua slug (mis. data lama).
         if (! $product) {
-            $catalog = SketchCatalog::find($slug);
-            abort_unless($catalog, 404);
+            abort_unless(SketchCatalog::find($slug), 404);
 
-            return Inertia::render('Sketch/ProductDetail', [
-                'product' => [
-                    'slug' => $catalog['slug'],
-                    'name' => $catalog['name'],
-                    'base_price' => $catalog['price'],
-                ],
-            ]);
+            return Inertia::render('Product/Show', SketchCatalog::configuratorPayload($slug));
         }
 
         $groupedOptions = [];

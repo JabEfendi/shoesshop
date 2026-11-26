@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { StaticRouter } from './inertia';
-import { ELEMENTS, findModel, getProduct, MODELS, MODEL_ELEMENTS, PRESETS, SIZE_CHART } from './catalog';
+import { ELEMENTS, findModel, getConfiguratorData, getProduct, MODELS, MODEL_ELEMENTS, PRESETS, SIZE_CHART } from './catalog';
 import { buildTracking, cartSubtotal, getCart, getOrders } from './store';
 
 const Home = lazy(() => import('../Pages/Sketch/Home'));
@@ -10,6 +10,7 @@ const Customizer = lazy(() => import('../Pages/Sketch/Customizer'));
 const CustomizerPreview = lazy(() => import('../Pages/Sketch/CustomizerPreview'));
 const ProductDetail = lazy(() => import('../Pages/Sketch/ProductDetail'));
 const ProductIndex = lazy(() => import('../Pages/Product/Index'));
+const ProductShow = lazy(() => import('../Pages/Product/Show'));
 const Sizing = lazy(() => import('../Pages/Sketch/Sizing'));
 const Cart = lazy(() => import('../Pages/Sketch/Cart'));
 const Checkout = lazy(() => import('../Pages/Sketch/Checkout'));
@@ -91,7 +92,12 @@ function resolvePage(pathname) {
     const product = pathname.match(/^\/sketch\/shop\/([^/]+)$/);
     if (product) { const item = getProduct(product[1]); return item ? ['Sketch/ProductDetail', <ProductDetail product={item} />] : ['NotFound', <NotFound />]; }
     const catalogProduct = pathname.match(/^\/products\/([^/]+)$/);
-    if (catalogProduct) { const item = getProduct(catalogProduct[1]); return item ? ['Sketch/ProductDetail', <ProductDetail product={item} />] : ['NotFound', <NotFound />]; }
+    if (catalogProduct) {
+        const config = getConfiguratorData(catalogProduct[1]);
+        return config
+            ? ['Product/Show', <ProductShow product={config.product} category_labels={config.category_labels} customization_options={config.customization_options} />]
+            : ['NotFound', <NotFound />];
+    }
     return ['NotFound', <NotFound />];
 }
 

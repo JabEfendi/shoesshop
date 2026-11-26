@@ -107,4 +107,83 @@ class SketchCatalog
             'unit_total' => $model['price'],
         ];
     }
+
+    /**
+     * Props halaman Product/Show (configurator 3D) dari katalog JSON.
+     * Dipakai saat DB belum punya baris untuk slug tersebut.
+     */
+    public static function configuratorPayload(string $slug): array
+    {
+        $model = self::model($slug);
+        $modelSlug = $model['slug'];
+        $data = self::catalog();
+
+        $categoryByElement = [
+            'kulit' => 'material_upper',
+            'outsole' => 'sole',
+            'insole' => 'insole',
+            'tali' => 'laces',
+            'eyelet' => 'hardware',
+            'benang-kulit' => 'stitching',
+            'benang-outsole' => 'stitching',
+        ];
+
+        $meshByElement = [
+            'kulit' => 'mesh_upper',
+            'outsole' => 'mesh_sole',
+            'insole' => 'mesh_insole',
+            'tali' => 'mesh_laces',
+            'eyelet' => 'mesh_hardware',
+            'benang-kulit' => 'mesh_stitching',
+            'benang-outsole' => 'mesh_stitching',
+        ];
+
+        $categoryLabels = [
+            'material_upper' => 'Kulit Upper',
+            'sole' => 'Sol Luar',
+            'insole' => 'Sol Dalam',
+            'laces' => 'Tali Sepatu',
+            'hardware' => 'Aksesoris Logam',
+            'stitching' => 'Warna Jahitan',
+        ];
+
+        $options = [];
+
+        foreach (self::elementsFor($modelSlug) as $elementSlug) {
+            $category = $categoryByElement[$elementSlug] ?? null;
+            $element = collect($data['elements'] ?? [])->firstWhere('slug', $elementSlug);
+
+            if (! $category || ! $element) {
+                continue;
+            }
+
+            $options[$category] = $options[$category] ?? [];
+
+            foreach ($element['defaults'] ?? [] as $index => $choice) {
+                $options[$category][] = [
+                    'id' => $elementSlug.'-'.$index,
+                    'name' => $elementSlug.'-'.$index,
+                    'display_name' => $choice['n'] ?? '',
+                    'mesh_target' => $meshByElement[$elementSlug] ?? ('mesh_'.$category),
+                    'price_addition' => (int) ($choice['p'] ?? 0),
+                    'hex_color' => $choice['c'] ?? null,
+                    'is_default' => count($options[$category]) === 0,
+                ];
+            }
+        }
+
+        return [
+            'product' => [
+                'id' => $modelSlug,
+                'slug' => $model['previewSlug'] ?? $modelSlug,
+                'name' => $model['name'],
+                'description' => $model['desc'] ?? null,
+                'base_price' => (int) $model['price'],
+                'thumbnail' => $model['image'] ?? null,
+                'glb_model_path' => $model['glb'] ?? null,
+            ],
+            'category_labels' => $categoryLabels,
+            'customization_options' => $options,
+        ];
+    }
 }
