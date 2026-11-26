@@ -18,7 +18,7 @@ export default function OurStory() {
             ]}>
             {/* HERO */}
             <Hero
-                image="/assets/images/products/boots/out-side.jpeg"
+                image="/assets/images/opt/boots/out-side.webp"
                 imageSpeed={0.2}
                 height="92vh"
                 minHeight={580}
@@ -84,7 +84,7 @@ export default function OurStory() {
             {/* PARALLAX WORKSHOP */}
             <section className="hm-parallax" style={{ minHeight: 560, display: 'flex', alignItems: 'center' }}>
                 <ParallaxImage
-                    src="/assets/images/products/boots/in-side.jpeg"
+                    src="/assets/images/opt/boots/in-side.webp"
                     speed={0.18}
                     overlay="linear-gradient(180deg, rgba(12,13,17,.72), rgba(12,13,17,.86))"
                 />
