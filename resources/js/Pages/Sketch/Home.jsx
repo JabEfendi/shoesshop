@@ -478,6 +478,102 @@ function BestSellers({ models }) {
     </section>;
 }
 
+const GALLERY_ROW_SIZES = [5, 5, 5];
+
+function ShoeGallery({ models }) {
+    const sectionRef = useRef(null);
+    const rowRefs = useRef([]);
+
+    const images = useMemo(() => {
+        const perModel = models.map((model) => [model.image, ...(model.gallery || [])].filter(Boolean));
+        const longest = perModel.reduce((max, list) => Math.max(max, list.length), 0);
+        const pool = [];
+        const seen = new Set();
+        for (let slot = 0; slot < longest; slot += 1) {
+            perModel.forEach((list) => {
+                const src = list[slot];
+                if (src && !seen.has(src)) {
+                    seen.add(src);
+                    pool.push(src);
+                }
+            });
+        }
+        return pool;
+    }, [models]);
+
+    const rows = useMemo(() => {
+        let cursor = 0;
+        return GALLERY_ROW_SIZES.map((count) => {
+            const row = [];
+            for (let i = 0; i < count && images.length; i += 1) {
+                row.push(images[cursor % images.length]);
+                cursor += 1;
+            }
+            return row;
+        });
+    }, [images]);
+
+    useEffect(() => {
+        const section = sectionRef.current;
+        if (!section || !images.length) return undefined;
+
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+        const apply = () => {
+            const rect = section.getBoundingClientRect();
+            const viewport = window.innerHeight;
+            const progress = Math.min(1, Math.max(0, (viewport - rect.top) / (rect.height + viewport || 1)));
+
+            rowRefs.current.forEach((row, index) => {
+                if (!row) return;
+                const overflow = Math.max(0, row.offsetWidth - window.innerWidth);
+                const offset = reduced
+                    ? -overflow / 2
+                    : index % 2 === 0
+                        ? -overflow + progress * overflow
+                        : -progress * overflow;
+                row.style.transform = `translate3d(${offset}px, 0, 0)`;
+            });
+        };
+
+        let frame = 0;
+        const schedule = () => {
+            if (frame) return;
+            frame = requestAnimationFrame(() => { frame = 0; apply(); });
+        };
+
+        apply();
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        return () => {
+            window.removeEventListener('scroll', schedule);
+            window.removeEventListener('resize', schedule);
+            if (frame) cancelAnimationFrame(frame);
+        };
+    }, [images]);
+
+    if (!images.length) return null;
+
+    return <section ref={sectionRef} className="shoe-gallery" aria-labelledby="gallery-title">
+        <div className="shoe-gallery__head" data-reveal>
+            <p className="shoe-eyebrow">gallery / in the wild</p>
+            <h2 id="gallery-title">Worn on<br /><em>real feet.</em></h2>
+            <p>A few frames from the streets and studios where our pairs end up. Scroll and watch the lines drift.</p>
+        </div>
+        <div className="shoe-gallery__rows">
+            {rows.map((row, rowIndex) => (
+                <div key={rowIndex} className="shoe-gallery__row" ref={(el) => { rowRefs.current[rowIndex] = el; }} aria-hidden="true">
+                    {row.map((src, index) => (
+                        <figure key={`${src}-${index}`} className="shoe-gallery__item">
+                            <img src={src} alt="" loading="lazy" decoding="async" />
+                        </figure>
+                    ))}
+                </div>
+            ))}
+        </div>
+    </section>;
+}
+
 export default function Home({ models = [] }) {
     const { t } = useLanguage();
     const pageRef = useSectionReveal();
@@ -535,6 +631,7 @@ export default function Home({ models = [] }) {
             <TaglineReveal />
             <FromMaterialToPair images={processImages} />
             <BestSellers models={bestSellers} />
+            <ShoeGallery models={models} />
 
             <section className="shoe-studio" aria-labelledby="studio-title" data-drift-scope>
                 <div className="shoe-studio__rings" aria-hidden="true">
