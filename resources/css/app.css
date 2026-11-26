@@ -1427,3 +1427,12 @@ select.acct-input {
 @media (prefers-reduced-motion: reduce) {
   .hm-storefront .hm-header { transition: none; }
 }
+
+/* Navbar: pure white bar (matches the white storefront background) */
+.hm-storefront .hm-header.is-scrolled {
+  background: #ffffff !important;
+  border-bottom-color: rgba(23, 23, 23, 0.10) !important;
+}
+.hm-storefront #storefront-mobile-menu {
+  background: #ffffff !important;
+}
