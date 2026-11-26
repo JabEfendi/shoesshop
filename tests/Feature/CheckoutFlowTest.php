@@ -111,9 +111,17 @@ class CheckoutFlowTest extends TestCase
             'email' => 'customer@example.test',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertRedirect('/sketch/account/orders');
+        ])->assertRedirect('/login');
 
         $this->assertDatabaseHas('users', ['email' => 'customer@example.test']);
+
+        // Registrasi tidak lagi auto-login (anti account enumeration), jadi
+        // customer masuk lewat halaman login setelah akun dibuat.
+        $this->post('/login', [
+            'email' => 'customer@example.test',
+            'password' => 'password123',
+        ])->assertRedirect('/sketch/account/orders');
+
         $this->get('/sketch/account/orders')->assertOk();
     }
 

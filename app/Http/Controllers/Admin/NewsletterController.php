@@ -20,8 +20,8 @@ class NewsletterController extends Controller
             NewsletterSubscriber::query()->orderBy('id')->chunk(500, function ($rows) use ($out) {
                 foreach ($rows as $row) {
                     fputcsv($out, [
-                        $row->email,
-                        $row->source,
+                        $this->safeCsv($row->email),
+                        $this->safeCsv($row->source),
                         $row->confirmed_at?->toIso8601String(),
                         $row->created_at?->toIso8601String(),
                     ]);
@@ -30,5 +30,20 @@ class NewsletterController extends Controller
 
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Cegah CSV/formula injection: sel yang dimulai dengan =, +, -, @, tab,
+     * atau CR akan dieksekusi sebagai formula saat dibuka di Excel/Sheets.
+     */
+    private function safeCsv(?string $value): string
+    {
+        $value = (string) $value;
+
+        if ($value !== '' && preg_match('/^[=+\-@\t\r]/', $value)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 }

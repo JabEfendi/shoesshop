@@ -228,6 +228,9 @@ class PaymentService
         return DB::transaction(function () use ($order, $type, $amount, $adminId, $note) {
             $order = Order::query()->lockForUpdate()->findOrFail($order->id);
 
+            // Cek ulang di dalam transaksi: order bisa dibatalkan bersamaan.
+            $this->ensureNotCancelled($order);
+
             $payment = $order->payments()
                 ->where('type', $type)
                 ->where('status', Payment::STATUS_PENDING)

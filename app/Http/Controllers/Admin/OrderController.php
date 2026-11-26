@@ -37,6 +37,10 @@ class OrderController extends Controller
 
     public function assignShipment(Request $request, Order $order, ShipmentTracker $tracker): RedirectResponse|JsonResponse
     {
+        if ($order->status === 'cancelled') {
+            return $this->failed($request, 'Pesanan sudah dibatalkan. Data pengiriman tidak bisa diubah.');
+        }
+
         $data = $request->validate([
             'courier' => ['required', 'string', Rule::in(array_keys(config('shipping.couriers', [])))],
             'service' => ['nullable', 'string', 'max:12'],
@@ -68,6 +72,10 @@ class OrderController extends Controller
 
     public function updateStatus(Request $request, Order $order, ShipmentTracker $tracker): RedirectResponse|JsonResponse
     {
+        if ($order->status === 'cancelled') {
+            return $this->failed($request, 'Pesanan sudah dibatalkan. Status pengiriman tidak bisa diubah.');
+        }
+
         $data = $request->validate([
             'status' => ['required', Rule::enum(ShipmentStatus::class)],
             'note' => ['nullable', 'string', 'max:255'],
@@ -101,6 +109,10 @@ class OrderController extends Controller
 
     public function updateStage(Request $request, Order $order, ShipmentTracker $tracker): RedirectResponse|JsonResponse
     {
+        if ($order->status === 'cancelled') {
+            return $this->failed($request, 'Pesanan sudah dibatalkan. Tahap produksi tidak bisa diubah.');
+        }
+
         $data = $request->validate([
             'stage' => ['required', Rule::enum(ProductionStage::class)],
         ]);

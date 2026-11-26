@@ -96,6 +96,10 @@ class DemoController extends Controller
         $this->ensureEnabled();
         $this->ensureOwner($request, $order);
 
+        if ($order->status === 'cancelled') {
+            return $this->done($request, false, 'Pesanan sudah dibatalkan.');
+        }
+
         if (! in_array($order->payment_status, ['dp_paid', 'paid'], true)) {
             return $this->done($request, false, 'Pembayaran DP belum diterima.');
         }

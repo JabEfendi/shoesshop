@@ -80,12 +80,14 @@ class EmailVerificationTest extends TestCase
     {
         Notification::fake();
 
+        // Registrasi tidak auto-login (anti account enumeration): user diarahkan
+        // ke halaman login, tetapi email verifikasi tetap dikirim.
         $this->postJson('/register', [
             'name' => 'Baru Verifikasi',
             'email' => 'verify@example.test',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertOk()->assertJsonPath('redirect', route('verification.notice'));
+        ])->assertOk()->assertJsonPath('redirect', route('login'));
 
         $user = User::where('email', 'verify@example.test')->first();
         $this->assertNull($user->email_verified_at);

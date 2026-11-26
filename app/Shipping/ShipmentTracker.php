@@ -101,9 +101,17 @@ class ShipmentTracker
 
     /**
      * Ubah tahap produksi internal.
+     *
+     * Order yang sudah dibatalkan tidak boleh "hidup lagi": status order tetap
+     * `cancelled` supaya pembayaran tidak terbuka kembali hanya karena admin
+     * mengubah tahap produksi atau provider mengirim update pengiriman.
      */
     public function advanceProduction(Order $order, ProductionStage $stage): Order
     {
+        if ($order->status === 'cancelled') {
+            return $order;
+        }
+
         $order->production_stage = $stage;
         $order->production_stage_updated_at = now();
         $order->status = $this->orderStatusForStage($stage);
@@ -229,6 +237,10 @@ class ShipmentTracker
 
     private function touchOrderStatus(Order $order, ShipmentStatus $status): void
     {
+        if ($order->status === 'cancelled') {
+            return;
+        }
+
         $order->status = $this->orderStatusForStage($order->production_stage ?? ProductionStage::Queued);
         $order->save();
     }

@@ -56,27 +56,34 @@ class AuthController extends Controller
     {
         $request->merge(['email' => Str::lower((string) $request->input('email'))]);
 
+        // Jangan pakai `unique:users,email`: pesan validasinya membocorkan
+        // email mana yang sudah terdaftar (account enumeration).
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'confirmed', PasswordRule::min(8)],
         ]);
 
-        $user = User::create($data);
-        Auth::login($user);
-        $request->session()->regenerate();
+        $user = User::query()->where('email', $data['email'])->first();
 
-        if (config('shop.require_email_verification', false)) {
-            $user->sendEmailVerificationNotification();
+        if (! $user) {
+            $user = User::create($data);
+
+            if (config('shop.require_email_verification', false)) {
+                $user->sendEmailVerificationNotification();
+            }
         }
 
-        $redirect = $this->redirectAfterAuth($user);
+        // Respons selalu sama untuk email baru maupun yang sudah terdaftar,
+        // dan tidak auto-login, supaya status autentikasi tidak bisa dipakai
+        // menebak apakah sebuah email sudah punya akun.
+        $message = 'Pendaftaran diproses. Jika email belum terdaftar, akun sudah dibuat — silakan masuk.';
 
         if ($request->expectsJson()) {
-            return response()->json(['ok' => true, 'redirect' => $redirect]);
+            return response()->json(['ok' => true, 'message' => $message, 'redirect' => route('login')]);
         }
 
-        return redirect()->intended($redirect);
+        return redirect()->route('login')->with('success', $message);
     }
 
     private function redirectAfterAuth(User $user): string

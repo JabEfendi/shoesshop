@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Mail\OrderMail;
 use App\Models\Order;
 use App\Models\Payment;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -92,6 +93,13 @@ class OrderNotifier
             return;
         }
 
+        // Nomor diisi sendiri oleh pemesan, jadi bisa dipakai mengirim pesan ke
+        // nomor orang lain. Batasi: maksimal satu pesan per order per menit dan
+        // maksimal beberapa pesan per nomor per hari.
+        if (! $this->whatsappAllowed($order, $phone)) {
+            return;
+        }
+
         try {
             Http::withHeaders(['Authorization' => $token])
                 ->timeout(10)
@@ -105,6 +113,29 @@ class OrderNotifier
                 'error' => $e->getMessage(),
             ]);
         }
+    }
+
+    private function whatsappAllowed(Order $order, string $phone): bool
+    {
+        $perOrder = Cache::add('wa:order:'.$order->id, 1, now()->addMinute());
+
+        if (! $perOrder) {
+            return false;
+        }
+
+        $perPhoneKey = 'wa:phone:'.$phone.':'.now()->toDateString();
+        $sent = (int) Cache::get($perPhoneKey, 0);
+        $limit = (int) config('services.fonnte.max_per_day', 10);
+
+        if ($sent >= $limit) {
+            Log::warning('Batas WhatsApp harian per nomor tercapai.', ['phone' => $phone]);
+
+            return false;
+        }
+
+        Cache::put($perPhoneKey, $sent + 1, now()->addDay());
+
+        return true;
     }
 
     private function normalizePhone(string $phone): string

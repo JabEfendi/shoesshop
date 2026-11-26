@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\NewsletterSubscriber;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -119,6 +120,79 @@ class SecurityHardeningTest extends TestCase
             ->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertHeader('Cache-Control', 'no-store, private');
+    }
+
+    public function test_registration_does_not_reveal_existing_email(): void
+    {
+        User::create(['name' => 'Sudah Ada', 'email' => 'ada@example.test', 'password' => 'password123']);
+
+        $first = $this->postJson('/register', [
+            'name' => 'Baru',
+            'email' => 'belum-ada@example.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        $second = $this->postJson('/register', [
+            'name' => 'Baru',
+            'email' => 'ada@example.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        // Respons identik: penyerang tidak bisa membedakan email terdaftar.
+        $first->assertOk();
+        $second->assertOk();
+        $this->assertSame($first->json('message'), $second->json('message'));
+        $this->assertSame($first->json('redirect'), $second->json('redirect'));
+    }
+
+    public function test_security_headers_are_present(): void
+    {
+        $response = $this->get('/sketch/home');
+
+        $response->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+
+    public function test_newsletter_export_neutralises_formula_cells(): void
+    {
+        NewsletterSubscriber::create([
+            'email' => '=1+1@example.test',
+            'source' => 'homepage',
+            'confirmed_at' => now(),
+        ]);
+
+        $admin = User::create(['name' => 'Admin CSV', 'email' => 'admin-csv@example.test', 'password' => 'password123']);
+        $admin->forceFill(['is_admin' => true])->save();
+
+        $csv = $this->actingAs($admin)->get('/admin/newsletter/export')->streamedContent();
+
+        $this->assertStringContainsString("'=1+1@example.test", $csv);
+        $this->assertStringNotContainsString(',=1+1@example.test', $csv);
+    }
+
+    public function test_cancelled_order_cannot_be_reactivated_by_stage_update(): void
+    {
+        $admin = User::create(['name' => 'Admin Stage', 'email' => 'admin-stage@example.test', 'password' => 'password123']);
+        $admin->forceFill(['is_admin' => true])->save();
+
+        $user = User::create(['name' => 'Batal', 'email' => 'batal@example.test', 'password' => 'password123']);
+        $order = Order::create([
+            ...$this->orderAttributes($user, 'cancel-stage', 'pending'),
+            'status' => 'cancelled',
+            'cancelled_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson("/admin/orders/{$order->id}/stage", ['stage' => 'stitching'])
+            ->assertUnprocessable();
+
+        $order->refresh();
+        $this->assertSame('cancelled', $order->status);
+        $this->assertSame('queued', $order->production_stage?->value ?? 'queued');
     }
 
     private function checkoutPayload(): array

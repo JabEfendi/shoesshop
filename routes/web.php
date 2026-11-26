@@ -56,12 +56,12 @@ Route::get('/favicon.ico', function () {
 });
 
 Route::post('/cart', [CartController::class, 'store'])->middleware('throttle:cart')->name('cart.store');
-Route::patch('/cart/{item}', [CartController::class, 'update'])->name('cart.update');
-Route::delete('/cart/{item}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::patch('/cart/{item}', [CartController::class, 'update'])->middleware('throttle:cart')->name('cart.update');
+Route::delete('/cart/{item}', [CartController::class, 'destroy'])->middleware('throttle:cart')->name('cart.destroy');
 Route::get('/sketch/cart', [CartController::class, 'index'])->name('sketch.cart');
 Route::get('/checkout', [CheckoutController::class, 'create'])->middleware(['auth', 'verified.shop'])->name('checkout.create');
-Route::post('/checkout', [CheckoutController::class, 'store'])->middleware(['auth', 'verified.shop'])->name('checkout.store');
-Route::post('/checkout/shipping-rates', [CheckoutController::class, 'shippingRates'])->middleware(['auth', 'verified.shop'])->name('checkout.shipping-rates');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware(['auth', 'verified.shop', 'throttle:checkout'])->name('checkout.store');
+Route::post('/checkout/shipping-rates', [CheckoutController::class, 'shippingRates'])->middleware(['auth', 'verified.shop', 'throttle:shipping-rates'])->name('checkout.shipping-rates');
 Route::get('/sketch/checkout', fn () => redirect()->route('checkout.create'))->middleware(['auth', 'verified.shop'])->name('sketch.checkout');
 Route::get('/sketch/account/orders', [OrderController::class, 'index'])->middleware(['auth', 'verified.shop'])->name('sketch.orders');
 Route::get('/sketch/account/profile', [ProfileController::class, 'show'])->middleware('auth')->name('sketch.profile');
@@ -77,15 +77,15 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
 
 Route::middleware(['auth', 'verified.shop'])->group(function () {
     Route::get('/orders/{order}/invoice', [\App\Http\Controllers\InvoiceController::class, 'show'])->name('orders.invoice');
-    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
-    Route::post('/orders/{order}/payments/dp', [PaymentController::class, 'payDp'])->name('payments.dp');
-    Route::post('/orders/{order}/payments/settlement', [PaymentController::class, 'paySettlement'])->name('payments.settlement');
-    Route::post('/orders/{order}/payments/sync', [PaymentController::class, 'sync'])->name('payments.sync');
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->middleware('throttle:payments')->name('orders.cancel');
+    Route::post('/orders/{order}/payments/dp', [PaymentController::class, 'payDp'])->middleware('throttle:payments')->name('payments.dp');
+    Route::post('/orders/{order}/payments/settlement', [PaymentController::class, 'paySettlement'])->middleware('throttle:payments')->name('payments.settlement');
+    Route::post('/orders/{order}/payments/sync', [PaymentController::class, 'sync'])->middleware('throttle:payments')->name('payments.sync');
 });
 
 // Mode presentasi: pembayaran palsu dan progres order tanpa panel admin.
 // Controller mengembalikan 404 kalau PAYMENT_DEMO_ENABLED=false.
-Route::middleware(['auth', 'verified.shop'])->prefix('demo')->name('demo.')->group(function () {
+Route::middleware(['auth', 'verified.shop', 'throttle:demo'])->prefix('demo')->name('demo.')->group(function () {
     Route::get('/payments/{payment}', [DemoController::class, 'showPayment'])->name('payments.show');
     Route::post('/payments/{payment}/pay', [DemoController::class, 'pay'])->name('payments.pay');
     Route::post('/payments/{payment}/fail', [DemoController::class, 'fail'])->name('payments.fail');
