@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -26,8 +27,30 @@ class AppServiceProvider extends ServiceProvider
             config(['session.secure' => true]);
         }
 
-        // IP asal request. Trusted proxies sudah dikonfigurasi di bootstrap/app.php,
-        // jadi nilai ini benar walau di belakang tunnel/reverse proxy.
+        // Di belakang proxy/tunnel (ngrok, Cloudflare, nginx) REMOTE_ADDR adalah
+        // IP proxy; tanpa trusted proxies $request->ip() berisi IP proxy sehingga
+        // rate limit per-IP jadi kuota global. Diset di sini karena boot() berjalan
+        // setelah config dimuat (closure withMiddleware berjalan terlalu awal).
+        // Default: proxy lokal saja.
+        $trusted = config('security.trusted_proxies');
+
+        if (blank($trusted)) {
+            $trusted = ['127.0.0.1', '::1'];
+        } elseif (is_string($trusted) && trim($trusted) !== '*') {
+            $trusted = array_values(array_filter(array_map('trim', explode(',', $trusted))));
+        }
+
+        TrustProxies::at($trusted);
+        TrustProxies::withHeaders(
+            Request::HEADER_X_FORWARDED_FOR
+            | Request::HEADER_X_FORWARDED_HOST
+            | Request::HEADER_X_FORWARDED_PORT
+            | Request::HEADER_X_FORWARDED_PROTO
+            | Request::HEADER_X_FORWARDED_PREFIX,
+        );
+
+        // IP asal request. Trusted proxies di atas membuat nilai ini benar walau
+        // di belakang tunnel/reverse proxy.
         $ip = fn (Request $request): string => (string) $request->ip();
 
         $responder = fn (string $message) => function (Request $request) use ($message) {
