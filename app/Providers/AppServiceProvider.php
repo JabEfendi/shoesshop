@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
@@ -12,18 +13,35 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        RateLimiter::for('newsletter', function (Request $request) {
-            return Limit::perMinute(3)->by($request->ip())->response(function (Request $request) {
-                $message = 'Terlalu banyak percobaan. Coba lagi sebentar lagi.';
+        // Jangan pernah menampilkan stack trace / isi environment di production,
+        // walau APP_DEBUG tertinggal `true` di .env server.
+        if ($this->app->environment('production')) {
+            config(['app.debug' => false]);
+        }
 
-                return $request->expectsJson()
-                    ? response()->json(['message' => $message], 429)
-                    : back()->with('error', $message);
-            });
-        });
+        // Production di belakang HTTPS: paksa skema https untuk URL yang dibuat
+        // Laravel dan tandai cookie sesi Secure agar tidak terkirim lewat HTTP.
+        if (config('security.force_https')) {
+            URL::forceScheme('https');
+            config(['session.secure' => true]);
+        }
 
-        RateLimiter::for('auth', function (Request $request) {
-            $key = Str::lower((string) $request->input('email')).'|'.$request->ip();
+        // IP asal request. Trusted proxies sudah dikonfigurasi di bootstrap/app.php,
+        // jadi nilai ini benar walau di belakang tunnel/reverse proxy.
+        $ip = fn (Request $request): string => (string) $request->ip();
+
+        $responder = fn (string $message) => function (Request $request) use ($message) {
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 429)
+                : back()->with('error', $message);
+        };
+
+        RateLimiter::for('newsletter', fn (Request $request) => Limit::perMinute(3)
+            ->by($ip($request))
+            ->response($responder('Terlalu banyak percobaan. Coba lagi sebentar lagi.')));
+
+        RateLimiter::for('auth', function (Request $request) use ($ip) {
+            $key = Str::lower((string) $request->input('email')).'|'.$ip($request);
 
             $tooMany = function (Request $request) {
                 $message = 'Terlalu banyak percobaan. Coba lagi dalam 1 menit.';
@@ -39,18 +57,33 @@ class AppServiceProvider extends ServiceProvider
             // (anti password spraying lintas banyak email dari satu sumber).
             return [
                 Limit::perMinute(5)->by($key)->response($tooMany),
-                Limit::perMinute(20)->by('auth-ip|'.$request->ip())->response($tooMany),
+                Limit::perMinute(20)->by('auth-ip|'.$ip($request))->response($tooMany),
             ];
         });
 
-        RateLimiter::for('cart', function (Request $request) {
-            $message = 'Terlalu banyak permintaan keranjang. Coba lagi sebentar lagi.';
+        // Semua operasi keranjang (tambah, ubah jumlah, hapus).
+        RateLimiter::for('cart', fn (Request $request) => Limit::perMinute(20)
+            ->by('cart|'.$ip($request))
+            ->response($responder('Terlalu banyak permintaan keranjang. Coba lagi sebentar lagi.')));
 
-            return Limit::perMinute(20)->by('cart|'.$request->ip())->response(function (Request $request) use ($message) {
-                return $request->expectsJson()
-                    ? response()->json(['message' => $message], 429)
-                    : back()->with('error', $message);
-            });
-        });
+        // Cek ongkir memanggil API eksternal (Biteship), batasi lebih ketat.
+        RateLimiter::for('shipping-rates', fn (Request $request) => Limit::perMinute(15)
+            ->by('rates|'.$ip($request))
+            ->response($responder('Terlalu banyak cek ongkir. Tunggu sebentar lalu coba lagi.')));
+
+        // Checkout: beberapa percobaan per menit sudah cukup untuk manusia.
+        RateLimiter::for('checkout', fn (Request $request) => Limit::perMinute(6)
+            ->by('checkout|'.$ip($request))
+            ->response($responder('Terlalu banyak percobaan checkout. Tunggu sebentar lalu coba lagi.')));
+
+        // Mulai pembayaran (DP/pelunasan), sinkronisasi status, dan pembatalan.
+        RateLimiter::for('payments', fn (Request $request) => Limit::perMinute(12)
+            ->by('payments|'.$ip($request))
+            ->response($responder('Terlalu banyak permintaan pembayaran. Coba lagi sebentar lagi.')));
+
+        // Tombol simulasi mode demo (hanya aktif saat demo, tetap dibatasi).
+        RateLimiter::for('demo', fn (Request $request) => Limit::perMinute(30)
+            ->by('demo|'.$ip($request))
+            ->response($responder('Terlalu banyak permintaan simulasi. Coba lagi sebentar lagi.')));
     }
 }
