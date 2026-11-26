@@ -118,7 +118,9 @@ function Header({ active }) {
                 <div className="hm-header-top-right">
                     {user
                         ? <Link href="/sketch/account/profile" className="hm-header-icon hm-avatar" aria-label="Profil" title={user.name || 'Profil'}>
-                            {profileInitial(user)}
+                            {user.avatar_url
+                                ? <img src={user.avatar_url} alt="" className="hm-avatar__img" />
+                                : profileInitial(user)}
                           </Link>
                         : <Link href="/login" className="hm-header-icon" aria-label="Masuk"><i className="far fa-user" /></Link>}
                     <Link href="/sketch/cart" className="hm-header-icon" aria-label="Keranjang"><i className="fas fa-bag-shopping" aria-hidden="true" /><span className="hm-cart-badge" aria-hidden="true">0</span></Link>

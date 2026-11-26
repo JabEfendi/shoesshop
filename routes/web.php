@@ -36,9 +36,16 @@ Route::middleware('auth')->group(function () {
 });
 
 // SPA statis butuh tahu status login tanpa membaca props Inertia.
-Route::get('/auth/user', fn () => response()->json([
-    'user' => request()->user()?->only('id', 'name', 'email', 'is_admin', 'email_verified_at'),
-])->header('Cache-Control', 'no-store'));
+Route::get('/auth/user', function () {
+    $user = request()->user();
+
+    return response()->json([
+        'user' => $user ? [
+            ...$user->only('id', 'name', 'email', 'is_admin', 'email_verified_at'),
+            'avatar_url' => $user->avatar_path ? route('account.avatar', ['v' => optional($user->updated_at)->timestamp]) : null,
+        ] : null,
+    ])->header('Cache-Control', 'no-store');
+})->name('auth.user');
 
 // Segarkan token CSRF tanpa memuat ulang halaman (dipakai saat request kena 419).
 Route::get('/csrf-token', fn () => response()
@@ -67,6 +74,9 @@ Route::get('/sketch/account/orders', [OrderController::class, 'index'])->middlew
 Route::get('/sketch/account/profile', [ProfileController::class, 'show'])->middleware('auth')->name('sketch.profile');
 
 Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
+    Route::get('/avatar', [ProfileController::class, 'avatar'])->name('avatar');
+    Route::post('/avatar', [ProfileController::class, 'updateAvatar'])->name('avatar.update');
+    Route::delete('/avatar', [ProfileController::class, 'destroyAvatar'])->name('avatar.destroy');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/measurements', [ProfileController::class, 'updateMeasurements'])->name('measurements.update');
     Route::put('/password', [ProfileController::class, 'updatePassword'])->name('password.update');

@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Address;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -194,6 +196,50 @@ class ProfileTest extends TestCase
     public function test_guest_cannot_save_measurements(): void
     {
         $this->putJson('/account/measurements', ['shoe_size_eu' => 42])->assertUnauthorized();
+    }
+
+    public function test_customer_can_upload_and_remove_avatar(): void
+    {
+        Storage::fake('public');
+        $user = $this->makeUser('avatar');
+
+        $result = $this->actingAs($user)->postJson('/account/avatar', [
+            'avatar' => $this->fakePng(),
+        ])->assertOk()->assertJsonPath('ok', true);
+
+        $user->refresh();
+        $this->assertNotNull($user->avatar_path);
+        Storage::disk('public')->assertExists($user->avatar_path);
+        $this->assertStringContainsString('/account/avatar', (string) $result->json('avatar_url'));
+
+        $this->actingAs($user)->get('/account/avatar')->assertOk();
+
+        $this->actingAs($user)->deleteJson('/account/avatar')->assertOk()->assertJsonPath('ok', true);
+        Storage::disk('public')->assertMissing($user->avatar_path);
+        $this->assertNull($user->refresh()->avatar_path);
+    }
+
+    public function test_avatar_upload_rejects_non_image_and_guest(): void
+    {
+        Storage::fake('public');
+
+        $this->postJson('/account/avatar', [
+            'avatar' => UploadedFile::fake()->create('notes.txt', 100, 'text/plain'),
+        ])->assertUnauthorized();
+
+        $user = $this->makeUser('badavatar');
+        $this->actingAs($user)->postJson('/account/avatar', [
+            'avatar' => UploadedFile::fake()->create('notes.txt', 100, 'text/plain'),
+        ])->assertUnprocessable()->assertJsonValidationErrors('avatar');
+    }
+
+    private function fakePng(): UploadedFile
+    {
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        $path = tempnam(sys_get_temp_dir(), 'ava').'.png';
+        file_put_contents($path, $png);
+
+        return new UploadedFile($path, 'me.png', 'image/png', null, true);
     }
 
     private function makeUser(string $prefix): User

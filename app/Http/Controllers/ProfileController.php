@@ -6,6 +6,7 @@ use App\Models\Address;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -83,6 +84,62 @@ class ProfileController extends Controller
         }
 
         return back()->with('success', 'Kata sandi berhasil diganti.');
+    }
+
+    public function avatar(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($user && $user->avatar_path, 404);
+
+        $disk = Storage::disk('public');
+        abort_unless($disk->exists($user->avatar_path), 404);
+
+        return $disk->response($user->avatar_path, null, [
+            'Cache-Control' => 'private, max-age=86400',
+        ]);
+    }
+
+    public function updateAvatar(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
+    {
+        $request->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $user = $request->user();
+        $old = $user->avatar_path;
+
+        $path = $request->file('avatar')->store('avatars', 'public');
+
+        $user->forceFill(['avatar_path' => $path])->save();
+
+        if ($old && $old !== $path) {
+            Storage::disk('public')->delete($old);
+        }
+
+        $message = 'Foto profil diperbarui.';
+        $url = route('account.avatar', ['v' => optional($user->refresh()->updated_at)->timestamp]);
+
+        if ($request->wantsJson()) {
+            return response()->json(['ok' => true, 'message' => $message, 'avatar_url' => $url]);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    public function destroyAvatar(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->avatar_path) {
+            Storage::disk('public')->delete($user->avatar_path);
+            $user->forceFill(['avatar_path' => null])->save();
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json(['ok' => true, 'message' => 'Foto profil dihapus.']);
+        }
+
+        return back()->with('success', 'Foto profil dihapus.');
     }
 
     public function updateMeasurements(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
@@ -187,6 +244,7 @@ class ProfileController extends Controller
             'email' => $user->email,
             'phone' => $user->phone,
             'email_verified' => $user->email_verified_at !== null,
+            'avatar_url' => $user->avatar_path ? route('account.avatar', ['v' => optional($user->updated_at)->timestamp]) : null,
             'birth_date' => optional($user->birth_date)->format('Y-m-d'),
             'gender' => $user->gender,
             'height_cm' => $user->height_cm,
