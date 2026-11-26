@@ -313,7 +313,7 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
             <div className="acct">
                 <div className="hm-container">
                     <div className="acct-head">
-                        <span className="hm-kicker">Akun</span>
+                        <span className="acct-eyebrow">Akun</span>
                         <h1 className="acct-title">Pengaturan akun</h1>
                         <p className="acct-sub">Kelola foto profil, biodata, ukuran kaki, dan alamat pengirimanmu.</p>
                     </div>

@@ -949,16 +949,18 @@ a { color: inherit; }
 .hm-avatar:hover { opacity: 0.82; color: #fff !important; }
 .hm-avatar__img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* Account page */
-.acct { background: #f3eee1; padding: 48px 0 80px; }
+/* Account page — uses the same type system as the homepage (Playfair / Inter / DM Mono) */
+.acct { background: #f3eee1; padding: 48px 0 80px; font-family: 'Inter', 'Roboto', sans-serif; }
+.acct-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #909078; }
+.acct .hm-btn { font-family: 'Inter', 'Roboto', sans-serif; letter-spacing: 0.02em; }
 .acct-head { margin-bottom: 32px; }
 .acct-title {
-  font-family: 'Oswald', sans-serif;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  font-size: clamp(1.7rem, 3vw, 2.2rem);
-  line-height: 1.1;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  line-height: 1.05;
   color: var(--hm-ink);
   margin: 12px 0 8px;
 }
@@ -979,23 +981,23 @@ a { color: inherit; }
 .acct-photo__frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .acct-photo__actions { display: flex; align-items: center; gap: 12px; }
 .acct-photo__btn {
-  font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--hm-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 4px;
   transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .acct-photo__btn:hover { color: var(--hm-brass); }
 .acct-photo__remove {
   background: none; border: 0; padding: 0; cursor: pointer;
-  font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
   color: #a33a2e; text-decoration: underline; text-underline-offset: 4px;
 }
 .acct-photo__hint { margin: 0; font-size: 12px; color: #a49c8d; }
 
 .acct-id__body { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(46, 47, 36, 0.1); }
-.acct-id__name { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 4px; color: var(--hm-ink); }
+.acct-id__name { font-family: 'Playfair Display', Georgia, serif; font-weight: 500; font-size: 1.35rem; text-transform: none; letter-spacing: -0.01em; margin: 0 0 4px; color: var(--hm-ink); }
 .acct-id__email { margin: 0 0 16px; font-size: 13.5px; color: #64634f; word-break: break-word; }
 .acct-id__meta { margin: 0 0 20px; display: grid; gap: 10px; text-align: left; }
-.acct-id__meta dt { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #a49c8d; }
+.acct-id__meta dt { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #a49c8d; }
 .acct-id__meta dd { margin: 2px 0 0; font-size: 14px; color: var(--hm-ink); }
 .acct-id__link { width: 100%; }
 
@@ -1005,26 +1007,26 @@ a { color: inherit; }
 .acct-tab {
   background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer;
   padding: 16px 16px; white-space: nowrap;
-  font-family: 'Oswald', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+  font-family: 'Inter', 'Roboto', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; text-transform: none;
   color: #8a826f; transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .acct-tab:hover { color: var(--hm-ink); }
 .acct-tab.is-active { color: var(--hm-ink); border-bottom-color: var(--hm-brass); }
 .acct-panel { padding: 32px; }
 .acct-panel-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-.acct-title-sm { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 4px; color: var(--hm-ink); }
+.acct-title-sm { font-family: 'Playfair Display', Georgia, serif; font-weight: 600; font-size: 1.3rem; text-transform: none; letter-spacing: -0.01em; margin: 0 0 4px; color: var(--hm-ink); }
 .acct-sub-sm { margin: 0; font-size: 13.5px; color: #64634f; max-width: 460px; text-wrap: pretty; }
 
 /* forms */
 .acct-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
 .acct-field--full { grid-column: 1 / -1; }
-.acct-group-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #8a826f; margin: 6px 0 0; }
+.acct-group-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #8a826f; margin: 6px 0 0; }
 .acct-hint { margin: 0; font-size: 13px; color: #7a7361; text-wrap: pretty; }
 .acct-label { display: block; font-size: 13px; font-weight: 600; color: #4b4a3f; margin-bottom: 6px; }
 .acct-input {
   display: block; width: 100%; min-height: 44px; padding: 10px 12px;
   border: 1px solid #d7cdbd; border-radius: 6px; background: #fff;
-  font-size: 15px; color: var(--hm-ink);
+  font-family: inherit; font-size: 15px; color: var(--hm-ink);
   transition: border-color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .acct-input:focus { outline: 0; border-color: var(--hm-brass); box-shadow: 0 0 0 3px rgba(169, 130, 47, 0.18); }
@@ -1048,16 +1050,16 @@ select.acct-input {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start;
   padding: 16px 18px; border: 1px solid #e7dfd0; border-radius: 8px; background: #fbf8f1;
 }
-.acct-addr__label { display: flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #8a826f; margin-bottom: 6px; }
+.acct-addr__label { display: flex; align-items: center; gap: 10px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #8a826f; margin-bottom: 6px; }
 .acct-addr.is-default { border-color: rgba(169, 130, 47, 0.5); background: #fff8ec; }
-.acct-badge { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #17140c; background: var(--hm-brass); padding: 3px 8px; border-radius: 2px; }
+.acct-badge { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #17140c; background: var(--hm-brass); padding: 3px 8px; border-radius: 2px; }
 .acct-addr__name { font-weight: 600; font-size: 15px; color: var(--hm-ink); }
 .acct-addr__line { font-size: 13.5px; color: #4b4a3f; }
 .acct-addr__act { display: flex; flex-wrap: wrap; gap: 14px; }
 .acct-addr-form { margin-top: 24px; padding-top: 24px; border-top: 1px dashed #d7cdbd; }
 .acct-link {
   background: none; border: 0; padding: 0; cursor: pointer;
-  font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--hm-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(46, 47, 36, 0.3);
   transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
