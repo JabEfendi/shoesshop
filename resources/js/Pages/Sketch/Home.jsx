@@ -554,12 +554,7 @@ function ShoeGallery({ models }) {
 
     if (!images.length) return null;
 
-    return <section ref={sectionRef} className="shoe-gallery" aria-labelledby="gallery-title">
-        <div className="shoe-gallery__head" data-reveal>
-            <p className="shoe-eyebrow">gallery / in the wild</p>
-            <h2 id="gallery-title">Worn on<br /><em>real feet.</em></h2>
-            <p>A few frames from the streets and studios where our pairs end up. Scroll and watch the lines drift.</p>
-        </div>
+    return <section ref={sectionRef} className="shoe-gallery" aria-label="Gallery">
         <div className="shoe-gallery__rows">
             {rows.map((row, rowIndex) => (
                 <div key={rowIndex} className="shoe-gallery__row" ref={(el) => { rowRefs.current[rowIndex] = el; }} aria-hidden="true">
