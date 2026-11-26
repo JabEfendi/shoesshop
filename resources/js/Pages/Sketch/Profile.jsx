@@ -13,6 +13,27 @@ const EMPTY_ADDRESS = {
     is_default: false,
 };
 
+const NAV = [
+    { id: 'akun', no: '01', label: 'Profil' },
+    { id: 'ukuran', no: '02', label: 'Ukuran kaki' },
+    { id: 'keamanan', no: '03', label: 'Keamanan' },
+    { id: 'alamat', no: '04', label: 'Alamat' },
+];
+
+const GENDER_OPTIONS = [
+    ['', 'Pilih'],
+    ['male', 'Laki-laki'],
+    ['female', 'Perempuan'],
+    ['other', 'Lainnya'],
+];
+
+const ARCH_OPTIONS = [
+    ['', 'Pilih'],
+    ['flat', 'Datar'],
+    ['normal', 'Normal'],
+    ['high', 'Lengkung tinggi'],
+];
+
 const pickMeasurements = (u) => ({
     birth_date: u?.birth_date || '',
     gender: u?.gender || '',
@@ -27,33 +48,31 @@ const pickMeasurements = (u) => ({
     foot_notes: u?.foot_notes || '',
 });
 
-const GENDER_OPTIONS = [
-    ['', 'Pilih'],
-    ['male', 'Laki-laki'],
-    ['female', 'Perempuan'],
-    ['other', 'Lainnya'],
-];
+function makeField(values, setKey, errs) {
+    return function Field(label, id, key, opts = {}) {
+        const { as = 'input', type = 'text', options = [], full = false, ...rest } = opts;
+        const common = {
+            id,
+            className: 'pf-input',
+            value: values?.[key] ?? '',
+            onChange: (event) => setKey(key, event.target.value),
+            ...rest,
+        };
 
-const ARCH_OPTIONS = [
-    ['', 'Pilih'],
-    ['flat', 'Datar (flat)'],
-    ['normal', 'Normal'],
-    ['high', 'Tinggi (high arch)'],
-];
-
-function SectionHead({ icon, title, sub, action }) {
-    return (
-        <div className="d-flex flex-wrap align-items-start justify-content-between mb-4" style={{ gap: 12 }}>
-            <div className="d-flex align-items-start" style={{ gap: 12 }}>
-                <span className="pf-ic" aria-hidden="true"><i className={`fas ${icon}`} /></span>
-                <div>
-                    <h2 className="hm-display mb-0" style={{ fontSize: 20 }}>{title}</h2>
-                    {sub && <p className="mb-0 mt-1" style={{ fontSize: 13, color: '#7a7361' }}>{sub}</p>}
-                </div>
+        return (
+            <div className={full ? 'pf-field pf-field--full' : 'pf-field'}>
+                <label className="pf-label" htmlFor={id}>{label}</label>
+                {as === 'select' ? (
+                    <select {...common}>{options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}</select>
+                ) : as === 'area' ? (
+                    <textarea rows={2} {...common} />
+                ) : (
+                    <input type={type} {...common} />
+                )}
+                {errs[key] && <small role="alert" className="pf-error">{errs[key]}</small>}
             </div>
-            {action || null}
-        </div>
-    );
+        );
+    };
 }
 
 export default function Profile({ user: initialUser = null, addresses: initialAddresses = [], verification_required = false }) {
@@ -68,6 +87,7 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
     const [passwordErrors, setPasswordErrors] = useState({});
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState('');
+    const [activeSection, setActiveSection] = useState('akun');
 
     const load = async () => {
         if (!isServerMode()) return;
@@ -85,7 +105,53 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
         if (!initialUser) load();
     }, []);
 
+    useEffect(() => {
+        if (!('IntersectionObserver' in window)) return undefined;
+
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const content = document.querySelector('.pf-content');
+        if (!reduce && content) content.classList.add('pf-anim');
+
+        const sections = Array.from(document.querySelectorAll('.pf-section'));
+
+        const reveal = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) entry.target.classList.add('is-in');
+            });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+
+        const spy = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) setActiveSection(entry.target.id);
+            });
+        }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+
+        sections.forEach((section) => {
+            reveal.observe(section);
+            spy.observe(section);
+        });
+
+        return () => {
+            reveal.disconnect();
+            spy.disconnect();
+        };
+    }, []);
+
+    const scrollTo = (event, id) => {
+        event.preventDefault();
+        const target = document.getElementById(id);
+        if (!target) return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    };
+
     const setField = (key, value) => setProfile((current) => ({ ...current, [key]: value }));
+    const setMeasurementField = (key, value) => setMeasurements((current) => ({ ...current, [key]: value }));
+    const setAddressField = (key, value) => setAddressForm((current) => ({ ...current, [key]: value }));
+
+    const pfField = makeField(profile, setField, errors);
+    const mField = makeField(measurements, setMeasurementField, measurementErrors);
+    const addrField = makeField(addressForm, setAddressField, errors);
 
     const saveProfile = async (event) => {
         event.preventDefault();
@@ -108,8 +174,6 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
             setErrors(toFieldErrors(result.body));
         }
     };
-
-    const setMeasurementField = (key, value) => setMeasurements((current) => ({ ...current, [key]: value }));
 
     const saveMeasurements = async (event) => {
         event.preventDefault();
@@ -159,8 +223,6 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
         setErrors({});
         setAddressForm(address ? { ...EMPTY_ADDRESS, ...address } : { ...EMPTY_ADDRESS });
     };
-
-    const setAddressField = (key, value) => setAddressForm((current) => ({ ...current, [key]: value }));
 
     const saveAddress = async (event) => {
         event.preventDefault();
@@ -219,49 +281,6 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
     };
 
     const displayName = user?.name || profile.name || 'Profil';
-    const initial = ((displayName === 'Profil' ? (user?.email || 'U') : displayName).trim().charAt(0) || 'U').toUpperCase();
-
-    const pInput = (id, label, key, props = {}) => (
-        <div className="mb-3">
-            <label htmlFor={id}>{label}</label>
-            <input id={id} className="form-control" value={profile[key] ?? ''} onChange={(event) => setField(key, event.target.value)} {...props} />
-            {errors[key] && <small role="alert" className="text-danger">{errors[key]}</small>}
-        </div>
-    );
-
-    const addrInput = (id, label, key, props = {}) => (
-        <div className="mb-3">
-            <label htmlFor={id}>{label}</label>
-            <input id={id} className="form-control" value={addressForm?.[key] ?? ''} onChange={(event) => setAddressField(key, event.target.value)} {...props} />
-            {errors[key] && <small role="alert" className="text-danger">{errors[key]}</small>}
-        </div>
-    );
-
-    const mInput = (id, label, key, props = {}) => (
-        <div className="mb-3">
-            <label htmlFor={id}>{label}</label>
-            <input id={id} className="form-control" value={measurements?.[key] ?? ''} onChange={(event) => setMeasurementField(key, event.target.value)} {...props} />
-            {measurementErrors[key] && <small role="alert" className="text-danger">{measurementErrors[key]}</small>}
-        </div>
-    );
-
-    const mArea = (id, label, key, props = {}) => (
-        <div className="mb-3">
-            <label htmlFor={id}>{label}</label>
-            <textarea id={id} rows={2} className="form-control" value={measurements?.[key] ?? ''} onChange={(event) => setMeasurementField(key, event.target.value)} {...props} />
-            {measurementErrors[key] && <small role="alert" className="text-danger">{measurementErrors[key]}</small>}
-        </div>
-    );
-
-    const mSelect = (id, label, key, options) => (
-        <div className="mb-3">
-            <label htmlFor={id}>{label}</label>
-            <select id={id} className="form-control" value={measurements?.[key] ?? ''} onChange={(event) => setMeasurementField(key, event.target.value)}>
-                {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-            </select>
-            {measurementErrors[key] && <small role="alert" className="text-danger">{measurementErrors[key]}</small>}
-        </div>
-    );
 
     return (
         <SketchLayout title="Profil & Alamat — SHOESHOP.ID" active="Account"
@@ -270,179 +289,186 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
                 { label: 'Pesanan', href: '/sketch/account/orders', done: true },
                 { label: 'Profil', active: true },
             ]}>
-            <section className="py-5" style={{ background: '#f3eee1' }}>
-                <div className="container" style={{ maxWidth: 920 }}>
-                    <div className="pf-hero hm-panel p-4 mb-4">
-                        <div className="d-flex flex-wrap align-items-center justify-content-between" style={{ gap: 16 }}>
-                            <div className="d-flex align-items-center" style={{ gap: 16, minWidth: 0 }}>
-                                <div className="pf-avatar" aria-hidden="true">{initial}</div>
-                                <div style={{ minWidth: 0 }}>
-                                    <span className="hm-kicker">Akun saya</span>
-                                    <h1 className="hm-display mb-1" style={{ fontSize: 28 }}>{displayName}</h1>
-                                    <p className="mb-0" style={{ color: '#64634f', fontSize: 13.5, wordBreak: 'break-word' }}>
-                                        {user?.email}{user?.phone ? ` · ${user.phone}` : ''}
-                                    </p>
-                                </div>
-                            </div>
-                            <Link href="/sketch/account/orders" className="hm-btn hm-btn-outline-dark"><i className="fas fa-box mr-2" />Pesanan saya</Link>
+            <div className="pf-page">
+                <div className="pf-mast">
+                    <div className="hm-container pf-mast__grid">
+                        <div style={{ minWidth: 0 }}>
+                            <span className="hm-kicker">Berkas pelanggan</span>
+                            <h1 className="pf-name">{displayName}</h1>
+                            <p className="pf-meta">{user?.email}{user?.phone ? `  ·  ${user.phone}` : ''}</p>
                         </div>
+                        <Link href="/sketch/account/orders" className="hm-btn hm-btn-outline-dark">Pesanan saya</Link>
                     </div>
+                </div>
 
-                    {message && <div role="status" className="alert alert-success py-2">{message}</div>}
-                    {!isServerMode() && <div className="alert alert-warning py-2">Mode statis: perubahan profil memerlukan server Laravel.</div>}
-                    {verification_required && user && !user.email_verified && (
-                        <div className="alert alert-warning py-2">
-                            Email <strong>{user.email}</strong> belum diverifikasi. Buka tautan verifikasi yang dikirim ke emailmu.
-                        </div>
-                    )}
+                <div className="hm-container pf-body">
+                    <aside className="pf-nav" aria-label="Bagian berkas">
+                        <div className="pf-nav__title">Isi berkas</div>
+                        <ul className="pf-nav__list">
+                            {NAV.map((item) => (
+                                <li key={item.id}>
+                                    <a href={`#${item.id}`} onClick={(event) => scrollTo(event, item.id)}
+                                        className={`pf-nav__item${activeSection === item.id ? ' is-active' : ''}`}
+                                        aria-current={activeSection === item.id ? 'true' : undefined}>
+                                        <span>{item.no}</span>{item.label}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </aside>
 
-                    <div className="d-grid" style={{ gap: 20 }}>
-                        <div className="hm-panel p-4" id="akun">
-                            <SectionHead icon="fa-user" title="Data profil" sub="Nama, email, dan nomor telepon yang dipakai untuk pesananmu." />
-                            <form onSubmit={saveProfile}>
-                                <div className="row">
-                                    <div className="col-md-6">{pInput('profile-name', 'Nama lengkap', 'name', { required: true, maxLength: 100 })}</div>
-                                    <div className="col-md-6">{pInput('profile-email', 'Email', 'email', { type: 'email', required: true, autoComplete: 'email' })}</div>
-                                    <div className="col-md-6">{pInput('profile-phone', 'No. HP / WhatsApp', 'phone', { type: 'tel', autoComplete: 'tel', maxLength: 30 })}</div>
+                    <div className="pf-content">
+                        {message && <div role="status" className="pf-flash">{message}</div>}
+                        {!isServerMode() && <div className="pf-flash pf-flash--warn">Mode statis: perubahan memerlukan server Laravel.</div>}
+                        {verification_required && user && !user.email_verified && (
+                            <div className="pf-flash pf-flash--warn">
+                                Email <strong>{user.email}</strong> belum diverifikasi. Buka tautan verifikasi yang dikirim ke emailmu.
+                            </div>
+                        )}
+
+                        <section id="akun" className="pf-section">
+                            <header className="pf-sec-head">
+                                <span className="pf-sec-no">01</span>
+                                <div>
+                                    <h2 className="pf-sec-title">Profil</h2>
+                                    <p className="pf-sec-sub">Nama, email, dan nomor telepon yang dipakai untuk pesananmu.</p>
                                 </div>
-                                {errors._form && <p role="alert" className="text-danger" style={{ fontSize: 12 }}>{errors._form}</p>}
-                                <div className="pf-actions">
+                            </header>
+                            <form className="pf-form" onSubmit={saveProfile}>
+                                {pfField('Nama lengkap', 'profile-name', 'name', { required: true, maxLength: 100 })}
+                                {pfField('Email', 'profile-email', 'email', { type: 'email', required: true, autoComplete: 'email' })}
+                                {pfField('No. HP / WhatsApp', 'profile-phone', 'phone', { type: 'tel', autoComplete: 'tel', maxLength: 30 })}
+                                {errors._form && <small role="alert" className="pf-error pf-field--full">{errors._form}</small>}
+                                <div className="pf-foot">
                                     <button className="hm-btn hm-btn-gold" disabled={busy === 'profile'}>{busy === 'profile' ? 'Menyimpan...' : 'Simpan profil'}</button>
                                 </div>
                             </form>
-                        </div>
+                        </section>
 
-                        <div className="hm-panel p-4" id="biodata-kaki">
-                            <SectionHead icon="fa-ruler-combined" title="Biodata & ukuran kaki" sub="Dipakai untuk merekomendasikan ukuran yang pas sejak awal." />
-
-                            <form onSubmit={saveMeasurements}>
-                                <div className="pf-subhead">Biodata</div>
-                                <div className="row">
-                                    <div className="col-md-6">{mInput('m-birth', 'Tanggal lahir', 'birth_date', { type: 'date', max: new Date().toISOString().slice(0, 10) })}</div>
-                                    <div className="col-md-6">{mSelect('m-gender', 'Jenis kelamin', 'gender', GENDER_OPTIONS)}</div>
-                                    <div className="col-md-6">{mInput('m-height', 'Tinggi (cm)', 'height_cm', { type: 'number', min: 60, max: 250, step: '0.1' })}</div>
-                                    <div className="col-md-6">{mInput('m-weight', 'Berat (kg)', 'weight_kg', { type: 'number', min: 20, max: 300, step: '0.1' })}</div>
+                        <section id="ukuran" className="pf-section">
+                            <header className="pf-sec-head">
+                                <span className="pf-sec-no">02</span>
+                                <div>
+                                    <h2 className="pf-sec-title">Ukuran kaki</h2>
+                                    <p className="pf-sec-sub">Dipakai untuk merekomendasikan ukuran yang pas sejak awal.</p>
                                 </div>
+                            </header>
+                            <form className="pf-form" onSubmit={saveMeasurements}>
+                                <div className="pf-field--full pf-subnote">Biodata</div>
+                                {mField('Tanggal lahir', 'm-birth', 'birth_date', { type: 'date', max: new Date().toISOString().slice(0, 10) })}
+                                {mField('Jenis kelamin', 'm-gender', 'gender', { as: 'select', options: GENDER_OPTIONS })}
+                                {mField('Tinggi (cm)', 'm-height', 'height_cm', { type: 'number', min: 60, max: 250, step: '0.1' })}
+                                {mField('Berat (kg)', 'm-weight', 'weight_kg', { type: 'number', min: 20, max: 300, step: '0.1' })}
 
-                                <div className="pf-subhead mt-2">Ukuran kaki</div>
-                                <p className="pf-hint">Ukur panjang dari tumit ke ujung jari terpanjang, lalu lebar telapak. Gunakan kaki yang lebih panjang sebagai acuan.</p>
-                                <div className="row">
-                                    <div className="col-md-6">{mInput('m-length-left', 'Panjang kaki kiri (cm)', 'foot_length_left_cm', { type: 'number', min: 10, max: 40, step: '0.1' })}</div>
-                                    <div className="col-md-6">{mInput('m-length-right', 'Panjang kaki kanan (cm)', 'foot_length_right_cm', { type: 'number', min: 10, max: 40, step: '0.1' })}</div>
-                                    <div className="col-md-6">{mInput('m-width-left', 'Lebar kaki kiri (cm)', 'foot_width_left_cm', { type: 'number', min: 5, max: 25, step: '0.1' })}</div>
-                                    <div className="col-md-6">{mInput('m-width-right', 'Lebar kaki kanan (cm)', 'foot_width_right_cm', { type: 'number', min: 5, max: 25, step: '0.1' })}</div>
-                                    <div className="col-md-6">{mInput('m-size', 'Ukuran sepatu biasa (EU)', 'shoe_size_eu', { type: 'number', min: 30, max: 55, step: '0.5' })}</div>
-                                    <div className="col-md-6">{mSelect('m-arch', 'Bentuk lengkung kaki', 'foot_arch', ARCH_OPTIONS)}</div>
-                                    <div className="col-12">{mArea('m-notes', 'Catatan kaki (nyeri, bunion, dll.)', 'foot_notes', { maxLength: 500 })}</div>
-                                </div>
+                                <div className="pf-field--full pf-subnote">Ukuran kaki</div>
+                                <p className="pf-hint pf-field--full">Ukur panjang dari tumit ke ujung jari terpanjang lalu lebar telapak. Gunakan kaki yang lebih panjang sebagai acuan.</p>
+                                {mField('Panjang kaki kiri (cm)', 'm-length-left', 'foot_length_left_cm', { type: 'number', min: 10, max: 40, step: '0.1' })}
+                                {mField('Panjang kaki kanan (cm)', 'm-length-right', 'foot_length_right_cm', { type: 'number', min: 10, max: 40, step: '0.1' })}
+                                {mField('Lebar kaki kiri (cm)', 'm-width-left', 'foot_width_left_cm', { type: 'number', min: 5, max: 25, step: '0.1' })}
+                                {mField('Lebar kaki kanan (cm)', 'm-width-right', 'foot_width_right_cm', { type: 'number', min: 5, max: 25, step: '0.1' })}
+                                {mField('Ukuran sepatu biasa (EU)', 'm-size', 'shoe_size_eu', { type: 'number', min: 30, max: 55, step: '0.5' })}
+                                {mField('Bentuk lengkung kaki', 'm-arch', 'foot_arch', { as: 'select', options: ARCH_OPTIONS })}
+                                {mField('Catatan kaki (nyeri, bunion, dll.)', 'm-notes', 'foot_notes', { as: 'area', full: true, maxLength: 500 })}
 
-                                {measurementErrors._form && <p role="alert" className="text-danger" style={{ fontSize: 12 }}>{measurementErrors._form}</p>}
-                                <div className="pf-actions">
-                                    <button className="hm-btn hm-btn-gold" disabled={busy === 'measurements'}>{busy === 'measurements' ? 'Menyimpan...' : 'Simpan biodata & ukuran'}</button>
+                                {measurementErrors._form && <small role="alert" className="pf-error pf-field--full">{measurementErrors._form}</small>}
+                                <div className="pf-foot">
+                                    <button className="hm-btn hm-btn-gold" disabled={busy === 'measurements'}>{busy === 'measurements' ? 'Menyimpan...' : 'Simpan ukuran'}</button>
                                 </div>
                             </form>
-                        </div>
+                        </section>
 
-                        <div className="hm-panel p-4" id="keamanan">
-                            <SectionHead icon="fa-lock" title="Keamanan" sub="Ganti kata sandi untuk menjaga akunmu tetap aman." />
-                            <form onSubmit={savePassword}>
-                                <div className="row">
-                                    <div className="col-md-6">
-                                        <div className="mb-3">
-                                            <label htmlFor="current-password">Kata sandi saat ini</label>
-                                            <input id="current-password" type="password" autoComplete="current-password" className="form-control" required value={password.current_password} onChange={(e) => setPassword((c) => ({ ...c, current_password: e.target.value }))} />
-                                            {passwordErrors.current_password && <small role="alert" className="text-danger">{passwordErrors.current_password}</small>}
-                                        </div>
-                                    </div>
-                                    <div className="col-md-6">
-                                        <div className="mb-3">
-                                            <label htmlFor="new-password">Kata sandi baru</label>
-                                            <input id="new-password" type="password" autoComplete="new-password" className="form-control" required minLength={8} value={password.password} onChange={(e) => setPassword((c) => ({ ...c, password: e.target.value }))} />
-                                            {passwordErrors.password && <small role="alert" className="text-danger">{passwordErrors.password}</small>}
-                                        </div>
-                                    </div>
-                                    <div className="col-md-6">
-                                        <div className="mb-3">
-                                            <label htmlFor="confirm-password">Ulangi kata sandi baru</label>
-                                            <input id="confirm-password" type="password" autoComplete="new-password" className="form-control" required minLength={8} value={password.password_confirmation} onChange={(e) => setPassword((c) => ({ ...c, password_confirmation: e.target.value }))} />
-                                            {passwordErrors.confirm_password && <small role="alert" className="text-danger">{passwordErrors.confirm_password}</small>}
-                                        </div>
-                                    </div>
+                        <section id="keamanan" className="pf-section">
+                            <header className="pf-sec-head">
+                                <span className="pf-sec-no">03</span>
+                                <div>
+                                    <h2 className="pf-sec-title">Keamanan</h2>
+                                    <p className="pf-sec-sub">Ganti kata sandi untuk menjaga akunmu tetap aman.</p>
                                 </div>
-                                {passwordErrors._form && <p role="alert" className="text-danger" style={{ fontSize: 12 }}>{passwordErrors._form}</p>}
-                                <div className="pf-actions">
+                            </header>
+                            <form className="pf-form" onSubmit={savePassword}>
+                                <div className="pf-field">
+                                    <label className="pf-label" htmlFor="current-password">Kata sandi saat ini</label>
+                                    <input id="current-password" type="password" autoComplete="current-password" className="pf-input" required value={password.current_password} onChange={(e) => setPassword((c) => ({ ...c, current_password: e.target.value }))} />
+                                    {passwordErrors.current_password && <small role="alert" className="pf-error">{passwordErrors.current_password}</small>}
+                                </div>
+                                <div className="pf-field">
+                                    <label className="pf-label" htmlFor="new-password">Kata sandi baru</label>
+                                    <input id="new-password" type="password" autoComplete="new-password" className="pf-input" required minLength={8} value={password.password} onChange={(e) => setPassword((c) => ({ ...c, password: e.target.value }))} />
+                                    {passwordErrors.password && <small role="alert" className="pf-error">{passwordErrors.password}</small>}
+                                </div>
+                                <div className="pf-field">
+                                    <label className="pf-label" htmlFor="confirm-password">Ulangi kata sandi baru</label>
+                                    <input id="confirm-password" type="password" autoComplete="new-password" className="pf-input" required minLength={8} value={password.password_confirmation} onChange={(e) => setPassword((c) => ({ ...c, password_confirmation: e.target.value }))} />
+                                    {passwordErrors.confirm_password && <small role="alert" className="pf-error">{passwordErrors.confirm_password}</small>}
+                                </div>
+                                {passwordErrors._form && <small role="alert" className="pf-error pf-field--full">{passwordErrors._form}</small>}
+                                <div className="pf-foot">
                                     <button className="hm-btn hm-btn-outline-dark" disabled={busy === 'password'}>{busy === 'password' ? 'Menyimpan...' : 'Ganti kata sandi'}</button>
                                 </div>
                             </form>
-                        </div>
+                        </section>
 
-                        <div className="hm-panel p-4" id="alamat">
-                            <SectionHead icon="fa-location-dot" title="Buku alamat" sub="Simpan alamat agar checkout berikutnya lebih cepat."
-                                action={
-                                    <button type="button" className="hm-btn hm-btn-gold" onClick={() => startAddress()}>
-                                        <i className="fas fa-plus mr-2" />Tambah alamat
-                                    </button>
-                                } />
-
-                            {addresses.length === 0 && <p className="pf-hint mb-0">Belum ada alamat tersimpan.</p>}
-
-                            {addresses.length > 0 && (
-                                <div className="row">
-                                    {addresses.map((address) => (
-                                        <div key={address.id} className="col-md-6 mb-3">
-                                            <div className={`pf-addr${address.is_default ? ' is-default' : ''}`}>
-                                                <div>
-                                                    <div className="pf-subhead">
-                                                        {address.label || 'Alamat'}
-                                                        {address.is_default && <span className="badge badge-warning ml-2">Utama</span>}
-                                                    </div>
-                                                    <div style={{ fontWeight: 700 }}>{address.recipient_name}</div>
-                                                    <div style={{ fontSize: 13.5, color: '#4b4a3f' }}>{address.phone}</div>
-                                                    <div style={{ fontSize: 13.5, color: '#4b4a3f' }}>{address.address}, {address.city} {address.postal_code}</div>
-                                                </div>
-                                                <div className="d-flex flex-wrap" style={{ gap: 6 }}>
-                                                    {!address.is_default && <button type="button" className="btn btn-sm btn-outline-secondary" disabled={busy === `default-${address.id}`} onClick={() => makeDefault(address)}>Jadikan utama</button>}
-                                                    <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => startAddress(address)}>Edit</button>
-                                                    <button type="button" className="btn btn-sm btn-outline-danger" disabled={busy === `delete-${address.id}`} onClick={() => deleteAddress(address)}>Hapus</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
+                        <section id="alamat" className="pf-section">
+                            <header className="pf-sec-head">
+                                <span className="pf-sec-no">04</span>
+                                <div>
+                                    <h2 className="pf-sec-title">Alamat</h2>
+                                    <p className="pf-sec-sub">Simpan alamat agar checkout berikutnya lebih cepat.</p>
                                 </div>
+                                <button type="button" className="pf-link" onClick={() => startAddress()} style={{ marginLeft: 'auto' }}>
+                                    <i className="fas fa-plus mr-1" /> Tambah
+                                </button>
+                            </header>
+
+                            {addresses.length === 0 && (
+                                <p className="pf-empty">Belum ada alamat tersimpan. Tambahkan alamat untuk mempercepat checkout.</p>
                             )}
 
-                            {addressForm && (
-                                <form onSubmit={saveAddress} className="pf-addr-form mt-1">
-                                    <div className="pf-subhead">{addressForm.id ? 'Edit alamat' : 'Alamat baru'}</div>
-                                    <div className="row">
-                                        <div className="col-md-6">{addrInput('address-label', 'Label (Rumah/Kantor)', 'label', { maxLength: 40 })}</div>
-                                        <div className="col-md-6">{addrInput('address-recipient', 'Nama penerima', 'recipient_name', { required: true })}</div>
-                                        <div className="col-md-6">{addrInput('address-phone', 'No. HP / WA', 'phone', { required: true, type: 'tel' })}</div>
-                                        <div className="col-md-6">{addrInput('address-city', 'Kota / Kabupaten', 'city', { required: true })}</div>
-                                        <div className="col-md-6">{addrInput('address-postal', 'Kode pos', 'postal_code', { required: true, inputMode: 'numeric', maxLength: 5 })}</div>
-                                        <div className="col-12">
-                                            <div className="mb-3">
-                                                <label htmlFor="address-full">Alamat lengkap</label>
-                                                <textarea id="address-full" className="form-control" rows={3} required value={addressForm.address} onChange={(e) => setAddressField('address', e.target.value)} />
-                                                {errors.address && <small role="alert" className="text-danger">{errors.address}</small>}
-                                            </div>
+                            {addresses.map((address) => (
+                                <div key={address.id} className="pf-addr">
+                                    <div>
+                                        <div className="pf-addr__label">
+                                            {address.label || 'Alamat'}
+                                            {address.is_default && <span className="pf-badge">Utama</span>}
                                         </div>
+                                        <div className="pf-addr__name">{address.recipient_name}</div>
+                                        <div className="pf-addr__line">{address.phone}</div>
+                                        <div className="pf-addr__line">{address.address}, {address.city} {address.postal_code}</div>
                                     </div>
-                                    <label className="d-flex align-items-center" style={{ gap: 8 }}>
+                                    <div className="pf-addr__act">
+                                        {!address.is_default && (
+                                            <button type="button" className="pf-link" disabled={busy === `default-${address.id}`} onClick={() => makeDefault(address)}>Jadikan utama</button>
+                                        )}
+                                        <button type="button" className="pf-link" onClick={() => startAddress(address)}>Edit</button>
+                                        <button type="button" className="pf-link pf-link--danger" disabled={busy === `delete-${address.id}`} onClick={() => deleteAddress(address)}>Hapus</button>
+                                    </div>
+                                </div>
+                            ))}
+
+                            {addressForm && (
+                                <form className="pf-form pf-addr-form" onSubmit={saveAddress}>
+                                    <div className="pf-field--full pf-subnote">{addressForm.id ? 'Edit alamat' : 'Alamat baru'}</div>
+                                    {addrField('Label (Rumah/Kantor)', 'address-label', 'label', { maxLength: 40 })}
+                                    {addrField('Nama penerima', 'address-recipient', 'recipient_name', { required: true })}
+                                    {addrField('No. HP / WA', 'address-phone', 'phone', { required: true, type: 'tel' })}
+                                    {addrField('Kota / Kabupaten', 'address-city', 'city', { required: true })}
+                                    {addrField('Kode pos', 'address-postal', 'postal_code', { required: true, inputMode: 'numeric', maxLength: 5 })}
+                                    {addrField('Alamat lengkap', 'address-full', 'address', { as: 'area', full: true, required: true })}
+                                    <label className="pf-check pf-field--full">
                                         <input type="checkbox" checked={Boolean(addressForm.is_default)} onChange={(e) => setAddressField('is_default', e.target.checked)} />
                                         Jadikan alamat utama
                                     </label>
-                                    {errors._form && <p role="alert" className="text-danger" style={{ fontSize: 12 }}>{errors._form}</p>}
-                                    <div className="pf-actions">
+                                    {errors._form && <small role="alert" className="pf-error pf-field--full">{errors._form}</small>}
+                                    <div className="pf-foot">
                                         <button className="hm-btn hm-btn-gold" disabled={busy === 'address'}>{busy === 'address' ? 'Menyimpan...' : 'Simpan alamat'}</button>
-                                        <button type="button" className="hm-btn hm-btn-outline-dark" onClick={() => setAddressForm(null)}>Batal</button>
+                                        <button type="button" className="pf-link" onClick={() => setAddressForm(null)}>Batal</button>
                                     </div>
                                 </form>
                             )}
-                        </div>
+                        </section>
                     </div>
                 </div>
-            </section>
+            </div>
         </SketchLayout>
     );
 }
