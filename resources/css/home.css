@@ -1841,8 +1841,8 @@
  *  All transform / animation / sticky parallax rules above stay intact.
  * ================================================================ */
 .shoe-landing {
-  --paper: #F5F2EB;
-  --ivory: #FBF9F4;
+  --paper: #ffffff;
+  --ivory: #ffffff;
   --stone: #EDE7DC;
   --ink: #171717;
   --body: #333333;
@@ -1851,6 +1851,7 @@
   --moss: #777777;
   --line: rgba(23, 23, 23, 0.12);
   --espresso: #171717;
+  background: #ffffff;
 }
 
 /* Serif swap: Playfair -> Cormorant Garamond across the landing */
