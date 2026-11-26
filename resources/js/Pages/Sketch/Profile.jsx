@@ -13,13 +13,43 @@ const EMPTY_ADDRESS = {
     is_default: false,
 };
 
+const pickMeasurements = (u) => ({
+    birth_date: u?.birth_date || '',
+    gender: u?.gender || '',
+    height_cm: u?.height_cm ?? '',
+    weight_kg: u?.weight_kg ?? '',
+    foot_length_left_cm: u?.foot_length_left_cm ?? '',
+    foot_length_right_cm: u?.foot_length_right_cm ?? '',
+    foot_width_left_cm: u?.foot_width_left_cm ?? '',
+    foot_width_right_cm: u?.foot_width_right_cm ?? '',
+    shoe_size_eu: u?.shoe_size_eu ?? '',
+    foot_arch: u?.foot_arch || '',
+    foot_notes: u?.foot_notes || '',
+});
+
+const GENDER_OPTIONS = [
+    ['', 'Pilih'],
+    ['male', 'Laki-laki'],
+    ['female', 'Perempuan'],
+    ['other', 'Lainnya'],
+];
+
+const ARCH_OPTIONS = [
+    ['', 'Pilih'],
+    ['flat', 'Datar (flat)'],
+    ['normal', 'Normal'],
+    ['high', 'Tinggi (high arch)'],
+];
+
 export default function Profile({ user: initialUser = null, addresses: initialAddresses = [], verification_required = false }) {
     const [user, setUser] = useState(initialUser);
     const [addresses, setAddresses] = useState(initialAddresses);
     const [profile, setProfile] = useState({ name: initialUser?.name || '', email: initialUser?.email || '', phone: initialUser?.phone || '' });
+    const [measurements, setMeasurements] = useState(pickMeasurements(initialUser));
     const [password, setPassword] = useState({ current_password: '', password: '', password_confirmation: '' });
     const [addressForm, setAddressForm] = useState(null);
     const [errors, setErrors] = useState({});
+    const [measurementErrors, setMeasurementErrors] = useState({});
     const [passwordErrors, setPasswordErrors] = useState({});
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState('');
@@ -33,6 +63,7 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
         setUser(result.body.user);
         setAddresses(result.body.addresses || []);
         setProfile({ name: result.body.user?.name || '', email: result.body.user?.email || '', phone: result.body.user?.phone || '' });
+        setMeasurements(pickMeasurements(result.body.user));
     };
 
     useEffect(() => {
@@ -60,6 +91,30 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
             await load();
         } else {
             setErrors(toFieldErrors(result.body));
+        }
+    };
+
+    const setMeasurementField = (key, value) => setMeasurements((current) => ({ ...current, [key]: value }));
+
+    const saveMeasurements = async (event) => {
+        event.preventDefault();
+        setMeasurementErrors({});
+        setMessage('');
+
+        if (!isServerMode()) {
+            setMeasurementErrors({ _form: 'Ukuran kaki memerlukan server Laravel.' });
+            return;
+        }
+
+        setBusy('measurements');
+        const result = await submitJson('/account/measurements', measurements, 'PUT');
+        setBusy('');
+
+        if (result.ok) {
+            setMessage(result.body.message || 'Ukuran kaki tersimpan.');
+            await load();
+        } else {
+            setMeasurementErrors(toFieldErrors(result.body));
         }
     };
 
@@ -159,6 +214,30 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
                 {...props}
             />
             {errors[key] && <small role="alert" className="text-danger">{errors[key]}</small>}
+        </div>
+    );
+
+    const mInput = (id, label, key, props = {}) => (
+        <div className="mb-3">
+            <label htmlFor={id}>{label}</label>
+            <input
+                id={id}
+                className="form-control"
+                value={measurements?.[key] ?? ''}
+                onChange={(event) => setMeasurementField(key, event.target.value)}
+                {...props}
+            />
+            {measurementErrors[key] && <small role="alert" className="text-danger">{measurementErrors[key]}</small>}
+        </div>
+    );
+
+    const mSelect = (id, label, key, options) => (
+        <div className="mb-3">
+            <label htmlFor={id}>{label}</label>
+            <select id={id} className="form-control" value={measurements?.[key] ?? ''} onChange={(event) => setMeasurementField(key, event.target.value)}>
+                {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+            </select>
+            {measurementErrors[key] && <small role="alert" className="text-danger">{measurementErrors[key]}</small>}
         </div>
     );
 
@@ -300,6 +379,43 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
                                 </div>
                             )}
                         </div>
+                    </div>
+
+                    <div className="hm-panel p-4 mt-4" id="biodata-kaki">
+                        <div className="d-flex flex-wrap justify-content-between align-items-center mb-3" style={{ gap: 10 }}>
+                            <h2 className="hm-display mb-0" style={{ fontSize: 22 }}>Biodata & ukuran kaki</h2>
+                            <span className="hm-mono" style={{ fontSize: 10.5, letterSpacing: '.12em', textTransform: 'uppercase', color: '#8a826f' }}>
+                                <i className="fas fa-ruler-combined mr-1" /> Dipakai untuk rekomendasi ukuran
+                            </span>
+                        </div>
+
+                        <form onSubmit={saveMeasurements}>
+                            <div className="row">
+                                <div className="col-md-3">{mInput('m-birth', 'Tanggal lahir', 'birth_date', { type: 'date', max: new Date().toISOString().slice(0, 10) })}</div>
+                                <div className="col-md-3">{mSelect('m-gender', 'Jenis kelamin', 'gender', GENDER_OPTIONS)}</div>
+                                <div className="col-md-3">{mInput('m-height', 'Tinggi (cm)', 'height_cm', { type: 'number', min: 60, max: 250, step: '0.1' })}</div>
+                                <div className="col-md-3">{mInput('m-weight', 'Berat (kg)', 'weight_kg', { type: 'number', min: 20, max: 300, step: '0.1' })}</div>
+                            </div>
+
+                            <hr style={{ borderColor: 'rgba(91,71,68,.18)' }} />
+                            <h3 className="hm-display" style={{ fontSize: 16 }}>Ukuran kaki</h3>
+                            <p style={{ fontSize: 13, color: '#64634f' }}>Ukur panjang dari tumit ke ujung jari terpanjang lalu lebar telapak. Gunakan kaki yang lebih panjang sebagai acuan.</p>
+
+                            <div className="row">
+                                <div className="col-md-3">{mInput('m-length-left', 'Panjang kaki kiri (cm)', 'foot_length_left_cm', { type: 'number', min: 10, max: 40, step: '0.1' })}</div>
+                                <div className="col-md-3">{mInput('m-length-right', 'Panjang kaki kanan (cm)', 'foot_length_right_cm', { type: 'number', min: 10, max: 40, step: '0.1' })}</div>
+                                <div className="col-md-3">{mInput('m-width-left', 'Lebar kaki kiri (cm)', 'foot_width_left_cm', { type: 'number', min: 5, max: 25, step: '0.1' })}</div>
+                                <div className="col-md-3">{mInput('m-width-right', 'Lebar kaki kanan (cm)', 'foot_width_right_cm', { type: 'number', min: 5, max: 25, step: '0.1' })}</div>
+                            </div>
+                            <div className="row">
+                                <div className="col-md-4">{mInput('m-size', 'Ukuran sepatu biasa (EU)', 'shoe_size_eu', { type: 'number', min: 30, max: 55, step: '0.5' })}</div>
+                                <div className="col-md-4">{mSelect('m-arch', 'Bentuk lengkung kaki', 'foot_arch', ARCH_OPTIONS)}</div>
+                                <div className="col-md-4">{mInput('m-notes', 'Catatan kaki (nyeri, bunion, dll.)', 'foot_notes', { maxLength: 500 })}</div>
+                            </div>
+
+                            {measurementErrors._form && <p role="alert" className="text-danger" style={{ fontSize: 12 }}>{measurementErrors._form}</p>}
+                            <button className="hm-btn hm-btn-gold" disabled={busy === 'measurements'}>{busy === 'measurements' ? 'Menyimpan...' : 'Simpan biodata & ukuran'}</button>
+                        </form>
                     </div>
                 </div>
             </section>

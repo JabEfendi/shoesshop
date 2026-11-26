@@ -134,6 +134,68 @@ class ProfileTest extends TestCase
             ->assertJsonPath('alamat_default.kota', 'Bandung');
     }
 
+    public function test_customer_can_save_biodata_and_foot_measurements(): void
+    {
+        $user = $this->makeUser('feet');
+
+        $this->actingAs($user)->putJson('/account/measurements', [
+            'birth_date' => '2000-05-17',
+            'gender' => 'male',
+            'height_cm' => 172,
+            'weight_kg' => 68,
+            'foot_length_left_cm' => 26.4,
+            'foot_length_right_cm' => 26.6,
+            'foot_width_left_cm' => 10.2,
+            'foot_width_right_cm' => 10.3,
+            'shoe_size_eu' => 42,
+            'foot_arch' => 'normal',
+            'foot_notes' => 'Sedikit bunion di kaki kanan.',
+        ])->assertOk()->assertJsonPath('ok', true);
+
+        $user->refresh();
+        $this->assertSame('2000-05-17', $user->birth_date->format('Y-m-d'));
+        $this->assertSame('male', $user->gender);
+        $this->assertSame(26.6, (float) $user->foot_length_right_cm);
+        $this->assertSame('normal', $user->foot_arch);
+        $this->assertSame('Sedikit bunion di kaki kanan.', $user->foot_notes);
+
+        $payload = $this->actingAs($user)->getJson('/sketch/account/profile')->assertOk()->json();
+        $this->assertSame(42.0, (float) $payload['user']['shoe_size_eu']);
+        $this->assertSame('2000-05-17', $payload['user']['birth_date']);
+    }
+
+    public function test_measurements_validation_rejects_out_of_range_values(): void
+    {
+        $user = $this->makeUser('badfeet');
+
+        $this->actingAs($user)->putJson('/account/measurements', [
+            'gender' => 'alien',
+            'height_cm' => 400,
+            'foot_length_left_cm' => 99,
+            'shoe_size_eu' => 90,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['gender', 'height_cm', 'foot_length_left_cm', 'shoe_size_eu']);
+    }
+
+    public function test_measurements_accept_partial_update_and_blank_becomes_null(): void
+    {
+        $user = $this->makeUser('partial');
+
+        $this->actingAs($user)->putJson('/account/measurements', [
+            'shoe_size_eu' => 43,
+        ])->assertOk()->assertJsonPath('ok', true);
+
+        $user->refresh();
+        $this->assertSame(43.0, (float) $user->shoe_size_eu);
+        $this->assertNull($user->gender);
+        $this->assertNull($user->birth_date);
+    }
+
+    public function test_guest_cannot_save_measurements(): void
+    {
+        $this->putJson('/account/measurements', ['shoe_size_eu' => 42])->assertUnauthorized();
+    }
+
     private function makeUser(string $prefix): User
     {
         return User::create([

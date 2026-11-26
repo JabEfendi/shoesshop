@@ -934,6 +934,18 @@ a { color: inherit; }
   transition: opacity 180ms ease;
 }
 .hm-header-icon:hover { opacity: 0.55; color: var(--hm-ink); }
+.hm-avatar {
+  background: var(--hm-ink);
+  color: #fff !important;
+  border-radius: 999px;
+  font-family: var(--hm-display);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.hm-avatar:hover { opacity: 0.82; color: #fff !important; }
 .hm-cart-badge {
   position: absolute;
   top: -2px; right: -4px;

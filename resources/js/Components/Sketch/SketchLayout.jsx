@@ -56,6 +56,11 @@ function BrandMark({ light = true }) {
     );
 }
 
+function profileInitial(user) {
+    const source = (user?.name || user?.email || 'U').trim();
+    return source.charAt(0).toUpperCase() || 'U';
+}
+
 function Header({ active }) {
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
@@ -112,7 +117,9 @@ function Header({ active }) {
                 <Link href="/sketch/home" className="hm-brand" aria-label="SHOESHOP.ID home">SHOESHOP<span style={{ color: 'var(--hm-leather)' }}>.</span>ID</Link>
                 <div className="hm-header-top-right">
                     {user
-                        ? <Link href="/sketch/account/orders" className="hm-header-icon" aria-label="Akun"><i className="far fa-user" /></Link>
+                        ? <Link href="/sketch/account/profile" className="hm-header-icon hm-avatar" aria-label="Profil" title={user.name || 'Profil'}>
+                            {profileInitial(user)}
+                          </Link>
                         : <Link href="/login" className="hm-header-icon" aria-label="Masuk"><i className="far fa-user" /></Link>}
                     <Link href="/sketch/cart" className="hm-header-icon" aria-label="Keranjang"><i className="fas fa-bag-shopping" aria-hidden="true" /><span className="hm-cart-badge" aria-hidden="true">0</span></Link>
                     <button type="button" className="hm-menu-btn" aria-label="Buka menu" aria-expanded={open} onClick={() => setOpen(true)}>
@@ -142,7 +149,7 @@ function Header({ active }) {
                     ))}
                     <Link href="/sketch/cart" onClick={() => setOpen(false)}>{t.nav.cart}</Link>
                     {user
-                        ? <Link href="/sketch/account/orders" onClick={() => setOpen(false)}>Akun</Link>
+                        ? <Link href="/sketch/account/profile" onClick={() => setOpen(false)}>Profil</Link>
                         : <Link href="/login" onClick={() => setOpen(false)}>Masuk</Link>}
                     {user?.is_admin && <Link href="/admin/orders" onClick={() => setOpen(false)}>Admin</Link>}
                     {user && <a href="/logout" onClick={(event) => { event.preventDefault(); setOpen(false); logout(); }}>Keluar</a>}

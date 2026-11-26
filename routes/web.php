@@ -68,6 +68,7 @@ Route::get('/sketch/account/profile', [ProfileController::class, 'show'])->middl
 
 Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/measurements', [ProfileController::class, 'updateMeasurements'])->name('measurements.update');
     Route::put('/password', [ProfileController::class, 'updatePassword'])->name('password.update');
     Route::post('/addresses', [ProfileController::class, 'storeAddress'])->name('addresses.store');
     Route::put('/addresses/{address}', [ProfileController::class, 'updateAddress'])->name('addresses.update');

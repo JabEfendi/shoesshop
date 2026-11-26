@@ -12,13 +12,41 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'email', 'phone', 'password'];
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'password',
+        'birth_date',
+        'gender',
+        'height_cm',
+        'weight_kg',
+        'foot_length_left_cm',
+        'foot_length_right_cm',
+        'foot_width_left_cm',
+        'foot_width_right_cm',
+        'shoe_size_eu',
+        'foot_arch',
+        'foot_notes',
+    ];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return ['email_verified_at' => 'datetime', 'password' => 'hashed', 'is_admin' => 'boolean'];
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_admin' => 'boolean',
+            'birth_date' => 'date:Y-m-d',
+            'height_cm' => 'float',
+            'weight_kg' => 'float',
+            'foot_length_left_cm' => 'float',
+            'foot_length_right_cm' => 'float',
+            'foot_width_left_cm' => 'float',
+            'foot_width_right_cm' => 'float',
+            'shoe_size_eu' => 'float',
+        ];
     }
 
     public function orders(): HasMany

@@ -19,13 +19,7 @@ class ProfileController extends Controller
         $addresses = $user->addresses()->orderByDesc('is_default')->latest()->get();
 
         $payload = [
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'phone' => $user->phone,
-                'email_verified' => $user->email_verified_at !== null,
-            ],
+            'user' => $this->userPayload($user),
             'addresses' => $addresses,
             'verification_required' => (bool) config('shop.require_email_verification', false),
             'verification_sent' => $request->session()->get('status') === 'verification-link-sent',
@@ -91,6 +85,36 @@ class ProfileController extends Controller
         return back()->with('success', 'Kata sandi berhasil diganti.');
     }
 
+    public function updateMeasurements(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
+    {
+        $data = $request->validate([
+            'birth_date' => ['nullable', 'date', 'before:today'],
+            'gender' => ['nullable', 'in:male,female,other'],
+            'height_cm' => ['nullable', 'numeric', 'min:60', 'max:250'],
+            'weight_kg' => ['nullable', 'numeric', 'min:20', 'max:300'],
+            'foot_length_left_cm' => ['nullable', 'numeric', 'min:10', 'max:40'],
+            'foot_length_right_cm' => ['nullable', 'numeric', 'min:10', 'max:40'],
+            'foot_width_left_cm' => ['nullable', 'numeric', 'min:5', 'max:25'],
+            'foot_width_right_cm' => ['nullable', 'numeric', 'min:5', 'max:25'],
+            'shoe_size_eu' => ['nullable', 'numeric', 'min:30', 'max:55'],
+            'foot_arch' => ['nullable', 'in:flat,normal,high'],
+            'foot_notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        // Field opsional: string kosong dari form disimpan sebagai NULL.
+        $data = array_map(fn ($value) => $value === '' ? null : $value, $data);
+
+        $request->user()->forceFill($data)->save();
+
+        $message = 'Biodata dan ukuran kaki berhasil disimpan.';
+
+        if ($request->wantsJson()) {
+            return response()->json(['ok' => true, 'message' => $message]);
+        }
+
+        return back()->with('success', $message);
+    }
+
     public function storeAddress(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $data = $this->validateAddress($request);
@@ -153,6 +177,28 @@ class ProfileController extends Controller
         }
 
         return back()->with('success', 'Alamat utama diperbarui.');
+    }
+
+    private function userPayload(\App\Models\User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'email_verified' => $user->email_verified_at !== null,
+            'birth_date' => optional($user->birth_date)->format('Y-m-d'),
+            'gender' => $user->gender,
+            'height_cm' => $user->height_cm,
+            'weight_kg' => $user->weight_kg,
+            'foot_length_left_cm' => $user->foot_length_left_cm,
+            'foot_length_right_cm' => $user->foot_length_right_cm,
+            'foot_width_left_cm' => $user->foot_width_left_cm,
+            'foot_width_right_cm' => $user->foot_width_right_cm,
+            'shoe_size_eu' => $user->shoe_size_eu,
+            'foot_arch' => $user->foot_arch,
+            'foot_notes' => $user->foot_notes,
+        ];
     }
 
     private function validateAddress(Request $request): array
