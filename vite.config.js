@@ -54,7 +54,12 @@ const copyPublicAssets = {
         if (existsSync(source)) {
             cpSync(source, destination, {
                 recursive: true,
-                filter: (path) => !path.includes('/3d-models/') && !path.includes('\\3d-models\\'),
+                filter: (path) => {
+                    const normalized = path.replace(/\\/g, '/');
+
+                    // Jangan ikut menyalin aset internal / file mentah ke build publik.
+                    return !/\/(3d-models|evid|pemanis)(\/|$)/.test(normalized);
+                },
             });
         }
 

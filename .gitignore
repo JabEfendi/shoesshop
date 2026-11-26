@@ -63,3 +63,8 @@ bootstrap/cache/*.php
 # Hapus baris ini setelah token diperbarui lalu `git add -f`.
 /.github/workflows/ci.yml
 
+# File runtime lokal & sampah yang tidak boleh masuk repo.
+*.pid
+/%TEMP%*
+/public/storage
+

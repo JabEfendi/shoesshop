@@ -1,7 +1,46 @@
 # STATUS PROYEK — SHOESHOP.ID
 
-Terakhir diperbarui: 10 November 2026
-Status: **belum di-commit** — preloader + penyeragaman inner pages (belum di-push)
+Terakhir diperbarui: 26 November 2026
+Status: **security pass selesai** — audit seluruh flow + perbaikan P0/P1/P2
+
+---
+
+## 0. Security pass (26 November 2026)
+
+Audit menyeluruh flow auth → cart → checkout → pembayaran → produksi →
+pengiriman → admin. Semua temuan sudah diperbaiki dan diverifikasi.
+
+### P0
+- **Path traversal di `server.php`** — `/%2e%2e%2f.env`, `..%2fstorage/...`,
+  `.git/config`, dan source PHP bisa dibaca publik. Sekarang path di-resolve
+  lewat `bootstrap/public-file-resolver.php` (realpath + wajib di dalam
+  `public/`, tolak PHP/hidden file). Regresi: `tests/Unit/PublicFileResolverTest.php`.
+- **Security headers** — middleware baru `SecurityHeaders`: nosniff,
+  X-Frame-Options, CSP (production), Referrer-Policy, Permissions-Policy, HSTS.
+- **Trusted proxies + HTTPS** — `bootstrap/app.php` mengatur `trustProxies`;
+  `config/security.php` menyalakan `FORCE_HTTPS` di production (cookie sesi
+  Secure). `APP_DEBUG` dipaksa `false` di production.
+
+### P1
+- Rate limit baru: `cart` (PATCH/DELETE), `shipping-rates`, `checkout`,
+  `payments`, `demo`.
+- CSV injection di export newsletter dinetralkan.
+- Registrasi tidak membocorkan email terdaftar dan tidak auto-login.
+- Email profil di-lowercase (login konsisten di Postgres).
+- Order `cancelled` tidak bisa dihidupkan lagi lewat tahap/status/demo.
+- Pembayaran manual cek ulang status batal di dalam transaksi.
+- WhatsApp: 1 pesan/order/menit + batas `FONNTE_MAX_PER_DAY` per nomor.
+
+### P2
+- Upload foto kaki berfungsi lagi (`usePage` mengisi props auth + fallback `/auth/user`).
+- `/products/{slug}` membuka configurator 3D di SPA statis.
+- `ProductDetail` aman tanpa `sizes`/`gallery` (tidak crash).
+- `public/storage` (file teks) dihapus dari git → `php artisan storage:link` bisa jalan.
+- `public/.htaccess` ditambahkan.
+- Build tidak lagi menyalin `assets/evid` dan `assets/pemanis`.
+- Sampah repo dihapus (`*.pid`, `%TEMP%mam-install.cmd`, `docs/playit.txt`).
+- Mojibake meta description diperbaiki.
+- Command baru: `php artisan security:check` (cek postur sebelum deploy).
 
 ---
 
