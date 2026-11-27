@@ -74,25 +74,35 @@ export function usePageParallax(rootRef) {
 
                 root.querySelectorAll('[data-pin]').forEach((section) => {
                     const reveals = section.querySelectorAll('[data-pin-reveal]');
-                    const timeline = gsap.timeline({
-                        scrollTrigger: {
-                            trigger: section,
-                            start: 'top 88px',
-                            end: () => `+=${Math.round(window.innerHeight)}`,
-                            pin: true,
-                            pinSpacing: true,
-                            anticipatePin: 1,
-                            scrub: 0.6,
-                            invalidateOnRefresh: true,
-                        },
+                    const range = () => `+=${Math.round(window.innerHeight)}`;
+
+                    ScrollTrigger.create({
+                        trigger: section,
+                        start: 'top 88px',
+                        end: range,
+                        pin: true,
+                        pinSpacing: true,
+                        anticipatePin: 1,
+                        invalidateOnRefresh: true,
                     });
 
                     if (reveals.length) {
-                        timeline.fromTo(
+                        gsap.fromTo(
                             reveals,
                             { yPercent: 18, opacity: 0 },
-                            { yPercent: 0, opacity: 1, stagger: 0.14, ease: 'none' },
-                            0
+                            {
+                                yPercent: 0,
+                                opacity: 1,
+                                stagger: 0.14,
+                                ease: 'none',
+                                scrollTrigger: {
+                                    trigger: section,
+                                    start: 'top 88px',
+                                    end: range,
+                                    scrub: 0.6,
+                                    invalidateOnRefresh: true,
+                                },
+                            }
                         );
                     }
                 });

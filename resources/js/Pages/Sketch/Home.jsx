@@ -302,7 +302,7 @@ function TaglineReveal() {
     }, []);
 
     const words = TAGLINE.split(' ');
-    return <section className={`shoe-tagline${active ? ' is-on' : ''}`} aria-label="SHOESHOP.ID promise" data-drift-scope>
+    return <section className={`shoe-tagline${active ? ' is-on' : ''}`} aria-label="SHOESHOP.ID promise" data-drift-scope data-pin>
         <span className="shoe-tagline__ghost" aria-hidden="true" data-drift="90" data-drift-axis="x">walk on</span>
         <div ref={ref} className="shoe-tagline__inner">
             <p className="shoe-eyebrow">the long walk</p>
@@ -356,13 +356,13 @@ function Newsletter() {
 
     const describedBy = status === 'error' ? 'newsletter-error newsletter-help' : 'newsletter-help';
 
-    return <section className="shoe-newsletter" aria-labelledby="newsletter-title" data-drift-scope>
+    return <section className="shoe-newsletter" aria-labelledby="newsletter-title" data-drift-scope data-pin>
         <span className="shoe-newsletter__ghost" aria-hidden="true" data-drift="80" data-drift-axis="x">walk on</span>
-        <div data-reveal>
+        <div data-reveal data-pin-reveal>
             <p className="shoe-eyebrow">stay close to the craft</p>
             <h2 id="newsletter-title">Notes for<br /><em>the long walk.</em></h2>
         </div>
-        <form noValidate onSubmit={submit} aria-describedby="newsletter-help" data-reveal>
+        <form noValidate onSubmit={submit} aria-describedby="newsletter-help" data-reveal data-pin-reveal>
             <label htmlFor="newsletter-email">Email address</label>
             <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
             <div>
@@ -659,10 +659,10 @@ export default function Home({ models = [] }) {
 
             <Newsletter />
 
-            <section className="shoe-final" aria-labelledby="final-title" data-drift-scope>
+            <section className="shoe-final" aria-labelledby="final-title" data-drift-scope data-pin>
                 <span className="shoe-final__ghost" aria-hidden="true" data-drift="70" data-drift-axis="x">walk</span>
                 <ShoeMark className="shoe-final__mark" />
-                <div data-reveal>
+                <div data-reveal data-pin-reveal>
                     <p className="shoe-eyebrow">your next pair starts here</p>
                     <h2 id="final-title">Make every<br /><em>step yours.</em></h2>
                     <Link href="/sketch/custom" className="shoe-button shoe-button--primary">Build in 3D <span aria-hidden="true">&rarr;</span></Link>
