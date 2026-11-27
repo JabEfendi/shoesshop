@@ -622,11 +622,10 @@ export default function Home({ models = [] }) {
                 <Marquee items={PROOF} />
             </div>
 
-            <CollectionRail models={models} />
-            <TaglineReveal />
-            <FromMaterialToPair images={processImages} />
-            <BestSellers models={bestSellers} />
             <ShoeGallery models={models} />
+            <FromMaterialToPair images={processImages} />
+            <CollectionRail models={models} />
+            <BestSellers models={bestSellers} />
 
             <section className="shoe-studio" aria-labelledby="studio-title" data-drift-scope data-pin>
                 <div className="shoe-studio__rings" aria-hidden="true">
@@ -656,6 +655,8 @@ export default function Home({ models = [] }) {
                     <Link href="/sketch/our-story"><span>03</span><b>Five stages behind every pair</b><i>&rarr;</i></Link>
                 </div>
             </section>
+
+            <TaglineReveal />
 
             <Newsletter />
 

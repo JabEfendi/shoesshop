@@ -1990,3 +1990,14 @@
 @media (prefers-reduced-motion: reduce) {
     .shoe-landing .shoe-gallery__item img { transition: none; }
 }
+
+/* Sticky inside the process story needs an unclipped ancestor to pin. */
+.shoe-landing .shoe-process-story { overflow: visible; }
+
+
+/* Pinned sections: opaque + isolated so scrolling content never bleeds through. */
+.shoe-landing [data-pin] { isolation: isolate; background: var(--paper); }
+.shoe-landing .shoe-studio[data-pin],
+.shoe-landing .shoe-newsletter[data-pin],
+.shoe-landing .shoe-final[data-pin] { background: var(--stone); }
+
