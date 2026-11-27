@@ -73,14 +73,12 @@ export function usePageParallax(rootRef) {
                 });
 
                 root.querySelectorAll('[data-pin]').forEach((section) => {
-                    if (window.innerHeight < 720) return;
-
                     const reveals = section.querySelectorAll('[data-pin-reveal]');
                     const timeline = gsap.timeline({
                         scrollTrigger: {
                             trigger: section,
                             start: 'top 88px',
-                            end: () => `+=${Math.round(window.innerHeight * 0.85)}`,
+                            end: () => `+=${Math.round(window.innerHeight)}`,
                             pin: true,
                             pinSpacing: true,
                             anticipatePin: 1,
@@ -92,8 +90,8 @@ export function usePageParallax(rootRef) {
                     if (reveals.length) {
                         timeline.fromTo(
                             reveals,
-                            { yPercent: 14, opacity: 0 },
-                            { yPercent: 0, opacity: 1, stagger: 0.12, ease: 'none' },
+                            { yPercent: 18, opacity: 0 },
+                            { yPercent: 0, opacity: 1, stagger: 0.14, ease: 'none' },
                             0
                         );
                     }
