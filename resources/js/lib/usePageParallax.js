@@ -72,6 +72,33 @@ export function usePageParallax(rootRef) {
                     );
                 });
 
+                root.querySelectorAll('[data-pin]').forEach((section) => {
+                    if (window.innerHeight < 720) return;
+
+                    const reveals = section.querySelectorAll('[data-pin-reveal]');
+                    const timeline = gsap.timeline({
+                        scrollTrigger: {
+                            trigger: section,
+                            start: 'top 88px',
+                            end: () => `+=${Math.round(window.innerHeight * 0.85)}`,
+                            pin: true,
+                            pinSpacing: true,
+                            anticipatePin: 1,
+                            scrub: 0.6,
+                            invalidateOnRefresh: true,
+                        },
+                    });
+
+                    if (reveals.length) {
+                        timeline.fromTo(
+                            reveals,
+                            { yPercent: 14, opacity: 0 },
+                            { yPercent: 0, opacity: 1, stagger: 0.12, ease: 'none' },
+                            0
+                        );
+                    }
+                });
+
                 return () => {};
             });
 

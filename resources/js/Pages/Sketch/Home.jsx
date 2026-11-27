@@ -464,15 +464,15 @@ function FromMaterialToPair({ images }) {
 }
 
 function BestSellers({ models }) {
-    return <section className="shoe-section shoe-bestsellers" aria-labelledby="bestsellers-title">
-        <div className="shoe-bestsellers__head" data-reveal>
+    return <section className="shoe-section shoe-bestsellers" aria-labelledby="bestsellers-title" data-pin>
+        <div className="shoe-bestsellers__head" data-reveal data-pin-reveal>
             <div><p className="shoe-eyebrow">best sellers</p><h2 id="bestsellers-title">Most loved<br /><em>pairs.</em></h2></div>
             <p>The four silhouettes our customers keep coming back to, ready to wear or to make your own.</p>
         </div>
-        <div className="shoe-bestsellers__rail" data-reveal>
+        <div className="shoe-bestsellers__rail" data-reveal data-pin-reveal>
             {models.map((model, index) => <ProductCard key={model.slug} model={model} index={index} aligned badge="Terlaris" />)}
         </div>
-        <div className="shoe-bestsellers__foot" data-reveal>
+        <div className="shoe-bestsellers__foot" data-reveal data-pin-reveal>
             <Link href="/sketch/shop" className="shoe-button shoe-button--primary">View all bestsellers <span aria-hidden="true">&rarr;</span></Link>
         </div>
     </section>;
@@ -628,12 +628,12 @@ export default function Home({ models = [] }) {
             <BestSellers models={bestSellers} />
             <ShoeGallery models={models} />
 
-            <section className="shoe-studio" aria-labelledby="studio-title" data-drift-scope>
+            <section className="shoe-studio" aria-labelledby="studio-title" data-drift-scope data-pin>
                 <div className="shoe-studio__rings" aria-hidden="true">
                     <span data-drift="70" />
                     <span data-drift="-50" />
                 </div>
-                <div className="shoe-studio__title" data-reveal>
+                <div className="shoe-studio__title" data-reveal data-pin-reveal>
                     <p className="shoe-eyebrow">try before it takes shape</p>
                     <h2 id="studio-title">Your pair,<br /><em>in 3D.</em></h2>
                     <p>Choose a silhouette first. The interactive model opens only inside the Custom Studio, once you are ready to make it yours.</p>
@@ -642,14 +642,14 @@ export default function Home({ models = [] }) {
                 <ParallaxImage speed={.07} zoom={.1} className="shoe-studio__stage shoe-media" src={boot?.gallery?.[0] || boot?.image || '/assets/images/opt/boots/front-side.webp'} alt={`Front view of ${boot?.name || 'leather boots'}`} />
             </section>
 
-            <section className="shoe-editorial" aria-label="Stories and customer note" data-drift-scope>
+            <section className="shoe-editorial" aria-label="Stories and customer note" data-drift-scope data-pin>
                 <span className="shoe-editorial__ghost" aria-hidden="true" data-drift="60">â€œ</span>
-                <div className="shoe-editorial__quote" data-reveal>
+                <div className="shoe-editorial__quote" data-reveal data-pin-reveal>
                     <p className="shoe-eyebrow">a note from the workshop</p>
                     <blockquote>â€œHandcrafted, not mass-produced.â€</blockquote>
                     <cite>Made in Indonesia, designed for the everyday.</cite>
                 </div>
-                <div className="shoe-journal" data-reveal>
+                <div className="shoe-journal" data-reveal data-pin-reveal>
                     <p className="shoe-eyebrow">journal / field notes</p>
                     <Link href="/sketch/our-story"><span>01</span><b>How a shoe earns its patina</b><i>&rarr;</i></Link>
                     <Link href="/sketch/sizing"><span>02</span><b>Finding your fit without a fitting room</b><i>&rarr;</i></Link>
