@@ -1415,8 +1415,8 @@
 .shoe-collection-rail { position: relative; height: 250vh; border-bottom: 1px solid var(--line); }
 .shoe-collection-rail__sticky {
     position: sticky;
-    top: 0;
-    height: 100vh;
+    top: 80px;
+    height: calc(100vh - 80px);
     display: grid;
     grid-template-columns: minmax(260px, .62fr) minmax(0, 1.38fr);
     gap: clamp(32px, 5vw, 72px);
