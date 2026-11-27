@@ -1,4 +1,4 @@
-﻿import { Head, Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../../../css/home.css';
 import { Marquee, useParallax, usePointerParallax } from '../../Components/Parallax';
@@ -160,7 +160,7 @@ function HeroJourney({ boot, t, hero3D, sceneReady, onReady, progressRef }) {
                 <h1 id="hero-title">{titleLines.map((line, index) => <span key={`${line}-${index}`}>{line}</span>)}</h1>
                 <p>{t.home.body}</p>
                 <div className="shoe-actions"><Link href="/sketch/shop" className="shoe-button shoe-button--primary">{t.home.shop} <span aria-hidden="true">&rarr;</span></Link><Link href="/sketch/custom" className="shoe-button shoe-button--secondary">{t.home.studio}</Link></div>
-                <p className="shoe-journey__proof">Full grain leather Â· Goodyear welted Â· Re solable</p>
+                <p className="shoe-journey__proof">Full grain leather · Goodyear welted · Re solable</p>
             </div>
 
             <div className="shoe-journey__copy shoe-journey__copy--story" aria-live="polite">
@@ -302,7 +302,7 @@ function TaglineReveal() {
     }, []);
 
     const words = TAGLINE.split(' ');
-    return <section className={`shoe-tagline${active ? ' is-on' : ''}`} aria-label="SHOESHOP.ID promise" data-drift-scope data-pin>
+    return <section className={`shoe-tagline${active ? ' is-on' : ''}`} aria-label="SHOESHOP.ID promise" data-drift-scope>
         <span className="shoe-tagline__ghost" aria-hidden="true" data-drift="90" data-drift-axis="x">walk on</span>
         <div ref={ref} className="shoe-tagline__inner">
             <p className="shoe-eyebrow">the long walk</p>
@@ -356,13 +356,13 @@ function Newsletter() {
 
     const describedBy = status === 'error' ? 'newsletter-error newsletter-help' : 'newsletter-help';
 
-    return <section className="shoe-newsletter" aria-labelledby="newsletter-title" data-drift-scope data-pin>
+    return <section className="shoe-newsletter" aria-labelledby="newsletter-title" data-drift-scope>
         <span className="shoe-newsletter__ghost" aria-hidden="true" data-drift="80" data-drift-axis="x">walk on</span>
-        <div data-reveal data-pin-reveal>
+        <div data-reveal>
             <p className="shoe-eyebrow">stay close to the craft</p>
             <h2 id="newsletter-title">Notes for<br /><em>the long walk.</em></h2>
         </div>
-        <form noValidate onSubmit={submit} aria-describedby="newsletter-help" data-reveal data-pin-reveal>
+        <form noValidate onSubmit={submit} aria-describedby="newsletter-help" data-reveal>
             <label htmlFor="newsletter-email">Email address</label>
             <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
             <div>
@@ -380,7 +380,7 @@ function Newsletter() {
                     aria-describedby={describedBy}
                     required
                 />
-                <button type="submit" disabled={processing} className="shoe-button shoe-button--primary">{processing ? 'Joiningâ€¦' : 'Join the list'} <span aria-hidden="true">&rarr;</span></button>
+                <button type="submit" disabled={processing} className="shoe-button shoe-button--primary">{processing ? 'Joining…' : 'Join the list'} <span aria-hidden="true">&rarr;</span></button>
             </div>
             {status === 'error' && <small id="newsletter-error" className="shoe-newsletter__error" role="alert">{message}</small>}
             {status === 'success' && <small className="shoe-newsletter__success" role="status" aria-live="polite">{message}</small>}
@@ -464,15 +464,15 @@ function FromMaterialToPair({ images }) {
 }
 
 function BestSellers({ models }) {
-    return <section className="shoe-section shoe-bestsellers" aria-labelledby="bestsellers-title" data-pin>
-        <div className="shoe-bestsellers__head" data-reveal data-pin-reveal>
+    return <section className="shoe-section shoe-bestsellers" aria-labelledby="bestsellers-title">
+        <div className="shoe-bestsellers__head" data-reveal>
             <div><p className="shoe-eyebrow">best sellers</p><h2 id="bestsellers-title">Most loved<br /><em>pairs.</em></h2></div>
             <p>The four silhouettes our customers keep coming back to, ready to wear or to make your own.</p>
         </div>
-        <div className="shoe-bestsellers__rail" data-reveal data-pin-reveal>
+        <div className="shoe-bestsellers__rail" data-reveal>
             {models.map((model, index) => <ProductCard key={model.slug} model={model} index={index} aligned badge="Terlaris" />)}
         </div>
-        <div className="shoe-bestsellers__foot" data-reveal data-pin-reveal>
+        <div className="shoe-bestsellers__foot" data-reveal>
             <Link href="/sketch/shop" className="shoe-button shoe-button--primary">View all bestsellers <span aria-hidden="true">&rarr;</span></Link>
         </div>
     </section>;
@@ -643,12 +643,12 @@ export default function Home({ models = [] }) {
             <CollectionRail models={models} />
             <BestSellers models={bestSellers} />
 
-            <section className="shoe-studio" aria-labelledby="studio-title" data-drift-scope data-pin>
+            <section className="shoe-studio" aria-labelledby="studio-title" data-drift-scope>
                 <div className="shoe-studio__rings" aria-hidden="true">
                     <span data-drift="70" />
                     <span data-drift="-50" />
                 </div>
-                <div className="shoe-studio__title" data-reveal data-pin-reveal>
+                <div className="shoe-studio__title" data-reveal>
                     <p className="shoe-eyebrow">try before it takes shape</p>
                     <h2 id="studio-title">Your pair,<br /><em>in 3D.</em></h2>
                     <p>Choose a silhouette first. The interactive model opens only inside the Custom Studio, once you are ready to make it yours.</p>
@@ -657,14 +657,14 @@ export default function Home({ models = [] }) {
                 <ParallaxImage speed={.07} zoom={.1} className="shoe-studio__stage shoe-media" src={boot?.gallery?.[0] || boot?.image || '/assets/images/opt/boots/front-side.webp'} alt={`Front view of ${boot?.name || 'leather boots'}`} />
             </section>
 
-            <section className="shoe-editorial" aria-label="Stories and customer note" data-drift-scope data-pin>
-                <span className="shoe-editorial__ghost" aria-hidden="true" data-drift="60">â€œ</span>
-                <div className="shoe-editorial__quote" data-reveal data-pin-reveal>
+            <section className="shoe-editorial" aria-label="Stories and customer note" data-drift-scope>
+                <span className="shoe-editorial__ghost" aria-hidden="true" data-drift="60">“</span>
+                <div className="shoe-editorial__quote" data-reveal>
                     <p className="shoe-eyebrow">a note from the workshop</p>
-                    <blockquote>â€œHandcrafted, not mass-produced.â€</blockquote>
+                    <blockquote>“Handcrafted, not mass-produced.”</blockquote>
                     <cite>Made in Indonesia, designed for the everyday.</cite>
                 </div>
-                <div className="shoe-journal" data-reveal data-pin-reveal>
+                <div className="shoe-journal" data-reveal>
                     <p className="shoe-eyebrow">journal / field notes</p>
                     <Link href="/sketch/our-story"><span>01</span><b>How a shoe earns its patina</b><i>&rarr;</i></Link>
                     <Link href="/sketch/sizing"><span>02</span><b>Finding your fit without a fitting room</b><i>&rarr;</i></Link>
@@ -676,10 +676,10 @@ export default function Home({ models = [] }) {
 
             <Newsletter />
 
-            <section className="shoe-final" aria-labelledby="final-title" data-drift-scope data-pin>
+            <section className="shoe-final" aria-labelledby="final-title" data-drift-scope>
                 <span className="shoe-final__ghost" aria-hidden="true" data-drift="70" data-drift-axis="x">walk</span>
                 <ShoeMark className="shoe-final__mark" />
-                <div data-reveal data-pin-reveal>
+                <div data-reveal>
                     <p className="shoe-eyebrow">your next pair starts here</p>
                     <h2 id="final-title">Make every<br /><em>step yours.</em></h2>
                     <Link href="/sketch/custom" className="shoe-button shoe-button--primary">Build in 3D <span aria-hidden="true">&rarr;</span></Link>
