@@ -78,8 +78,7 @@ export function usePageParallax(rootRef) {
                 };
 
                 root.querySelectorAll('[data-pin]').forEach((section) => {
-                    const reveals = section.querySelectorAll('[data-pin-reveal]');
-                    const range = () => `+=${Math.round(window.innerHeight)}`;
+                    const range = () => `+=${Math.round(window.innerHeight * 0.6)}`;
 
                     ScrollTrigger.create({
                         trigger: section,
@@ -90,26 +89,6 @@ export function usePageParallax(rootRef) {
                         anticipatePin: 1,
                         invalidateOnRefresh: true,
                     });
-
-                    if (reveals.length) {
-                        gsap.fromTo(
-                            reveals,
-                            { yPercent: 18, opacity: 0 },
-                            {
-                                yPercent: 0,
-                                opacity: 1,
-                                stagger: 0.14,
-                                ease: 'none',
-                                scrollTrigger: {
-                                    trigger: section,
-                                    start: headerStart,
-                                    end: range,
-                                    scrub: 0.6,
-                                    invalidateOnRefresh: true,
-                                },
-                            }
-                        );
-                    }
                 });
 
                 return () => {};
