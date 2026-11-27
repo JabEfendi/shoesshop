@@ -72,13 +72,18 @@ export function usePageParallax(rootRef) {
                     );
                 });
 
+                const headerStart = () => {
+                    const raw = getComputedStyle(document.documentElement).getPropertyValue('--header-h').trim();
+                    return `top ${raw || '104px'}`;
+                };
+
                 root.querySelectorAll('[data-pin]').forEach((section) => {
                     const reveals = section.querySelectorAll('[data-pin-reveal]');
                     const range = () => `+=${Math.round(window.innerHeight)}`;
 
                     ScrollTrigger.create({
                         trigger: section,
-                        start: 'top 88px',
+                        start: headerStart,
                         end: range,
                         pin: true,
                         pinSpacing: true,
@@ -97,7 +102,7 @@ export function usePageParallax(rootRef) {
                                 ease: 'none',
                                 scrollTrigger: {
                                     trigger: section,
-                                    start: 'top 88px',
+                                    start: headerStart,
                                     end: range,
                                     scrub: 0.6,
                                     invalidateOnRefresh: true,

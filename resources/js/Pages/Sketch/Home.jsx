@@ -587,6 +587,22 @@ export default function Home({ models = [] }) {
         window.dispatchEvent(new Event('shoesshop:hero-ready'));
     }, []);
 
+    useEffect(() => {
+        const header = document.querySelector('.hm-header');
+        if (!header) return undefined;
+        const sync = () => {
+            document.documentElement.style.setProperty('--header-h', `${Math.round(header.getBoundingClientRect().height)}px`);
+        };
+        sync();
+        const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+        observer?.observe(header);
+        window.addEventListener('resize', sync);
+        return () => {
+            observer?.disconnect();
+            window.removeEventListener('resize', sync);
+        };
+    }, []);
+
     const bestSellers = useMemo(() => {
         const bySlug = new Map(models.map((model) => [model.slug, model]));
         return BESTSELLERS.map((slug) => bySlug.get(slug)).filter(Boolean);
