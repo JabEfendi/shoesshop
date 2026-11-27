@@ -674,8 +674,6 @@ export default function Home({ models = [] }) {
 
             <TaglineReveal />
 
-            <Newsletter />
-
             <section className="shoe-final" aria-labelledby="final-title" data-drift-scope>
                 <span className="shoe-final__ghost" aria-hidden="true" data-drift="70" data-drift-axis="x">walk</span>
                 <ShoeMark className="shoe-final__mark" />
