@@ -27,7 +27,7 @@
     </script>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=dm-mono:400,500|inter:300,400,500,600,700|cormorant-garamond:400,500,600,700|playfair-display:400,500,600,700,800,900" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=dm-mono:400,500|inter:300,400,500,600,700|cormorant-garamond:400,500,600,700|playfair-display:400,500,600,700,800,900|oswald:300,400,500,600,700" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <style>

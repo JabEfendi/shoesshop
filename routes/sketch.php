@@ -24,6 +24,12 @@ Route::middleware('inertia')->prefix('sketch')->name('sketch.')->group(function 
         ]);
     })->name('home');
 
+    Route::get('/home-v2', function () use ($MODELS) {
+        return Inertia::render('Sketch/HomeV2', [
+            'models' => $MODELS,
+        ]);
+    })->name('home-v2');
+
     Route::get('/shop', function () use ($MODELS) {
         return Inertia::render('Sketch/Shop', [
             'presets' => array_map(fn ($m) => [

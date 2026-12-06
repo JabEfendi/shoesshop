@@ -4,6 +4,7 @@ import { ELEMENTS, findModel, getConfiguratorData, getProduct, MODELS, MODEL_ELE
 import { buildTracking, cartSubtotal, getCart, getOrders } from './store';
 
 const Home = lazy(() => import('../Pages/Sketch/Home'));
+const HomeV2 = lazy(() => import('../Pages/Sketch/HomeV2'));
 const Shop = lazy(() => import('../Pages/Sketch/Shop'));
 const ChooseModel = lazy(() => import('../Pages/Sketch/ChooseModel'));
 const Customizer = lazy(() => import('../Pages/Sketch/Customizer'));
@@ -56,6 +57,7 @@ function NotFound() {
 
 function resolvePage(pathname) {
     if (pathname === '/' || pathname === '/sketch' || pathname === '/sketch/' || pathname === '/sketch/home') return ['Sketch/Home', <Home models={MODELS} />];
+    if (pathname === '/sketch/home-v2') return ['Sketch/HomeV2', <HomeV2 models={MODELS} />];
     if (pathname === '/sketch/shop') return ['Sketch/Shop', <Shop presets={PRESETS} />];
     if (pathname === '/products') return ['Product/Index', <ProductIndex products={catalogProducts} />];
     if (pathname === '/sketch/custom') return ['Sketch/ChooseModel', <ChooseModel models={MODELS} />];

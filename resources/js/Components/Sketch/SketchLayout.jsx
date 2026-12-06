@@ -5,6 +5,7 @@ import { fetchJson, isServerMode, jsonHeaders } from '../../lib/api';
 
 const NAV = [
     { href: '/sketch/home',      label: 'Home',       icon: 'fa-house-chimney' },
+    { href: '/sketch/home-v2',   label: 'Homepage v2', icon: 'fa-wand-magic-sparkles' },
     { href: '/sketch/shop',      label: 'Shop',       icon: 'fa-store' },
     { href: '/sketch/custom',    label: 'Custom',     icon: 'fa-sliders' },
     { href: '/sketch/our-story', label: 'Our Story',  icon: 'fa-book-open' },
@@ -15,6 +16,7 @@ const fmt = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency:
 
 const ACTIVE_BY_PROP = {
     'Home': '/sketch/home',
+    'HomeV2': '/sketch/home-v2',
     'Shop': '/sketch/shop',
     'Collection': '/sketch/shop',
     '3D Custom': '/sketch/custom',
