@@ -153,7 +153,7 @@ function Halo({ accent }) {
         <group ref={ring} position={[ACTIVE_OFFSET, 0.42, -0.9]} rotation={[Math.PI / 2 - 0.12, 0, 0]}>
             <mesh>
                 <torusGeometry args={[0.92, 0.02, 16, 128]} />
-                <meshStandardMaterial color="#e9e3d7" metalness={0.55} roughness={0.22} envMapIntensity={1.5} />
+                <meshStandardMaterial color="#8a6a48" metalness={0.55} roughness={0.22} envMapIntensity={1.5} />
             </mesh>
             <mesh>
                 <torusGeometry args={[0.78, 0.007, 12, 128]} />
@@ -179,7 +179,7 @@ function Floor() {
             depthScale={0.55}
             minDepthThreshold={0.4}
             maxDepthThreshold={1.3}
-            color="#07080a"
+            color="#e6ddcb"
             metalness={0.6}
             mirror={0.55}
         />
@@ -274,10 +274,10 @@ export default function HomeV2Stage({ models = [], progressRef, accent = '#c98f5
                 outputColorSpace: THREE.SRGBColorSpace,
             }}
         >
-            <fog attach="fog" args={['#090a0c', 5.5, 12]} />
+            <fog attach="fog" args={['#f0e9db', 5.5, 12]} />
 
             <ambientLight intensity={0.32} />
-            <hemisphereLight args={['#eef1ff', '#080808', 0.5]} />
+            <hemisphereLight args={['#eef1ff', '#efe7d9', 0.5]} />
             <directionalLight position={[4.5, 6, 4]} intensity={2.4} color="#fff4e4" />
             <directionalLight position={[-4, 2.5, -2.5]} intensity={1.3} color={accent} />
             <spotLight position={[0, 7, 2]} angle={0.6} penumbra={1} intensity={2.2} color="#ffffff" distance={22} />

@@ -7,16 +7,16 @@ import { ELEMENTS, MODEL_ELEMENTS } from '../../static/catalog';
 const HomeV2Stage = lazy(() => import('../../Components/Sketch/HomeV2Stage'));
 
 const ACCENTS = {
-    boots: '#8a5a34',
-    chelsea: '#3b4652',
-    derby: '#6a4227',
-    pantofel: '#232220',
-    docmart: '#463225',
-    loafers: '#7a4c2a',
-    'low-derby': '#57402c',
-    'moc-toe': '#8a6a3e',
-    'moc-toe-oxford': '#453f38',
-    'monkey-boots': '#8a6533',
+    boots: '#a9764a',
+    chelsea: '#8e9aab',
+    derby: '#ab7b4e',
+    pantofel: '#a19a8e',
+    docmart: '#8f6e56',
+    loafers: '#b07c47',
+    'low-derby': '#a98d6d',
+    'moc-toe': '#b38f57',
+    'moc-toe-oxford': '#938d84',
+    'monkey-boots': '#b0864e',
 };
 
 const PROOF = ['Full grain leather', 'Goodyear welted', 'Handmade in Indonesia', 'Re solable'];
@@ -224,6 +224,18 @@ export default function HomeV2({ models = [] }) {
     const accent = ACCENTS[current?.slug] || '#8a5a34';
 
     useEffect(() => {
+        const html = document.documentElement;
+        const body = document.body;
+        const previous = { html: html.style.backgroundColor, body: body.style.backgroundColor };
+        html.style.backgroundColor = '#f6f1e7';
+        body.style.backgroundColor = '#f6f1e7';
+        return () => {
+            html.style.backgroundColor = previous.html;
+            body.style.backgroundColor = previous.body;
+        };
+    }, []);
+
+    useEffect(() => {
         const header = document.querySelector('.hm-header');
         if (!header) return undefined;
         const sync = () => {
@@ -308,7 +320,7 @@ export default function HomeV2({ models = [] }) {
     return <div className="hv2 hm-storefront" style={{ '--hv2-accent': accent }}>
         <Head title="SHOESHOP.ID | Homepage V2">
             <meta name="description" content="A cinematic look at the SHOESHOP.ID collection. Choose a silhouette, see it in 3D, then order or build your own pair." />
-            <meta name="theme-color" content="#0a0b0d" />
+            <meta name="theme-color" content="#f6f1e7" />
             <meta property="og:type" content="website" />
             <meta property="og:site_name" content="SHOESHOP.ID" />
             <meta property="og:title" content="SHOESHOP.ID | Homepage V2" />
