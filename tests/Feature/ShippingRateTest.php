@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Feature/ShippingRateTest.php
+ * Ringkasan: File ini menguji perhitungan ongkos kirim: fallback tarif flat tanpa API key Biteship, pemetaan tarif Biteship, validasi ulang harga saat checkout, dan penolakan tarif dinamis tidak dikenal.
+ */
+
 
 namespace Tests\Feature;
 
@@ -9,6 +14,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
+/**
+ * File ini menguji perhitungan ongkos kirim: fallback tarif flat tanpa API key Biteship, pemetaan tarif Biteship, validasi ulang harga saat checkout, dan penolakan tarif dinamis tidak dikenal.
+ */
 class ShippingRateTest extends TestCase
 {
     use RefreshDatabase;
@@ -20,6 +28,9 @@ class ShippingRateTest extends TestCase
         $this->seed(ProductSeeder::class);
     }
 
+    /**
+     * Endpoint tarif memakai tarif flat bila API key Biteship tidak tersedia.
+     */
     public function test_rates_endpoint_falls_back_to_flat_rates_without_biteship_key(): void
     {
         $user = $this->makeUser();
@@ -33,6 +44,9 @@ class ShippingRateTest extends TestCase
             ->assertJsonPath('rates.0.id', 'jne-regular');
     }
 
+    /**
+     * Endpoint tarif memetakan respons harga Biteship ke format internal.
+     */
     public function test_rates_endpoint_maps_biteship_pricing(): void
     {
         config()->set('shipping.providers.biteship.api_key', 'biteship-test-key');
@@ -64,6 +78,9 @@ class ShippingRateTest extends TestCase
         Http::assertSent(fn ($request) => $request['destination_postal_code'] === 16411);
     }
 
+    /**
+     * Checkout memvalidasi ulang harga ongkir dinamis sebelum order dibuat.
+     */
     public function test_checkout_revalidates_dynamic_shipping_price(): void
     {
         config()->set('shipping.providers.biteship.api_key', 'biteship-test-key');
@@ -102,6 +119,9 @@ class ShippingRateTest extends TestCase
         $this->assertSame('REG', $order->shipping_service);
     }
 
+    /**
+     * Checkout menolak tarif dinamis yang tidak dikenal.
+     */
     public function test_checkout_rejects_unknown_dynamic_rate(): void
     {
         $user = $this->makeUser();

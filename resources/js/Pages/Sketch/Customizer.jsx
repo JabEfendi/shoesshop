@@ -1,3 +1,6 @@
+/** resources/js/Pages/Sketch/Customizer.jsx
+ * Halaman studio kustomisasi 3D (langkah 2 dari 6): pilih material/aksesori per elemen dengan preview 3D real-time dan harga dinamis.
+ */
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import SketchLayout, { fmt } from '../../Components/Sketch/SketchLayout';
@@ -7,6 +10,7 @@ import { useSyncShoeStore } from '../../Components/Sketch/useSyncShoeStore';
 const Shoe3DStage = lazy(() => import('../../Components/Sketch/Shoe3DStage'));
 
 const ELEMENT_ICONS = {
+// Pemetaan slug elemen ke ikon Font Awesome untuk tombol pilihan.
     'kulit': 'fa-cowhide',
     'benang-kulit': 'fa-wand-magic-sparkles',
     'benang-outsole': 'fa-diagram-project',
@@ -17,6 +21,11 @@ const ELEMENT_ICONS = {
     'outsole': 'fa-shoe-prints',
 };
 
+/** Satu baris opsi kustomisasi (warna, nama, dan harga tambahan).
+ * 
+ * @param {{v: Object, active: boolean, onClick: Function}} props
+ * @returns {JSX.Element}
+ */
 function OptionRow({ v, active, onClick }) {
     return (
         <button type="button" aria-pressed={active} onClick={onClick} className={`hm-option-chip mb-2 ${active ? 'is-active' : ''}`}>
@@ -38,12 +47,19 @@ function OptionRow({ v, active, onClick }) {
     );
 }
 
+/** Halaman studio kustomisasi 3D (langkah 2 dari 6).
+ * 
+ * @param {{model: Object, elements: Array}} props
+ * @returns {JSX.Element}
+ */
 export default function Customizer({ model, elements }) {
     const modelElements = model.customElements || model.custom_elements;
     elements = modelElements ? elements.filter((element) => modelElements.includes(element.slug)) : elements;
     const defaults = useMemo(() => Object.fromEntries(elements.map(e => [e.slug, 0])), [elements]);
+    // Pilihan default: indeks 0 untuk setiap elemen.
     const { url } = usePage();
     const [sel, setSel] = useState(() => {
+    // Inisialisasi pilihan dari query `selection` (agar state tetap saat kembali/edit), fallback ke default.
         try {
             const selection = JSON.parse(new URLSearchParams(url.split('?')[1] || '').get('selection') || '{}');
             return Object.fromEntries(elements.map(e => [e.slug, Number.isInteger(selection?.[e.slug]) && e.defaults[selection[e.slug]] ? selection[e.slug] : 0]));
@@ -52,8 +68,10 @@ export default function Customizer({ model, elements }) {
     const [activeEl, setActiveEl] = useState(elements[0].slug);
 
     useSyncShoeStore(elements, sel, model);
+    // Sinkronkan state pilihan ke store sepatu yang dipakai stage 3D.
 
     const addOns = elements.reduce((t, e) => t + (e.defaults[sel[e.slug]]?.p || 0), 0);
+    // Hitung total harga tambahan dan total akhir dari opsi terpilih.
     const total = model.price + addOns;
     const activeElement = elements.find(e => e.slug === activeEl) || elements[0];
     const summary = elements.map(e => e.defaults[sel[e.slug]]?.n).filter(Boolean).join(' · ');

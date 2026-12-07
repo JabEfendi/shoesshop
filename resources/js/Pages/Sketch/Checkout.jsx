@@ -1,9 +1,17 @@
+/** resources/js/Pages/Sketch/Checkout.jsx
+ * Halaman checkout (langkah 6 dari 6): form alamat, hitung ongkir dinamis, pilih metode pembayaran DP, dan submit pesanan.
+ */
 import { useEffect, useState } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import SketchLayout, { fmt } from '../../Components/Sketch/SketchLayout';
 import { Reveal } from '../../Components/Parallax/index.jsx';
 import { fetchJson, isServerMode } from '../../lib/api';
 
+/** Halaman checkout: alamat, ekspedisi, dan pembayaran DP 50%.
+ * 
+ * @param {{expedisi: Array, payment_rules: Object, subtotal: number, alamat_default: Object}} props
+ * @returns {JSX.Element}
+ */
 export default function Checkout({ expedisi, payment_rules, subtotal, alamat_default }) {
     const server = isServerMode();
     const [serverData, setServerData] = useState(null);
@@ -19,6 +27,7 @@ export default function Checkout({ expedisi, payment_rules, subtotal, alamat_def
     });
 
     // Di Laravel: ambil ongkir, subtotal, dan alamat nyata dari sesi server.
+    // Ambil data checkout (ongkir, subtotal, alamat) dari sesi server; redirect ke login bila 401.
     useEffect(() => {
         if (!server) return undefined;
         let alive = true;
@@ -34,6 +43,7 @@ export default function Checkout({ expedisi, payment_rules, subtotal, alamat_def
     }, [server]);
 
     useEffect(() => {
+    // Saat data server tiba, sinkronkan daftar ekspedisi, pilihan ongkir, dan isi form.
         if (!serverData) return;
         const first = serverData.expedisi[0];
         setShips(serverData.expedisi);
@@ -55,6 +65,7 @@ export default function Checkout({ expedisi, payment_rules, subtotal, alamat_def
     }, [serverData]);
 
     // Ongkir dinamis: hitung ulang saat kode pos lengkap. Pilihan disimpan di form
+    // Hitung ulang ongkir saat kode pos 5 digit valid (debounce 450ms); server tetap memvalidasi ulang saat submit.
     // dan tetap divalidasi ulang oleh server saat checkout.
     useEffect(() => {
         if (!server) return undefined;
@@ -120,6 +131,7 @@ export default function Checkout({ expedisi, payment_rules, subtotal, alamat_def
                 { label: 'Checkout', active: true },
             ]}>
             <form aria-busy={processing} className="atelier-checkout" onSubmit={(event) => { event.preventDefault(); post('/checkout'); }}>
+            // Submit form checkout ke server lewat Inertia; validasi ditampilkan dari `errors`.
             <section style={{ background: '#fbf8f0', padding: 'clamp(40px,6vw,72px) 0' }}>
                 <div className="hm-container">
                     <Reveal>

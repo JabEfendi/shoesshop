@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * app/Payments/PaymentService.php
+ * Orkestrasi pembayaran order: DP, pelunasan, notifikasi, dan sinkronisasi.
+ */
+
 namespace App\Payments;
 
 use App\Enums\ProductionStage;
@@ -13,32 +18,42 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
+/**
+ * Service pembayaran order yang membungkus gateway aktif.
+ * Mengatur nominal DP/pelunasan, verifikasi notifikasi, dan status order.
+ */
 class PaymentService
 {
+    /** Gateway aktif disuntikkan lewat container. */
     public function __construct(private readonly PaymentGateway $gateway)
     {
     }
 
+    /** Nama gateway pembayaran aktif. */
     public function gatewayName(): string
     {
         return $this->gateway->name();
     }
 
+    /** Nominal DP dari order (minimal 0). */
     public function dpAmount(Order $order): int
     {
         return max(0, (int) $order->dp_amount);
     }
 
+    /** Sisa pelunasan = total order dikurangi DP (minimal 0). */
     public function settlementAmount(Order $order): int
     {
         return max(0, (int) $order->total - (int) $order->dp_amount);
     }
 
+    /** True bila order masih menunggu pembayaran DP. */
     public function canPayDp(Order $order): bool
     {
         return $order->payment_status === 'pending';
     }
 
+    /** True bila DP sudah dibayar dan pelunasan sudah dibuka. */
     public function canPaySettlement(Order $order): bool
     {
         return $order->payment_status === 'dp_paid' && $this->settlementUnlocked($order);
@@ -54,6 +69,7 @@ class PaymentService
         return $stage->isAtLeast(ProductionStage::ReadyToShip);
     }
 
+    /** Mulai pembayaran DP untuk order (tolak bila DP sudah dibayar). */
     public function startDp(Order $order): Payment
     {
         $this->ensureNotCancelled($order);
@@ -65,6 +81,7 @@ class PaymentService
         return $this->start($order, Payment::TYPE_DP, $this->dpAmount($order));
     }
 
+    /** Mulai pembayaran pelunasan setelah DP terbayar dan syarat terpenuhi. */
     public function startSettlement(Order $order): Payment
     {
         $this->ensureNotCancelled($order);
@@ -84,6 +101,7 @@ class PaymentService
         return $this->start($order, Payment::TYPE_SETTLEMENT, $this->settlementAmount($order));
     }
 
+    /** Bungkus pembuatan payment dengan lock per order+tipe. */
     private function start(Order $order, string $type, int $amount): Payment
     {
         // Serialkan pembuatan payment per order+tipe agar double-click tidak
@@ -103,6 +121,7 @@ class PaymentService
         }
     }
 
+    /** Buat/lanjutkan payment pending lalu panggil gateway untuk charge. */
     private function createPayment(Order $order, string $type, int $amount): Payment
     {
         if ($amount <= 0) {
@@ -164,6 +183,7 @@ class PaymentService
         return $payment->refresh();
     }
 
+    /** Verifikasi signature notifikasi Midtrans (dukung rotasi key) lalu proses. */
     public function handleNotification(array $payload): array
     {
         $orderId = (string) ($payload['order_id'] ?? '');
@@ -202,11 +222,13 @@ class PaymentService
         return $this->processPayload($payload);
     }
 
+    /** Sinkronkan status payment dengan menanyakan provider langsung. */
     public function syncPayment(Payment $payment): array
     {
         return $this->processPayload($this->gateway->status($payment->external_id));
     }
 
+    /** Tandai DP/pelunasan lunas manual oleh admin di dalam transaksi DB. */
     public function markPaidManually(Order $order, string $type, ?int $adminId = null, ?string $note = null): Payment
     {
         $this->ensureNotCancelled($order);
@@ -259,6 +281,7 @@ class PaymentService
         });
     }
 
+    /** Terapkan status dari payload ke payment & order secara idempoten. */
     private function processPayload(array $payload): array
     {
         $externalId = (string) ($payload['order_id'] ?? '');
@@ -322,6 +345,7 @@ class PaymentService
         });
     }
 
+    /** Perbarui status bayar order lalu kirim notifikasi pelanggan. */
     private function applyPaid(Order $order, Payment $payment): void
     {
         if ($payment->type === Payment::TYPE_DP) {
@@ -343,6 +367,7 @@ class PaymentService
         app(OrderNotifier::class)->paymentReceived($order, $payment);
     }
 
+    /** Map transaction_status + fraud_status Midtrans ke status Payment. */
     private function mapState(array $payload): string
     {
         $transactionStatus = strtolower((string) ($payload['transaction_status'] ?? ''));
@@ -363,6 +388,7 @@ class PaymentService
         return Payment::STATUS_FAILED;
     }
 
+    /** Tolak operasi bila order sudah dibatalkan. */
     private function ensureNotCancelled(Order $order): void
     {
         if ($order->status === 'cancelled') {
@@ -370,6 +396,7 @@ class PaymentService
         }
     }
 
+    /** Susun data customer (nama, telepon, email) dari order untuk gateway. */
     private function customer(Order $order): array
     {
         return [
@@ -379,6 +406,7 @@ class PaymentService
         ];
     }
 
+    /** Buat external order id unik per order+tipe untuk gateway. */
     private function externalId(Order $order, string $type, ?string $suffix = null): string
     {
         $base = preg_replace('/[^A-Za-z0-9\-]/', '-', $order->number);

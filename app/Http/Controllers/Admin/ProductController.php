@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * app/Http/Controllers/Admin/ProductController.php
+ *
+ * CRUD produk untuk admin: daftar dengan pencarian & paginasi, pembuatan,
+ * pembaruan, dan penghapusan produk.
+ */
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -11,8 +18,17 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Mengelola data produk dari panel admin.
+ */
 class ProductController extends Controller
 {
+    /**
+     * Menampilkan daftar produk terpaginasi dengan pencarian nama/slug.
+     *
+     * @param  Request  $request  Permintaan berisi kata kunci pencarian q.
+     * @return Response|JsonResponse
+     */
     public function index(Request $request): Response|JsonResponse
     {
         $search = trim((string) $request->query('q', ''));
@@ -46,6 +62,12 @@ class ProductController extends Controller
         return Inertia::render('Admin/Products', $data);
     }
 
+    /**
+     * Membuat produk baru setelah validasi data.
+     *
+     * @param  Request  $request  Data produk baru.
+     * @return JsonResponse|RedirectResponse
+     */
     public function store(Request $request): JsonResponse|RedirectResponse
     {
         $data = $this->validateProduct($request);
@@ -54,6 +76,13 @@ class ProductController extends Controller
         return $this->done($request, 'Produk dibuat.', $product);
     }
 
+    /**
+     * Memperbarui data produk yang ada setelah validasi.
+     *
+     * @param  Request  $request  Data produk baru.
+     * @param  Product  $product  Produk yang diperbarui.
+     * @return JsonResponse|RedirectResponse
+     */
     public function update(Request $request, Product $product): JsonResponse|RedirectResponse
     {
         $data = $this->validateProduct($request, $product);
@@ -62,6 +91,13 @@ class ProductController extends Controller
         return $this->done($request, 'Produk diperbarui.', $product);
     }
 
+    /**
+     * Menghapus produk dari database.
+     *
+     * @param  Request  $request  Permintaan penghapusan.
+     * @param  Product  $product  Produk yang dihapus.
+     * @return JsonResponse|RedirectResponse
+     */
     public function destroy(Request $request, Product $product): JsonResponse|RedirectResponse
     {
         $product->delete();
@@ -73,6 +109,13 @@ class ProductController extends Controller
         return back()->with('success', 'Produk dihapus.');
     }
 
+    /**
+     * Memvalidasi data produk (slug unik, harga, dst.) untuk create/update.
+     *
+     * @param  Request  $request  Data produk yang dikirim.
+     * @param  Product|null  $product  Produk existing (untuk abaikan slug miliknya saat update).
+     * @return array Data produk tervalidasi.
+     */
     private function validateProduct(Request $request, ?Product $product = null): array
     {
         $data = $request->validate([
@@ -94,6 +137,12 @@ class ProductController extends Controller
         return $data;
     }
 
+    /**
+     * Menyusun array ringkasan data produk untuk payload Inertia/JSON.
+     *
+     * @param  Product  $product  Produk yang datanya diambil.
+     * @return array Data produk ringkas.
+     */
     private function payload(Product $product): array
     {
         return [
@@ -110,6 +159,15 @@ class ProductController extends Controller
         ];
     }
 
+    /**
+     * Mengemas respons sukses operasi produk dalam bentuk JSON (dengan data
+     * produk terbaru) atau redirect.
+     *
+     * @param  Request  $request  Permintaan asal.
+     * @param  string  $message  Pesan sukses yang ditampilkan.
+     * @param  Product  $product  Produk terkait operasi.
+     * @return JsonResponse|RedirectResponse
+     */
     private function done(Request $request, string $message, Product $product): JsonResponse|RedirectResponse
     {
         if ($request->wantsJson()) {

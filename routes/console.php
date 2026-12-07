@@ -1,9 +1,15 @@
 <?php
 
+/**
+ * routes/console.php
+ * Definisi command Artisan kustom dan jadwal scheduler.
+ */
+
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
+/** Command contoh: tampilkan kutipan penyemangat. */
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');

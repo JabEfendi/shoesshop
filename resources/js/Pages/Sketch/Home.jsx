@@ -1,3 +1,6 @@
+/** resources/js/Pages/Sketch/Home.jsx
+ * Landing page utama (versi 1): hero journey scroll + stage 3D, galeri, proses pembuatan, rail koleksi, best seller, dan newsletter.
+ */
 import { Head, Link } from '@inertiajs/react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../../../css/home.css';
@@ -8,9 +11,18 @@ import { isServerMode, submitJson } from '../../lib/api';
 import { Footer as SiteFooter, Header as SiteHeader } from '../../Components/Sketch/SketchLayout';
 
 const HomeShoeScene = lazy(() => import('../../Components/Sketch/HomeShoeScene'));
+// Scene 3D hero di-lazy-load agar landing cepat; hanya dimuat untuk device yang mendukung.
 
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
+// clamp01(): batasi nilai ke rentang 0..1 untuk perhitungan progres scroll.
 
+/** Hook progres 'journey' hero: memetakan posisi scroll ke banyak CSS variable
+ * untuk animasi hero/story/aura/photo pada section sticky.
+ * 
+ * @param {Object} sectionRef - Ref section pemicu scroll.
+ * @param {Object} stickyRef - Ref elemen sticky penerima variable.
+ * @param {Object} progressRef - Ref angka progres (0..1) untuk scene 3D.
+ */
 function useJourneyProgress(sectionRef, stickyRef, progressRef) {
     useEffect(() => {
         const el = sectionRef.current;
@@ -50,6 +62,10 @@ function useJourneyProgress(sectionRef, stickyRef, progressRef) {
     }, [sectionRef, stickyRef, progressRef]);
 }
 
+/** Cek dukungan WebGL untuk memutuskan boleh/tidaknya render scene 3D.
+ * 
+ * @returns {boolean}
+ */
 function canRenderWebGL() {
     try {
         const canvas = document.createElement('canvas');
@@ -59,6 +75,11 @@ function canRenderWebGL() {
     }
 }
 
+/** Hook penentu kelayakan scene 3D (desktop, bukan reduced-motion, tanpa save-data, WebGL tersedia).
+ * 
+ * @param {{flag?: string|null, event?: string|null}} [opts] - Nama flag global & event yang dipancarkan saat aktif.
+ * @returns {boolean}
+ */
 function useScene3D({ flag = null, event = null } = {}) {
     const [enabled, setEnabled] = useState(false);
 
@@ -86,10 +107,18 @@ function useScene3D({ flag = null, event = null } = {}) {
     return enabled;
 }
 
+/** Aktifkan scene 3D hero (menyetel flag & event khusus hero).
+ * 
+ * @returns {boolean}
+ */
 function useHome3D() {
     return useScene3D({ flag: '__SHOESSHOP_HERO_3D__', event: 'shoesshop:hero-3d' });
 }
 
+/** Aktifkan scene 3D untuk section proses (tanpa flag/event global).
+ * 
+ * @returns {boolean}
+ */
 function useStory3D() {
     return useScene3D();
 }
@@ -97,10 +126,19 @@ function useStory3D() {
 const TAGLINE = 'Made by hand, worn for years, repaired to keep going.';
 const PROOF = ['Full grain', 'Goodyear welt', 'Handmade in Indonesia', 'Re solable'];
 
+/** Ikon sepatu SVG dekoratif untuk section penutup.
+ * 
+ * @param {{className?: string}} props
+ * @returns {JSX.Element}
+ */
 function ShoeMark({ className = '' }) {
     return <svg className={`shoe-mark ${className}`} viewBox="0 0 118 72" aria-hidden="true"><path d="M18 12c12 3 18 11 25 26 9 17 27 18 43 20 15 2 23 7 23 15H13C3 73 1 66 5 58l8-16c3-7 2-17 5-30Z" fill="currentColor" /><path d="M27 23c7 3 12 8 17 17M45 20c7 4 13 10 17 19M63 30c6 3 12 7 16 12" fill="none" stroke="#f3eee1" strokeWidth="3" strokeLinecap="round" /></svg>;
 }
 
+/** Hook reveal per-section: menandai elemen [data-reveal] saat masuk viewport.
+ * 
+ * @returns {Object} Ref root container.
+ */
 function useSectionReveal() {
     const root = useRef(null);
 
@@ -132,6 +170,11 @@ function useSectionReveal() {
     return root;
 }
 
+/** Hero 'journey' scroll-driven: teks hero memudar, cerita muncul, stage 3D mengikuti progres.
+ * 
+ * @param {{boot: Object, t: Object, hero3D: boolean, sceneReady: boolean, onReady: Function, progressRef: Object}} props
+ * @returns {JSX.Element}
+ */
 function HeroJourney({ boot, t, hero3D, sceneReady, onReady, progressRef }) {
     const sectionRef = useRef(null);
     const stickyRef = useRef(null);
@@ -190,6 +233,11 @@ function HeroJourney({ boot, t, hero3D, sceneReady, onReady, progressRef }) {
     </section>;
 }
 
+/** Gambar dengan lapisan parallax ringan (dipakai di beberapa section).
+ * 
+ * @param {{src: string, alt: string, className?: string, speed?: number, zoom?: number, eager?: boolean}} props
+ * @returns {JSX.Element}
+ */
 function ParallaxImage({ src, alt, className, speed = .08, zoom = 0, eager = false }) {
     const layer = useParallax(speed, { max: 32, cover: true, scale: zoom });
     return <div className={className}><div ref={layer} className="shoe-media__layer"><img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" /></div></div>;
@@ -198,6 +246,11 @@ function ParallaxImage({ src, alt, className, speed = .08, zoom = 0, eager = fal
 const PRODUCT_DRIFT = [0.055, -0.04, 0.06, -0.05, 0.045, -0.05, 0.055, -0.045, 0.05, -0.055];
 const BESTSELLERS = ['boots', 'chelsea', 'derby', 'docmart'];
 
+/** Kartu produk dengan parallax, galeri foto (prev/next), dan badge opsional.
+ * 
+ * @param {{model: Object, index: number, badge?: string, aligned?: boolean}} props
+ * @returns {JSX.Element}
+ */
 function ProductCard({ model, index, badge, aligned = false }) {
     const drift = useParallax(PRODUCT_DRIFT[index % PRODUCT_DRIFT.length], { max: 26, cover: true });
     const images = useMemo(() => [...new Set([model.image, ...(model.gallery || [])].filter(Boolean))], [model]);
@@ -205,6 +258,7 @@ function ProductCard({ model, index, badge, aligned = false }) {
     const current = images[active] || model.image;
 
     const step = (event, delta) => {
+    // step(): pindah foto galeri; hentikan propagasi agar tidak memicu klik kartu.
         event.preventDefault();
         event.stopPropagation();
         setActive((value) => Math.max(0, Math.min(images.length - 1, value + delta)));
@@ -252,6 +306,11 @@ const DEPTH_CHAPTERS = [
     },
 ];
 
+/** Rail koleksi horizontal yang digerakkan scroll (sticky).
+ * 
+ * @param {{models: Array}} props
+ * @returns {JSX.Element}
+ */
 function CollectionRail({ models }) {
     const sectionRef = useRef(null);
     const trackRef = useRef(null);
@@ -280,6 +339,10 @@ function CollectionRail({ models }) {
     </section>;
 }
 
+/** Tagline yang muncul kata-per-kata saat masuk viewport.
+ * 
+ * @returns {JSX.Element}
+ */
 function TaglineReveal() {
     const ref = useRef(null);
     const [active, setActive] = useState(false);
@@ -311,6 +374,10 @@ function TaglineReveal() {
     </section>;
 }
 
+/** Form newsletter dengan validasi email, honeypot anti-bot, dan feedback status.
+ * 
+ * @returns {JSX.Element}
+ */
 function Newsletter() {
     const [email, setEmail] = useState('');
     const [status, setStatus] = useState('idle');
@@ -319,6 +386,7 @@ function Newsletter() {
     const honeypot = useRef(null);
 
     const submit = async (event) => {
+    // submit(): validasi email, kirim ke server (mode server), lalu tampilkan sukses atau error.
         event.preventDefault();
         const value = email.trim();
 
@@ -397,6 +465,11 @@ const PROCESS_STEPS = [
     ['05', 'Your pair', 'Checked, packed, and ready to become part of your everyday.'],
 ];
 
+/** Section proses 'material ke sepatu': langkah berubah mengikuti scroll, dengan stage 3D/gambar.
+ * 
+ * @param {{images: Array}} props
+ * @returns {JSX.Element}
+ */
 function FromMaterialToPair({ images }) {
     const sectionRef = useRef(null);
     const storyProgress = useRef(0);
@@ -405,6 +478,7 @@ function FromMaterialToPair({ images }) {
     const story3D = useStory3D();
 
     useEffect(() => {
+    // Pantau preferensi reduced-motion untuk mematikan efek berat bila diminta pengguna.
         const media = window.matchMedia('(prefers-reduced-motion: reduce)');
         const updatePreference = () => setReducedMotion(media.matches);
         updatePreference();
@@ -413,6 +487,7 @@ function FromMaterialToPair({ images }) {
     }, []);
 
     useEffect(() => {
+    // Petakan scroll ke langkah proses aktif (0..4) berbasis rAF agar hemat.
         let frame = 0;
         const update = () => {
             frame = 0;
@@ -463,6 +538,11 @@ function FromMaterialToPair({ images }) {
     </section>;
 }
 
+/** Section best seller: menampilkan model unggulan dengan kartu produk.
+ * 
+ * @param {{models: Array}} props
+ * @returns {JSX.Element}
+ */
 function BestSellers({ models }) {
     return <section className="shoe-section shoe-bestsellers" aria-labelledby="bestsellers-title">
         <div className="shoe-bestsellers__head" data-reveal>
@@ -480,11 +560,17 @@ function BestSellers({ models }) {
 
 const GALLERY_ROW_SIZES = [5, 5, 5];
 
+/** Galeri foto multi-baris dengan gerak horizontal berlawanan arah saat scroll.
+ * 
+ * @param {{models: Array}} props
+ * @returns {JSX.Element|null}
+ */
 function ShoeGallery({ models }) {
     const sectionRef = useRef(null);
     const rowRefs = useRef([]);
 
     const images = useMemo(() => {
+    // Susun kumpulan gambar unik dari semua model untuk isi galeri.
         const perModel = models.map((model) => [model.image, ...(model.gallery || [])].filter(Boolean));
         const longest = perModel.reduce((max, list) => Math.max(max, list.length), 0);
         const pool = [];
@@ -502,6 +588,7 @@ function ShoeGallery({ models }) {
     }, [models]);
 
     const rows = useMemo(() => {
+    // Bagi gambar ke beberapa baris berukuran tetap untuk layout galeri.
         let cursor = 0;
         return GALLERY_ROW_SIZES.map((count) => {
             const row = [];
@@ -514,6 +601,7 @@ function ShoeGallery({ models }) {
     }, [images]);
 
     useEffect(() => {
+    // Animasikan baris galeri: baris genap & ganjil bergerak berlawanan mengikuti progres scroll.
         const section = sectionRef.current;
         if (!section || !images.length) return undefined;
 
@@ -569,6 +657,11 @@ function ShoeGallery({ models }) {
     </section>;
 }
 
+/** Landing page utama (versi 1).
+ * 
+ * @param {{models?: Array}} props
+ * @returns {JSX.Element}
+ */
 export default function Home({ models = [] }) {
     const { t } = useLanguage();
     const pageRef = useSectionReveal();
@@ -578,16 +671,19 @@ export default function Home({ models = [] }) {
     const [sceneReady, setSceneReady] = useState(false);
 
     useEffect(() => {
+    // Reset status scene siap saat dukungan 3D dimatikan.
         if (!hero3D) setSceneReady(false);
     }, [hero3D]);
 
     const handleSceneReady = useCallback(() => {
+    // handleSceneReady(): tandai scene 3D siap dan umumkan via flag global + event.
         setSceneReady(true);
         window.__SHOESSHOP_HERO_READY__ = true;
         window.dispatchEvent(new Event('shoesshop:hero-ready'));
     }, []);
 
     useEffect(() => {
+    // Sinkronkan tinggi header ke CSS variable --header-h (via ResizeObserver).
         const header = document.querySelector('.hm-header');
         if (!header) return undefined;
         const sync = () => {
@@ -604,11 +700,13 @@ export default function Home({ models = [] }) {
     }, []);
 
     const bestSellers = useMemo(() => {
+    // Pilih model best seller berdasarkan daftar slug prioritas.
         const bySlug = new Map(models.map((model) => [model.slug, model]));
         return BESTSELLERS.map((slug) => bySlug.get(slug)).filter(Boolean);
     }, [models]);
 
     const processImages = useMemo(() => {
+    // Pilih urutan gambar untuk section proses dari galeri model boots.
         const boot = models.find((model) => model.slug === 'boots') || models[0];
         if (!boot) return [];
         const g = boot.gallery || [];

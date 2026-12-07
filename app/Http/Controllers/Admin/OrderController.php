@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * app/Http/Controllers/Admin/OrderController.php
+ *
+ * Panel admin untuk mengelola pesanan: daftar & pencarian, penugasan
+ * pengiriman, pembaruan status pengiriman & tahap produksi, penandaan
+ * pembayaran lunas manual, pembatalan, dan pengunduhan foto kaki.
+ */
+
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\ProductionStage;
@@ -22,8 +30,19 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Menyediakan operasi admin untuk pengelolaan pesanan.
+ */
 class OrderController extends Controller
 {
+    /**
+     * Menampilkan daftar pesanan admin dengan filter pencarian dan tahap
+     * produksi, beserta statistik ringkas dan opsi pilihan.
+     *
+     * @param  Request  $request  Permintaan berisi filter q dan stage.
+     * @param  ShipmentTracker  $tracker  Pelacak pengiriman.
+     * @return Response|JsonResponse
+     */
     public function index(Request $request, ShipmentTracker $tracker): Response|JsonResponse
     {
         $payload = $this->payload($tracker, $request);
@@ -35,6 +54,15 @@ class OrderController extends Controller
         return Inertia::render('Admin/Orders', $payload);
     }
 
+    /**
+     * Menugaskan kurir, layanan, nomor resi, dan biaya pengiriman ke pesanan.
+     * Memvalidasi nomor resi lalu mengirim notifikasi bila resi terisi.
+     *
+     * @param  Request  $request  Data pengiriman dari form admin.
+     * @param  Order  $order  Pesanan yang diberi pengiriman.
+     * @param  ShipmentTracker  $tracker  Pelacak pengiriman.
+     * @return RedirectResponse|JsonResponse
+     */
     public function assignShipment(Request $request, Order $order, ShipmentTracker $tracker): RedirectResponse|JsonResponse
     {
         if ($order->status === 'cancelled') {
@@ -70,6 +98,15 @@ class OrderController extends Controller
         return $this->done($request, "Data pengiriman {$order->number} tersimpan.");
     }
 
+    /**
+     * Memperbarui status pengiriman pesanan beserta catatan dan lokasi.
+     * Wajib memiliki data pengiriman dan mengirim notifikasi pembaruan.
+     *
+     * @param  Request  $request  Berisi status, catatan, dan lokasi.
+     * @param  Order  $order  Pesanan yang statusnya diperbarui.
+     * @param  ShipmentTracker  $tracker  Pelacak pengiriman.
+     * @return RedirectResponse|JsonResponse
+     */
     public function updateStatus(Request $request, Order $order, ShipmentTracker $tracker): RedirectResponse|JsonResponse
     {
         if ($order->status === 'cancelled') {
@@ -107,6 +144,15 @@ class OrderController extends Controller
         return $this->done($request, "Status {$order->number} diperbarui.");
     }
 
+    /**
+     * Memperbarui tahap produksi pesanan (mis. potong, jahit, QC) dan
+     * mengirim notifikasi pembaruan tahap.
+     *
+     * @param  Request  $request  Berisi tahap produksi baru.
+     * @param  Order  $order  Pesanan yang tahapnya diperbarui.
+     * @param  ShipmentTracker  $tracker  Pelacak produksi.
+     * @return RedirectResponse|JsonResponse
+     */
     public function updateStage(Request $request, Order $order, ShipmentTracker $tracker): RedirectResponse|JsonResponse
     {
         if ($order->status === 'cancelled') {
@@ -125,6 +171,15 @@ class OrderController extends Controller
         return $this->done($request, "Tahap produksi {$order->number} diperbarui.");
     }
 
+    /**
+     * Menandai pembayaran (DP atau pelunasan) pesanan sebagai lunas secara manual
+     * oleh admin, mencatat admin yang menandai.
+     *
+     * @param  Request  $request  Berisi tipe pembayaran dan catatan.
+     * @param  Order  $order  Pesanan yang pembayarannya ditandai.
+     * @param  PaymentService  $service  Layanan pembayaran.
+     * @return RedirectResponse|JsonResponse
+     */
     public function markPayment(Request $request, Order $order, PaymentService $service): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
@@ -141,6 +196,15 @@ class OrderController extends Controller
         return $this->done($request, "Pembayaran {$order->number} ditandai lunas.");
     }
 
+    /**
+     * Membatalkan pesanan dari sisi admin beserta alasan pembatalannya.
+     * Menolak pembatalan pesanan yang sudah selesai dan menggugurkan
+     * seluruh payment yang masih pending.
+     *
+     * @param  Request  $request  Berisi alasan pembatalan opsional.
+     * @param  Order  $order  Pesanan yang dibatalkan.
+     * @return RedirectResponse|JsonResponse
+     */
     public function cancel(Request $request, Order $order): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
@@ -172,6 +236,11 @@ class OrderController extends Controller
 
     /**
      * Foto kaki bersifat privat; hanya admin yang boleh mengunduhnya.
+     * Memastikan item benar milik pesanan dan path file aman sebelum diunduh.
+     *
+     * @param  Order  $order  Pesanan pemilik item.
+     * @param  OrderItem  $item  Item pesanan yang foto kakinya diminta.
+     * @return \Symfony\Component\HttpFoundation\StreamedResponse
      */
     public function footPhoto(Order $order, OrderItem $item)
     {
@@ -191,6 +260,11 @@ class OrderController extends Controller
 
     /**
      * Payload dipakai dua jalur: props Inertia (SSR/test) dan JSON untuk SPA statis.
+     * Menyusun data pesanan terpaginasikan, statistik, filter, dan opsi pilihan.
+     *
+     * @param  ShipmentTracker  $tracker  Pelacak pengiriman.
+     * @param  Request  $request  Permintaan berisi filter pencarian dan tahap.
+     * @return array Payload daftar pesanan admin.
      */
     private function payload(ShipmentTracker $tracker, Request $request): array
     {
@@ -287,6 +361,13 @@ class OrderController extends Controller
         ];
     }
 
+    /**
+     * Mengemas respons sukses operasi admin dalam bentuk JSON atau redirect.
+     *
+     * @param  Request  $request  Permintaan asal.
+     * @param  string  $message  Pesan sukses yang ditampilkan.
+     * @return RedirectResponse|JsonResponse
+     */
     private function done(Request $request, string $message): RedirectResponse|JsonResponse
     {
         if ($request->wantsJson()) {
@@ -296,6 +377,13 @@ class OrderController extends Controller
         return back()->with('success', $message);
     }
 
+    /**
+     * Mengemas respons gagal operasi admin dalam bentuk JSON atau redirect.
+     *
+     * @param  Request  $request  Permintaan asal.
+     * @param  string  $message  Pesan error yang ditampilkan.
+     * @return RedirectResponse|JsonResponse
+     */
     private function failed(Request $request, string $message): RedirectResponse|JsonResponse
     {
         if ($request->wantsJson()) {

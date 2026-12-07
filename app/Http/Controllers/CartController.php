@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * app/Http/Controllers/CartController.php
+ *
+ * Mengelola keranjang belanja yang disimpan di session: menampilkan isi,
+ * menambah item (preset/kustom), mengubah jumlah, dan menghapus item.
+ * Mendukung respons JSON untuk SPA maupun redirect Inertia.
+ */
+
 namespace App\Http\Controllers;
 
 use App\Support\SketchCatalog;
@@ -9,8 +17,18 @@ use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Menangani operasi keranjang belanja berbasis session.
+ */
 class CartController extends Controller
 {
+    /**
+     * Menampilkan isi keranjang beserta subtotal.
+     * Mengembalikan JSON untuk SPA statis atau halaman Inertia Sketch/Cart.
+     *
+     * @param  Request  $request  Permintaan pembaca keranjang.
+     * @return Response|JsonResponse
+     */
     public function index(Request $request): Response|JsonResponse
     {
         $items = array_values($request->session()->get('cart.items', []));
@@ -24,6 +42,13 @@ class CartController extends Controller
         return Inertia::render('Sketch/Cart', $payload);
     }
 
+    /**
+     * Menambahkan produk (preset atau kustom) ke keranjang.
+     * Menyimpan data fit, mengunggah foto kaki (wajib login), lalu menulis ke session.
+     *
+     * @param  Request  $request  Data produk, ukuran, seleksi kustom, fit, dan foto.
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -89,6 +114,14 @@ class CartController extends Controller
         return redirect()->route('sketch.cart')->with('success', 'Produk ditambahkan ke keranjang.');
     }
 
+    /**
+     * Mengubah jumlah (qty) sebuah item keranjang pada session.
+     * Mengembalikan isi keranjang terbaru dalam JSON atau kembali ke halaman sebelumnya.
+     *
+     * @param  Request  $request  Berisi qty baru.
+     * @param  string  $item  ID item keranjang yang diubah.
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function update(Request $request, string $item)
     {
         $data = $request->validate(['qty' => ['required', 'integer', 'between:1,10']]);
@@ -109,6 +142,14 @@ class CartController extends Controller
         return back();
     }
 
+    /**
+     * Menghapus sebuah item dari keranjang pada session.
+     * Mengembalikan isi keranjang terbaru dalam JSON atau redirect.
+     *
+     * @param  Request  $request  Permintaan penghapusan.
+     * @param  string  $item  ID item keranjang yang dihapus.
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function destroy(Request $request, string $item)
     {
         $cart = $request->session()->get('cart.items', []);
@@ -127,6 +168,12 @@ class CartController extends Controller
         return back()->with('success', 'Produk dihapus dari keranjang.');
     }
 
+    /**
+     * Menghitung subtotal keranjang dari total unit tiap item dikali qty.
+     *
+     * @param  array  $items  Daftar item keranjang.
+     * @return int Subtotal harga.
+     */
     private function subtotal(array $items): int
     {
         return array_sum(array_map(fn (array $item) => $item['unit_total'] * $item['qty'], $items));

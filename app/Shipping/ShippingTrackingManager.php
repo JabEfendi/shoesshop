@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * app/Shipping/ShippingTrackingManager.php
+ * Pemilih implementasi TrackingProvider berdasarkan konfigurasi.
+ */
+
 namespace App\Shipping;
 
 /**
@@ -8,11 +13,13 @@ namespace App\Shipping;
  */
 class ShippingTrackingManager
 {
+    /** Ambil provider aktif (atau provider bernama tertentu). */
     public function provider(?string $name = null): TrackingProvider
     {
         return $this->resolve($name ?: (string) config('shipping.provider', 'manual'));
     }
 
+    /** Petakan nama provider ke instance implementasinya. */
     public function resolve(string $name): TrackingProvider
     {
         return match ($name) {
@@ -22,6 +29,7 @@ class ShippingTrackingManager
         };
     }
 
+    /** Nama provider aktif untuk info di UI. */
     public function activeName(): string
     {
         return $this->provider()->name();

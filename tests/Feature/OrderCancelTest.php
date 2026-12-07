@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Feature/OrderCancelTest.php
+ * Ringkasan: File ini menguji pembatalan order: customer membatalkan order belum dibayar, tidak dapat membatalkan setelah DP, customer lain ditolak, dan pembayaran terhenti setelah dibatalkan.
+ */
+
 
 namespace Tests\Feature;
 
@@ -8,10 +13,16 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * File ini menguji pembatalan order: customer membatalkan order belum dibayar, tidak dapat membatalkan setelah DP, customer lain ditolak, dan pembayaran terhenti setelah dibatalkan.
+ */
 class OrderCancelTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Customer dapat membatalkan order belum dibayar dan pembayaran DP menjadi expired.
+     */
     public function test_customer_can_cancel_unpaid_order(): void
     {
         $order = $this->makeOrder();
@@ -28,6 +39,9 @@ class OrderCancelTest extends TestCase
         $this->assertSame(Payment::STATUS_EXPIRED, $payment->refresh()->status);
     }
 
+    /**
+     * Order yang sudah membayar DP tidak dapat dibatalkan customer.
+     */
     public function test_customer_cannot_cancel_after_dp_paid(): void
     {
         $order = $this->makeOrder(['payment_status' => 'dp_paid', 'status' => 'production']);
@@ -40,6 +54,9 @@ class OrderCancelTest extends TestCase
         $this->assertSame('production', $order->refresh()->status);
     }
 
+    /**
+     * Customer lain tidak boleh membatalkan order milik pengguna lain.
+     */
     public function test_other_customer_cannot_cancel_order(): void
     {
         $order = $this->makeOrder();
@@ -50,6 +67,9 @@ class OrderCancelTest extends TestCase
             ->assertForbidden();
     }
 
+    /**
+     * Pembayaran tidak bisa dimulai setelah order dibatalkan.
+     */
     public function test_payment_cannot_start_after_cancellation(): void
     {
         $order = $this->makeOrder(['status' => 'cancelled', 'cancelled_at' => now()]);

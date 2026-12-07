@@ -1,22 +1,34 @@
+/** resources/js/Pages/Sketch/CustomizerPreview.jsx
+ * Halaman review konfigurasi custom (langkah 3 dari 6): ringkasan pilihan, preview 3D final, dan total harga sebelum pilih ukuran.
+ */
 import { lazy, Suspense, useMemo } from 'react';
 import { useSyncShoeStore } from '../../Components/Sketch/useSyncShoeStore';
 import { Link, usePage } from '@inertiajs/react';
 import SketchLayout, { fmt } from '../../Components/Sketch/SketchLayout';
 import { Reveal, SectionHeading } from '../../Components/Parallax/index.jsx';
 const Shoe3DStage = lazy(() => import('../../Components/Sketch/Shoe3DStage'));
+// Stage 3D final di-lazy-load agar hanya dimuat saat halaman review dibuka.
 
+/** Halaman review konfigurasi custom (langkah 3 dari 6).
+ * 
+ * @param {{model: Object, elements: Array, lead_time: string, garansi: string}} props
+ * @returns {JSX.Element}
+ */
 export default function CustomizerPreview({ model, elements, lead_time, garansi }) {
     const modelElements = model.customElements || model.custom_elements;
     elements = modelElements ? elements.filter((element) => modelElements.includes(element.slug)) : elements;
     const { url } = usePage();
     const selected = useMemo(() => {
+    // Baca `selection` dari query URL dan normalisasi agar indeks valid terhadap default elemen.
         let raw;
         try { raw = JSON.parse(new URLSearchParams(url.split('?')[1] || '').get('selection') || '{}'); } catch { raw = {}; }
         return Object.fromEntries(elements.map(e => [e.slug, Number.isInteger(raw?.[e.slug]) && e.defaults[raw[e.slug]] ? raw[e.slug] : 0]));
     }, [url, elements]);
     useSyncShoeStore(elements, selected, model);
+    // Sinkronkan pilihan ke store sepatu untuk render stage 3D.
     const editUrl = `/sketch/custom/${model.slug}?selection=${encodeURIComponent(JSON.stringify(selected))}`;
     const picks = elements.map((e, i) => ({
+    // Rangkum tiap pilihan (nilai opsi + harga tambahan) dan total akhir.
         el: e,
         v: e.defaults[selected[e.slug] ?? 0],
         add: e.defaults[selected[e.slug] ?? 0]?.p || 0,

@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * database/seeders/ProductSeeder.php
+ * Seeder katalog: mengisi produk (updateOrCreate) dari katalog SketchCatalog dan menambah opsi kustomisasi.
+ */
+
 namespace Database\Seeders;
 
 use App\Models\Product;
@@ -7,8 +12,14 @@ use App\Models\CustomizationOption;
 use App\Support\SketchCatalog;
 use Illuminate\Database\Seeder;
 
+/**
+ * Mengisi data produk beserta opsi kustomisasi per kategori.
+ */
 class ProductSeeder extends Seeder
 {
+    /**
+     * Membuat/membarui produk, menyinkronkan katalog SPA, lalu mengisi opsi kustomisasi.
+     */
     public function run(): void
     {
         $leather = Product::updateOrCreate(['slug' => 'leather-boot'], [

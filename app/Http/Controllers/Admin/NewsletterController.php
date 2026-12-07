@@ -1,13 +1,29 @@
 <?php
 
+/**
+ * app/Http/Controllers/Admin/NewsletterController.php
+ *
+ * Aksi admin untuk mengekspor seluruh pelanggan newsletter ke berkas CSV,
+ * lengkap dengan proteksi terhadap CSV/formula injection.
+ */
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\NewsletterSubscriber;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * Menyediakan ekspor data pelanggan newsletter untuk admin.
+ */
 class NewsletterController extends Controller
 {
+    /**
+     * Mengunduh seluruh pelanggan newsletter sebagai CSV secara streaming.
+     * Data dibaca per batch agar hemat memori untuk jumlah besar.
+     *
+     * @return StreamedResponse Unduhan CSV.
+     */
     public function export(): StreamedResponse
     {
         $filename = 'newsletter-subscribers-'.now()->format('Ymd-His').'.csv';

@@ -1,3 +1,8 @@
+/**
+ * resources/js/Components/Parallax/index.jsx
+ * Mesin parallax ringan: bus scroll rAF bersama, hook useParallax/usePointerParallax,
+ * dan komponen layer (ParallaxElement/Layer/Image), Reveal, Hero, SectionHeading, Marquee.
+ */
 import React, { useEffect, useRef } from 'react';
 
 /* =====================================================================
@@ -6,6 +11,7 @@ import React, { useEffect, useRef } from 'react';
 const subscribers = new Set();
 let ticking = false;
 
+/** Handler scroll global: gabungkan banyak update layer ke dalam satu requestAnimationFrame. */
 function onScroll() {
     if (ticking) return;
     ticking = true;
@@ -18,6 +24,11 @@ function onScroll() {
     });
 }
 
+/**
+ * Daftarkan fungsi layer ke bus scroll; pasang listener scroll/resize saat subscriber pertama
+ * dan lepas otomatis saat subscriber terakhir. @param {Function} fn dipanggil dengan tinggi viewport.
+ * @returns {Function} unsubscribe
+ */
 function subscribe(fn) {
     if (subscribers.size === 0 && typeof window !== 'undefined') {
         window.addEventListener('scroll', onScroll, { passive: true });
@@ -33,6 +44,7 @@ function subscribe(fn) {
     };
 }
 
+/** True bila user memilih reduced-motion; dipakai untuk mematikan animasi reveal. */
 const prefersReduced = () =>
     typeof window !== 'undefined' &&
     window.matchMedia &&

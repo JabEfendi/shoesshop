@@ -1,11 +1,22 @@
 <?php
 
+/**
+ * database/migrations/2026_11_17_000002_add_payment_and_shipping_fields_to_orders_table.php
+ * Menambah kolom pengiriman & pembayaran pada orders (kurir, layanan, ETD, provider, DP, lunas, kedaluwarsa).
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi penambahan kolom detail pengiriman dan pembayaran pada pesanan.
+ */
 return new class extends Migration
 {
+    /**
+     * Menambah kolom pengiriman & pembayaran serta index status pembayaran pada orders.
+     */
     public function up(): void
     {
         Schema::table('orders', function (Blueprint $table) {
@@ -20,6 +31,9 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Menghapus kolom pengiriman & pembayaran yang ditambahkan pada orders.
+     */
     public function down(): void
     {
         Schema::table('orders', function (Blueprint $table) {

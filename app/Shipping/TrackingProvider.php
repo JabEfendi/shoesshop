@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * app/Shipping/TrackingProvider.php
+ * Kontrak provider tracking pengiriman (riwayat resi & status).
+ */
+
 namespace App\Shipping;
 
 use App\Models\OrderShipment;

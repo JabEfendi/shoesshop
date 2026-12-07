@@ -1,10 +1,19 @@
 <?php
 
+/**
+ * app/Support/OrderNumberGenerator.php
+ * Pembuat nomor invoice berurutan per hari (format INV/YYYYMMDD/NNNNN)
+ * dengan penguncian counter agar aman dari checkout bersamaan.
+ */
+
 namespace App\Support;
 
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Generator nomor invoice aman-konkurensi berbasis tabel order_counters.
+ */
 class OrderNumberGenerator
 {
     /**

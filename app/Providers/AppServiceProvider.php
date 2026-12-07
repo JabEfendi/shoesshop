@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * app/Providers/AppServiceProvider.php
+ *
+ * Provider aplikasi utama: mengamankan konfigurasi produksi (debug, HTTPS),
+ * mengatur trusted proxies, serta mendaftarkan berbagai rate limiter
+ * untuk endpoint rawan penyalahgunaan (newsletter, auth, keranjang, dll).
+ */
+
 namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
@@ -10,8 +18,16 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
+/**
+ * Menyiapkan keamanan runtime, trusted proxies, dan rate limiter aplikasi.
+ */
 class AppServiceProvider extends ServiceProvider
 {
+    /**
+     * Menjalankan konfigurasi saat boot: memaksa mode aman di produksi,
+     * HTTPS bila dikonfigurasi, mengatur trusted proxies, dan mendaftarkan
+     * rate limiter per endpoint.
+     */
     public function boot(): void
     {
         // Jangan pernah menampilkan stack trace / isi environment di production,

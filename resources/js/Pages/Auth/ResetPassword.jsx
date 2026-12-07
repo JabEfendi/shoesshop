@@ -1,3 +1,6 @@
+/** resources/js/Pages/Auth/ResetPassword.jsx
+ * Halaman reset kata sandi: mengisi kata sandi baru memakai token dari tautan email.
+ */
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
@@ -5,11 +8,17 @@ import { Reveal, ParallaxImage } from '../../Components/Parallax/index.jsx';
 import { isServerMode, submitJson, toFieldErrors } from '../../lib/api';
 
 const tokenFromUrl = () => {
+// Ambil token reset dari path URL (mis. /reset-password/{token}) bila tidak dikirim via props.
     if (typeof window === 'undefined') return '';
     const parts = window.location.pathname.split('/').filter(Boolean);
     return parts[0] === 'reset-password' ? parts[1] || '' : '';
 };
 
+/** Halaman reset kata sandi memakai token dari tautan email.
+ * 
+ * @param {{token?: string, email?: string}} props
+ * @returns {JSX.Element}
+ */
 export default function ResetPassword({ token = '', email = '' }) {
     const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
     const [data, setData] = useState({
@@ -22,8 +31,10 @@ export default function ResetPassword({ token = '', email = '' }) {
     const [errors, setErrors] = useState({});
 
     const setField = (key, value) => setData((current) => ({ ...current, [key]: value }));
+    // setField(): perbarui satu kolom state form reset.
 
     const submit = async (e) => {
+    // submit(): kirim token, email, dan kata sandi baru; redirect saat sukses.
         e.preventDefault();
         setErrors({});
 

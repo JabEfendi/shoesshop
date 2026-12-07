@@ -1,3 +1,6 @@
+/** resources/js/Pages/Sketch/Shop.jsx
+ * Halaman koleksi preset: grid produk dengan filter kategori, urutan harga, dan pemilih varian warna.
+ */
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import SketchLayout, { fmt } from '../../Components/Sketch/SketchLayout';
@@ -5,11 +8,17 @@ import ColorSwatches, { resolveVariants } from '../../Components/Sketch/ColorSwa
 import { useQueryState } from '../../lib/useQueryState';
 
 const CATEGORIES = [
+// Kategori filter yang tersedia di toolbar koleksi.
     ['all', 'Semua'],
     ['casual', 'Casual'],
     ['formal', 'Formal'],
 ];
 
+/** Kartu produk koleksi dengan pemilih varian warna.
+ * 
+ * @param {{product: Object}} props
+ * @returns {JSX.Element}
+ */
 function ProductCard({ product }) {
     const variants = resolveVariants(product);
     const [variant, setVariant] = useState(0);
@@ -39,6 +48,11 @@ function ProductCard({ product }) {
     );
 }
 
+/** Halaman koleksi preset dengan filter kategori & urutan harga.
+ * 
+ * @param {{presets?: Array}} props
+ * @returns {JSX.Element}
+ */
 export default function Shop({ presets = [] }) {
     const [category, setCategory] = useQueryState('kategori', 'all');
     const [sort, setSort] = useQueryState('urut', 'collection');

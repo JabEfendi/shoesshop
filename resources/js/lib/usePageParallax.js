@@ -1,3 +1,7 @@
+/**
+ * resources/js/lib/usePageParallax.js
+ * Koreografi scroll storefront berbasis GSAP ScrollTrigger: elemen data-drift, baris galeri, pin section, dan rail horizontal.
+ */
 import { useEffect } from 'react';
 
 /*
@@ -7,6 +11,7 @@ import { useEffect } from 'react';
  * unmount. Mobile and reduced-motion users keep the static layout.
  */
 
+/** Muat GSAP + ScrollTrigger secara dinamis (lazy) dan daftarkan plugin. */
 async function loadGsap() {
     const [{ gsap }, { ScrollTrigger }] = await Promise.all([
         import('gsap'),
@@ -16,6 +21,12 @@ async function loadGsap() {
     return { gsap, ScrollTrigger };
 }
 
+/**
+ * usePageParallax — pasang efek scroll pada halaman storefront (drift, baris galeri horizontal,
+ * dan pin section bertanda data-pin). Hanya aktif di desktop & bukan reduced-motion; semua efek
+ * dibersihkan saat unmount dan auto-refresh saat resize/font siap.
+ * @param {object} rootRef ref ke elemen akar halaman
+ */
 export function usePageParallax(rootRef) {
     useEffect(() => {
         const root = rootRef.current;
@@ -110,6 +121,13 @@ export function usePageParallax(rootRef) {
     }, [rootRef]);
 }
 
+/**
+ * useHorizontalRail — geser track galeri secara horizontal (dari kanan ke kiri) dikaitkan dengan
+ * scroll vertikal section, bila track lebih lebar dari viewport. Desktop & non-reduced-motion saja.
+ * @param {object} sectionRef ref section
+ * @param {object} trackRef ref track
+ * @param {object} viewportRef ref viewport
+ */
 export function useHorizontalRail(sectionRef, trackRef, viewportRef) {
     useEffect(() => {
         const section = sectionRef.current;

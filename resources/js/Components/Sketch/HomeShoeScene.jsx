@@ -1,8 +1,13 @@
+/**
+ * resources/js/Components/Sketch/HomeShoeScene.jsx
+ * Scene R3F hero/cerita homepage: model sepatu 3D yang bergerak mengikuti scroll & pointer, plus camera rig.
+ */
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Center, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
+/** Path model GLB yang dipakai scene homepage. */
 const MODEL_URL = '/assets/3d-models/leather-boot-home.glb';
 
 // Hero journey (rolling scroll): travel right -> centre -> left with a shallow arc.
@@ -17,6 +22,11 @@ const STORY_SCALE = 1.62;
 const STORY_BASE_Y = -0.7;
 const STORY_TURNS = 1;
 
+/**
+ * ShoeModel — memuat + clone GLB, lalu menganimasikan pivot per frame sesuai varian:
+ * 'hero' (perjalanan horizontal dengan busur) atau 'story' (satu putaran 360° mengikuti progress).
+ * Ada redaman damping untuk gerak halus; memanggil onReady sekali saat model siap.
+ */
 function ShoeModel({ variant = 'hero', progressRef, pointerRef, onReady }) {
     const { scene } = useGLTF(MODEL_URL);
     const pivot = useRef(null);
@@ -93,6 +103,7 @@ function ShoeModel({ variant = 'hero', progressRef, pointerRef, onReady }) {
     </group>;
 }
 
+/** CameraRig — geser kamera halus (z/y) mengikuti progress scroll untuk sensasi kedalaman. */
 function CameraRig({ progressRef }) {
     const { camera } = useThree();
     useFrame(() => {
@@ -104,6 +115,12 @@ function CameraRig({ progressRef }) {
     return null;
 }
 
+/**
+ * HomeShoeScene — wrapper Canvas untuk hero homepage. Memantau pointer global (kecuali
+ * reduced-motion), menjeda frameloop ketika tak terlihat (IntersectionObserver), dan
+ * merender model + camera rig + pencahayaan studio.
+ * @param {object} props { variant, progressRef, onReady }
+ */
 export default function HomeShoeScene({ variant = 'hero', progressRef, onReady }) {
     const isStory = variant === 'story';
     const host = useRef(null);

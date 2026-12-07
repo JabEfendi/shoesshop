@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Feature/OrderNotificationTest.php
+ * Ringkasan: File ini menguji notifikasi order: email order dibuat diantre saat checkout dan webhook pembayaran lunas mengirim email serta WhatsApp bila dikonfigurasi.
+ */
+
 
 namespace Tests\Feature;
 
@@ -11,10 +16,16 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
+/**
+ * File ini menguji notifikasi order: email order dibuat diantre saat checkout dan webhook pembayaran lunas mengirim email serta WhatsApp bila dikonfigurasi.
+ */
 class OrderNotificationTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Order baru mengantrekan email notifikasi "pesanan diterima" kepada customer.
+     */
     public function test_checkout_queues_order_created_email(): void
     {
         Mail::fake();
@@ -29,6 +40,9 @@ class OrderNotificationTest extends TestCase
             && $mail->subjectLine === "Pesanan {$order->number} diterima — SHOESHOP.ID");
     }
 
+    /**
+     * Webhook pembayaran lunas mengantrekan email DP dan mengirim pesan WhatsApp via fonnte.
+     */
     public function test_paid_webhook_queues_payment_email_and_sends_whatsapp_when_configured(): void
     {
         Mail::fake();

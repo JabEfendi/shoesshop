@@ -1,23 +1,38 @@
+/**
+ * resources/js/static/store.js
+ * Store keranjang & pesanan berbasis localStorage untuk SPA statis (fallback tanpa backend Laravel).
+ */
 import { ELEMENTS, getModel, MODEL_ELEMENTS } from './catalog';
 
 const CART_KEY = 'shoesshop-static-cart';
 const ORDER_KEY = 'shoesshop-static-orders';
 const notify = () => window.dispatchEvent(new Event('shoesshop:change'));
 
+/** Baca JSON dari localStorage (fallback array kosong bila korup/kosong). */
 const read = (key) => {
     try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
 };
 
+/** Simpan data ke localStorage dan panaskan event perubahan. */
 const write = (key, value) => {
     localStorage.setItem(key, JSON.stringify(value));
     notify();
 };
 
 export const getCart = () => read(CART_KEY);
+/** Total subtotal keranjang (jumlah unit_total × qty). */
 export const cartSubtotal = (items = getCart()) => items.reduce((total, item) => total + item.unit_total * item.qty, 0);
+/** Ubah kuantitas satu item keranjang (dibatasi 1..10). */
 export const updateCart = (id, qty) => write(CART_KEY, getCart().map((item) => item.id === id ? { ...item, qty: Math.max(1, Math.min(10, qty)) } : item));
+/** Hapus satu item keranjang berdasarkan id. */
 export const removeCart = (id) => write(CART_KEY, getCart().filter((item) => item.id !== id));
 
+/**
+ * Tambah item ke keranjang (preset atau custom). Untuk custom, hitung add_ons dari pilihan elemen
+ * dan simpan design_signature agar item identik tidak terduplikasi. Menulis ulang keranjang + notifikasi.
+ * @param {object} data { type, model_slug, size, selection, fit, foot_photo }
+ * @returns {object} item yang ditambahkan
+ */
 export const addCartItem = ({ type, model_slug, size, selection = {}, fit = {}, foot_photo = null }) => {
     const model = getModel(model_slug);
     const choices = type === 'custom'
@@ -47,6 +62,7 @@ export const addCartItem = ({ type, model_slug, size, selection = {}, fit = {}, 
     return item;
 };
 
+/** Daftar semua pesanan tersimpan (terbaru lebih dulu). */
 export const getOrders = () => read(ORDER_KEY);
 
 /* Tahap produksi internal — mirror dari app/Enums/ProductionStage.php */
@@ -61,6 +77,12 @@ export const PRODUCTION_STAGES = [
     { key: 'delivered', label: 'Diterima', description: 'Paket diterima penerima.' },
 ];
 
+/**
+ * Bangun data pelacakan produksi untuk sebuah pesanan: stage aktif, label, waktu update,
+ * dan daftar tahapan dengan status done/active/pending.
+ * @param {object} order pesanan
+ * @returns {object} meta pelacakan
+ */
 export const buildTracking = (order) => {
     const stage = order?.production_stage || 'queued';
     const currentIndex = Math.max(0, PRODUCTION_STAGES.findIndex((step) => step.key === stage));
@@ -77,6 +99,12 @@ export const buildTracking = (order) => {
     };
 };
 
+/**
+ * Buat pesanan dari isi keranjang (inv-number berbasis waktu), hitung total + DP 50%, isi tahapan
+ * produksi awal, kosongkan keranjang, dan simpan ke daftar pesanan. Null bila keranjang kosong.
+ * @param {object} data { shipping_price, shipping_method, payment_method }
+ * @returns {object|null} pesanan baru
+ */
 export const createOrder = (data = {}) => {
     const items = getCart();
     if (items.length === 0) return null;

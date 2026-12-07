@@ -1,7 +1,16 @@
 <?php
 
+/**
+ * app/Support/DemoMode.php
+ * Gerbang tunggal untuk menentukan apakah mode pembayaran demo boleh aktif,
+ * dengan pengaman agar tidak pernah menyala di production.
+ */
+
 namespace App\Support;
 
+/**
+ * Helper statis untuk mengecek status mode demo pembayaran.
+ */
 class DemoMode
 {
     /**

@@ -1,9 +1,11 @@
 /* =====================================================================
+ * File: resources/css/studio-scene.css
  * /sketch/custom — studio intro scene + grid ghost
  * Adaptasi ringan konsep scene pivenilya.com, di-scope ke halaman pilih model.
  * Palet mengikuti stage 3D yang sudah ada (#2e2f24 / brass #e3b552).
  * ===================================================================== */
 
+/* ==== SCENE SHELL & TOKENS ==== */
 .studio-scene {
   --studio-paper: #f3eee1;
   --studio-brass: #e3b552;
@@ -24,6 +26,7 @@
   overflow: hidden;
 }
 
+/* ==== BACKGROUND DOTS, NOISE & DRIFT ==== */
 .studio-scene__dots {
   position: absolute;
   inset: -6%;
@@ -49,6 +52,7 @@
   z-index: 1;
 }
 
+/* ==== INNER LAYOUT ==== */
 .studio-scene__inner {
   position: relative;
   z-index: 2;
@@ -58,6 +62,7 @@
   padding: 0 20px;
 }
 
+/* ==== TOP BAR (BADGE, META, CLOCK) ==== */
 .studio-scene__top {
   display: flex;
   flex-wrap: wrap;
@@ -98,6 +103,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ==== HERO TITLE & LEAD ==== */
 .studio-scene__title {
   margin: clamp(26px, 4.6vh, 44px) 0 0;
   font-family: 'Playfair Display', Georgia, serif;
@@ -136,6 +142,7 @@
   text-wrap: pretty;
 }
 
+/* ==== CTA ACTIONS ==== */
 .studio-scene__actions {
   display: flex;
   flex-wrap: wrap;
@@ -171,6 +178,7 @@
 }
 .studio-scene__cta:active { transform: translateY(0); }
 
+/* ==== BOTTOM INFO STRIP ==== */
 .studio-scene__strip {
   display: flex;
   flex-wrap: wrap;
@@ -247,11 +255,13 @@
   to { opacity: .06; transform: none; }
 }
 
+/* ==== RESPONSIVE ==== */
 @media (max-width: 767px) {
   .studio-scene { padding: 32px 0 28px; }
   .studio-scene__meta { display: none; }
 }
 
+/* ==== REDUCED MOTION ==== */
 @media (prefers-reduced-motion: reduce) {
   .studio-scene__dots-field { animation: none; }
   .studio-scene__line > span { transform: none; transition: none; }

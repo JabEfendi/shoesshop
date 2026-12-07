@@ -1,3 +1,7 @@
+/**
+ * resources/js/Components/Sketch/Shoe3DStage.jsx
+ * Stage preview produk: tampilkan model 3D interaktif bila GLB ada, jika tidak fallback ke photo-recolor; plus badge & toggle mode.
+ */
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ShoeConfiguratorCanvas } from '../ShoeConfigurator/ShoeModel';
 import { useShoeStore } from '../ShoeConfigurator/useShoeStore';
@@ -8,6 +12,7 @@ export { useSyncShoeStore } from './useSyncShoeStore';
 
 /* Peta elemen kustomisasi Sketch → kategori mesh 3D / photo-recolor. */
 
+/** Loading — overlay spinner dengan label untuk status memuat preview. */
 function Loading({ label = 'Menyiapkan preview...' }) {
     return (
         <div className="position-absolute inset-0 d-flex align-items-center justify-content-center" style={{ zIndex: 30 }}>

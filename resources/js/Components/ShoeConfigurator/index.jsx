@@ -1,3 +1,8 @@
+/**
+ * resources/js/Components/ShoeConfigurator/index.jsx
+ * Orkestrator halaman kustomisasi: memilih mode preview (3D / photo HSL / 2D layered),
+ * memeriksa ketersediaan GLB, dan menyusun panel configurator di samping preview.
+ */
 import { Component, useEffect, useRef, useState } from 'react';
 import { ShoeConfiguratorCanvas } from './ShoeModel';
 import { ConfiguratorPanel } from './ConfiguratorPanel';
@@ -6,6 +11,10 @@ import PhotorealRecoloringPreview from './PhotorealRecoloringPreview';
 import { useShoeStore } from './useShoeStore';
 import { resolveHeadRequestViteDevUrl } from './resolveAssetUrl';
 
+/**
+ * CanvasErrorBoundary — error boundary khusus canvas 3D. Menangkap error render WebGL/GLB
+ * agar aplikasi tidak ikut crash, lalu menampilkan fallback instruksi export GLB.
+ */
 class CanvasErrorBoundary extends Component {
     constructor(props) {
         super(props);
@@ -46,6 +55,12 @@ class CanvasErrorBoundary extends Component {
     }
 }
 
+/**
+ * ShoeConfigurator — komponen utama halaman custom. Mengambil keputusan mode preview
+ * (auto: 3D bila GLB ada → photo → 2D), menampilkan mode pills, loading bar, dan
+ * info footer (mesh terdeteksi / status photo / jumlah layer). Selalu merender ConfiguratorPanel.
+ * @param {object} props { product, categoryLabels, customizationOptions }
+ */
 export default function ShoeConfigurator({ product, categoryLabels, customizationOptions }) {
     const wrapRef = useRef(null);
     const meshesReady = useRef(0);
@@ -116,6 +131,7 @@ export default function ShoeConfigurator({ product, categoryLabels, customizatio
         meshesReady.current = names.length;
     };
 
+    /** Placeholder saat GLB belum tersedia; menampilkan checklist pipeline Blender. */
     const PlaceholderNotReady = ({ reason }) => (
         <div className="h-100 w-100 d-flex align-items-center justify-content-center text-industrial-500 p-4">
             <div className="text-center">
@@ -143,6 +159,7 @@ export default function ShoeConfigurator({ product, categoryLabels, customizatio
         </div>
     );
 
+    /** Tombol pil mode (auto/3d/photo/2d); menandai mode aktif dan badge AUTO. */
     const ModePill = ({ modeId, label, icon, desc }) => {
         const active = previewMode === modeId || (modeId === 'auto' && effectiveMode !== previewMode);
         const eff = effectiveMode === modeId && previewMode === 'auto';

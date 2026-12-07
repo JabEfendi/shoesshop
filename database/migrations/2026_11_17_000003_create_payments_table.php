@@ -1,11 +1,22 @@
 <?php
 
+/**
+ * database/migrations/2026_11_17_000003_create_payments_table.php
+ * Membuat tabel payments untuk transaksi DP/pelunasan per pesanan.
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi pembuatan tabel pembayaran per pesanan.
+ */
 return new class extends Migration
 {
+    /**
+     * Membuat tabel payments beserta index gabungan untuk query status per pesanan.
+     */
     public function up(): void
     {
         Schema::create('payments', function (Blueprint $table) {
@@ -30,6 +41,9 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Menghapus tabel payments.
+     */
     public function down(): void
     {
         Schema::dropIfExists('payments');

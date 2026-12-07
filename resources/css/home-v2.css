@@ -1,7 +1,9 @@
 /* =========================================================
+   File: resources/css/home-v2.css
    Homepage V2 — cinematic 3D collection stage
    ========================================================= */
 
+/* ==== BASE TOKENS & TYPOGRAPHY ==== */
 .hv2 {
     --hv2-bg: #f6f1e7;
     --hv2-surface: #eee7d9;
@@ -185,8 +187,8 @@
     background:
         radial-gradient(48% 52% at 50% 48%, var(--hv2-accent) 0%, transparent 68%),
         radial-gradient(38% 38% at 50% 30%, rgba(255, 255, 255, .55) 0%, transparent 70%);
-    opacity: .5;
-    filter: blur(34px);
+    opacity: .42;
+    filter: blur(42px);
     transition: background 900ms cubic-bezier(.22, 1, .36, 1);
     pointer-events: none;
 }
@@ -450,7 +452,7 @@
 
 .hv2-details {
     display: grid;
-    grid-template-columns: minmax(190px, .8fr) minmax(280px, 1.5fr) auto;
+    grid-template-columns: minmax(200px, .9fr) minmax(300px, 1.7fr) auto;
     gap: clamp(16px, 3vw, 44px);
     align-items: start;
     padding-top: clamp(12px, 1.8vh, 18px);
@@ -475,46 +477,51 @@
     text-wrap: balance;
     animation: hv2-name .5s cubic-bezier(.22, 1, .36, 1);
 }
-.hv2-details__price {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-top: 2px;
-}
-.hv2-details__label,
-.hv2-details__price span {
-    font: 10px/1 'DM Mono', ui-monospace, monospace;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-    color: rgba(36, 31, 24, .5);
-}
-.hv2-details__price b {
-    font: 500 14px/1.3 'DM Mono', ui-monospace, monospace;
-    letter-spacing: .01em;
-    color: var(--hv2-ink);
-}
 
 .hv2-details__info {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
     min-width: 0;
     animation: hv2-fade-in .5s cubic-bezier(.22, 1, .36, 1);
 }
 .hv2-details__desc {
-    max-width: 48ch;
+    max-width: 54ch;
     color: var(--hv2-muted);
     font-size: 14.5px;
     line-height: 1.6;
     text-wrap: pretty;
 }
 
-.hv2-swatches {
+.hv2-specs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: clamp(18px, 2.6vw, 44px);
+    margin: 0;
+    padding: 0;
+}
+.hv2-specs__item {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
+    min-width: 0;
 }
-.hv2-swatches ul {
+.hv2-specs dt {
+    font: 10px/1 'DM Mono', ui-monospace, monospace;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: rgba(36, 31, 24, .5);
+}
+.hv2-specs dd {
+    margin: 0;
+    font: 500 13px/1.35 'DM Mono', ui-monospace, monospace;
+    letter-spacing: .01em;
+    color: var(--hv2-ink);
+}
+.hv2-specs__item--colors dd { font: inherit; }
+
+.hv2-swatches {
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
@@ -542,8 +549,10 @@
 .hv2-details__actions {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 10px;
+    align-self: stretch;
     padding-top: 2px;
 }
 
@@ -912,6 +921,9 @@
         grid-column: 1 / -1;
         flex-direction: row;
         flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        align-self: auto;
         gap: 20px;
     }
 
@@ -951,7 +963,7 @@
         flex-direction: row;
         gap: 18px;
     }
-    .hv2-swatches ul { gap: 10px; }
+    .hv2-swatches { gap: 10px; }
 
     .hv2-band__track span { padding: 14px 18px; gap: 18px; }
     .hv2-faq__item p { padding-left: 4px; }

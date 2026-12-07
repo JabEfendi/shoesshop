@@ -1,3 +1,11 @@
+/* =====================================================================
+ * File: resources/css/app.css
+ * Ringkasan: Stylesheet global aplikasi: override AdminLTE industrial,
+ *            design system storefront (Hybrid Mood), komponen atelier,
+ *            halaman akun, header/footer, katalog, dan PDP.
+ * ===================================================================== */
+
+/* ==== TAILWIND DIRECTIVES ==== */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -487,6 +495,7 @@ body.hm-body {
 @media (max-width: 767px) {
     .hm-parallax__bg, .hm-parallax__layer, .hm-parallax__media { position: absolute; }
 }
+/* ==== ATELIER UI / STOREFRONT COMPONENTS ==== */
 
 .atelier-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; margin-bottom: 30px; border-block: 1px solid #d9d0c1; }
 .atelier-toolbar label { display: flex; gap: 12px; align-items: center; margin: 0; font-size: 12px; }
@@ -733,6 +742,7 @@ body.hm-body {
 .hm-storefront .form-control:focus, .hm-storefront select:focus { border-color: var(--leather); box-shadow: 0 0 0 3px rgba(164,113,72,.18); }
 .hm-storefront :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--leather); outline-offset: 3px; }
 
+/* ==== MARQUEE BAND, WORKSHOP & SECTION PRIMITIVES ==== */
 
 .hm-marquee-band { padding: 24px 0; border-block: 1px solid var(--line); background: var(--stone); overflow: hidden; }
 .hm-workshop { border-block: 1px solid var(--line); background: var(--stone); padding: clamp(56px, 8vw, 96px) 0; }

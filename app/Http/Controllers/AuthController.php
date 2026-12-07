@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * app/Http/Controllers/AuthController.php
+ *
+ * Menangani seluruh alur autentikasi pengguna: login, registrasi, reset kata
+ * sandi, verifikasi, dan logout. Mendukung respons JSON (SPA) maupun redirect
+ * Inertia. Dirancang untuk mencegah account enumeration.
+ */
+
 namespace App\Http\Controllers;
 
 use App\Models\User;
@@ -11,13 +19,28 @@ use Illuminate\Validation\Rules\Password as PasswordRule;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Mengelola login, registrasi, reset kata sandi, dan logout.
+ */
 class AuthController extends Controller
 {
+    /**
+     * Menampilkan form login.
+     *
+     * @return Response Halaman Inertia Auth/Login.
+     */
     public function create(): Response
     {
         return Inertia::render('Auth/Login');
     }
 
+    /**
+     * Memproses percobaan login dengan kredensial email dan kata sandi.
+     * Mengembalikan JSON untuk SPA atau redirect ke halaman tujuan setelah login.
+     *
+     * @param  Request  $request  Permintaan berisi email, password, dan opsi remember.
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function store(Request $request)
     {
         $request->merge(['email' => Str::lower((string) $request->input('email'))]);
@@ -47,11 +70,23 @@ class AuthController extends Controller
         return redirect()->intended($redirect);
     }
 
+    /**
+     * Menampilkan form registrasi akun baru.
+     *
+     * @return Response Halaman Inertia Auth/Register.
+     */
     public function register(): Response
     {
         return Inertia::render('Auth/Register');
     }
 
+    /**
+     * Memproses pendaftaran akun baru tanpa membocorkan status email terdaftar.
+     * Selalu memberi respons seragam dan tidak melakukan auto-login.
+     *
+     * @param  Request  $request  Data nama, email, dan password (confirmed).
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function registerStore(Request $request)
     {
         $request->merge(['email' => Str::lower((string) $request->input('email'))]);
@@ -86,6 +121,13 @@ class AuthController extends Controller
         return redirect()->route('login')->with('success', $message);
     }
 
+    /**
+     * Menentukan URL tujuan setelah autentikasi berhasil.
+     * Mengarahkan ke halaman verifikasi bila email belum terverifikasi.
+     *
+     * @param  User  $user  Pengguna yang baru berhasil login.
+     * @return string URL tujuan.
+     */
     private function redirectAfterAuth(User $user): string
     {
         if (config('shop.require_email_verification', false) && ! $user->hasVerifiedEmail()) {
@@ -95,11 +137,23 @@ class AuthController extends Controller
         return route('sketch.orders');
     }
 
+    /**
+     * Menampilkan form lupa kata sandi.
+     *
+     * @return Response Halaman Inertia Auth/ForgotPassword.
+     */
     public function showForgotPassword(): Response
     {
         return Inertia::render('Auth/ForgotPassword');
     }
 
+    /**
+     * Mengirim tautan reset kata sandi ke email pengguna.
+     * Selalu membalas dengan pesan sama agar status email tak terdeteksi.
+     *
+     * @param  Request  $request  Berisi email tujuan reset.
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function sendResetLink(Request $request)
     {
         $request->merge(['email' => Str::lower((string) $request->input('email'))]);
@@ -119,6 +173,13 @@ class AuthController extends Controller
         return back()->with('success', $message);
     }
 
+    /**
+     * Menampilkan form reset kata sandi beserta token dan email dari tautan.
+     *
+     * @param  Request  $request  Permintaan pembawa email di query string.
+     * @param  string  $token  Token reset dari tautan email.
+     * @return Response Halaman Inertia Auth/ResetPassword.
+     */
     public function showResetPassword(Request $request, string $token): Response
     {
         return Inertia::render('Auth/ResetPassword', [
@@ -127,6 +188,13 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Memvalidasi token lalu menyimpan kata sandi baru pengguna.
+     * Memberi respons JSON atau redirect sesuai status reset.
+     *
+     * @param  Request  $request  Berisi token, email, dan password baru.
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function resetPassword(Request $request)
     {
         $request->merge(['email' => Str::lower((string) $request->input('email'))]);
@@ -159,6 +227,12 @@ class AuthController extends Controller
             : back()->withErrors(['email' => $message])->with('error', $message);
     }
 
+    /**
+     * Mengeluarkan pengguna: logout, membatalkan sesi, dan memperbarui token CSRF.
+     *
+     * @param  Request  $request  Permintaan logout.
+     * @return \Illuminate\Http\RedirectResponse Redirect ke halaman utama.
+     */
     public function destroy(Request $request)
     {
         Auth::logout();

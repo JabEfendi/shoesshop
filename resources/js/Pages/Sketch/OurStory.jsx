@@ -1,14 +1,22 @@
+/** resources/js/Pages/Sketch/OurStory.jsx
+ * Halaman cerita merek: filosofi, lokasi workshop, dan penjelasan konstruksi Goodyear Welt dengan visual parallax.
+ */
 ﻿import { Link } from '@inertiajs/react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 import { Hero, ParallaxImage, Reveal, SectionHeading, Marquee } from '../../Components/Parallax/index.jsx';
 
 const CONSTRUCTION = [
+// Empat tahap konstruksi Goodyear Welt yang dijelaskan di section 'Craft'.
     ['01', 'Upper Full Grain', 'Kulit lapisan terluar ÔÇö semakin dipakai semakin cantik patinanya.', 'fa-cowhide'],
     ['02', 'Goodyear Welt Strip', 'Lipatan kulit tepi yang dijahit tembus dengan upper + insole ÔÇö inti kekuatan.', 'fa-diagram-next'],
     ['03', 'Rib of Cork Filling', 'Isi gabus alami yang menyesuaikan bentuk telapak kaki seiring waktu.', 'fa-layer-group'],
     ['04', 'Outsole Anti-slip', 'Karet pilihan atau kulit asli ÔÇö tebal, kuat, dan bisa diganti tanpa ganti upper.', 'fa-shoe-prints'],
 ];
 
+/** Halaman Our Story / Craftsmanship.
+ * 
+ * @returns {JSX.Element}
+ */
 export default function OurStory() {
     return (
         <SketchLayout title="Our Story ÔÇö Craftsmanship | SHOESHOP.ID" active="Craft"

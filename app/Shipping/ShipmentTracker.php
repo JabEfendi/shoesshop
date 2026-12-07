@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * app/Shipping/ShipmentTracker.php
+ * Service pusat perubahan status pengiriman dan tahap produksi order.
+ */
+
 namespace App\Shipping;
 
 use App\Enums\ProductionStage;
@@ -290,6 +295,7 @@ class ShipmentTracker
         ];
     }
 
+    /** Susun payload pengiriman + timeline event untuk UI. */
     public function shipmentPayload(OrderShipment $shipment): array
     {
         $provider = $this->manager->provider($shipment->provider ?: null);
@@ -320,6 +326,7 @@ class ShipmentTracker
         ];
     }
 
+    /** Label tampilan untuk kode provider pengiriman. */
     public function providerLabel(?string $provider): string
     {
         return match ($provider) {

@@ -1,3 +1,4 @@
+{{-- resources/views/app.blade.php: layout root Inertia - kerangka HTML, meta SEO, font, gaya global, dan preloader boot aplikasi. --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -136,6 +137,7 @@
 </head>
 <body class="hm-body">
     @inertia
+    {{-- Blok boot-preloader: layar pemuatan awal yang tampil sebelum aplikasi JS siap. --}}
     @verbatim
     <div id="boot-preloader" role="status" aria-live="polite" aria-label="Memuat SHOESHOP.ID">
       <div class="bp-inner">

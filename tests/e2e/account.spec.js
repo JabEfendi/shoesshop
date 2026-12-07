@@ -1,7 +1,13 @@
+/**
+ * tests/e2e/account.spec.js
+ * Test E2E Playwright: registrasi, update profil, simpan alamat, dan prefill alamat saat checkout.
+ */
 import { expect, test } from '@playwright/test';
 
+/** Membuat email unik per-run agar tidak bentrok dengan data test sebelumnya. */
 const uniqueEmail = (prefix) => `e2e-${prefix}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}@example.test`;
 
+/** Helper: buka /register, isi form, submit, lalu tunggu sampai masuk halaman order. */
 async function register(page, email) {
     await page.goto('/register');
     await page.locator('#register-name').fill('E2E Customer');
@@ -12,6 +18,7 @@ async function register(page, email) {
     await page.waitForURL('**/sketch/account/orders');
 }
 
+/** Skenario: customer baru bisa registrasi, ubah profil, lalu menambah alamat utama. */
 test('customer can register, update profile, and save an address', async ({ page }) => {
     const email = uniqueEmail('akun');
 
@@ -39,6 +46,7 @@ test('customer can register, update profile, and save an address', async ({ page
     await expect(page.getByText('Utama')).toBeVisible();
 });
 
+/** Skenario: alamat yang disimpan di profil otomatis terisi (prefill) saat mulai checkout. */
 test('checkout prefills saved address', async ({ page }) => {
     const email = uniqueEmail('alamat');
     await register(page, email);

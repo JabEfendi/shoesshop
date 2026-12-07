@@ -1,13 +1,21 @@
 <?php
 
+/**
+ * database/migrations/2026_10_16_071150_create_users_table.php
+ * Membuat tabel users untuk akun pengguna (nama, email, password, verifikasi).
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi pembuatan tabel akun pengguna.
+ */
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Membuat tabel users dengan identitas, email unik, dan token remember.
      */
     public function up(): void
     {
@@ -23,7 +31,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Menghapus tabel users.
      */
     public function down(): void
     {

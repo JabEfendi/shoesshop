@@ -1,3 +1,7 @@
+/**
+ * resources/js/Components/Sketch/GalleryCarousel.jsx
+ * Carousel foto horizontal (scroll-snap) dengan tombol prev/next, dots, dan badge overlay untuk kartu produk.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
@@ -11,6 +15,7 @@ export default function GalleryCarousel({ images = [], alt = '', height = 260, b
 
     useEffect(() => { setIndex(0); }, [imageKey]);
 
+    /** Scroll track ke slide ke-i (di-clamp ke rentang valid) dengan animasi halus. */
     const scrollToIndex = useCallback((i) => {
         const track = trackRef.current;
         if (!track) return;
@@ -18,6 +23,7 @@ export default function GalleryCarousel({ images = [], alt = '', height = 260, b
         track.scrollTo({ left: clamped * track.clientWidth, behavior: 'smooth' });
     }, [images.length]);
 
+    /** Sinkronkan index aktif dengan posisi scroll track (dipanggil saat user swipe/scroll). */
     const handleScroll = useCallback(() => {
         const track = trackRef.current;
         if (!track || track.clientWidth === 0) return;

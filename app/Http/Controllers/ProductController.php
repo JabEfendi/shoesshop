@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * app/Http/Controllers/ProductController.php
+ *
+ * Menampilkan daftar produk yang terbit dan halaman detail produk beserta
+ * opsi kustomisasi. Katalog sketch dipakai sebagai fallback bila produk
+ * belum ada di database.
+ */
+
 namespace App\Http\Controllers;
 
 use App\Models\Product;
@@ -8,8 +16,16 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Menyajikan katalog dan halaman detail produk.
+ */
 class ProductController extends Controller
 {
+    /**
+     * Menampilkan daftar produk yang sudah dipublikasikan.
+     *
+     * @return Response Halaman Inertia Product/Index.
+     */
     public function index(): Response
     {
         $products = Product::wherePublished(true)
@@ -22,6 +38,13 @@ class ProductController extends Controller
         ]);
     }
 
+    /**
+     * Menampilkan detail satu produk beserta opsi kustomisasinya.
+     * Bila produk tidak ada di DB, fallback ke katalog sketch (404 bila pun tak ada).
+     *
+     * @param  string  $slug  Slug produk yang ditampilkan.
+     * @return Response Halaman Inertia Product/Show.
+     */
     public function show(string $slug): Response
     {
         $product = Product::where('slug', $slug)

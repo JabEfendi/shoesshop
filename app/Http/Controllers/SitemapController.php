@@ -1,13 +1,28 @@
 <?php
 
+/**
+ * app/Http/Controllers/SitemapController.php
+ *
+ * Menghasilkan sitemap.xml dan robots.txt secara dinamis dari halaman statis,
+ * katalog sketch, serta produk yang dipublikasikan.
+ */
+
 namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Support\SketchCatalog;
 use Illuminate\Http\Response;
 
+/**
+ * Menyajikan file sitemap dan robots untuk mesin pencari.
+ */
 class SitemapController extends Controller
 {
+    /**
+     * Menghasilkan sitemap.xml dari URL halaman statis, model sketch, dan produk terbit.
+     *
+     * @return Response Respons XML sitemap.
+     */
     public function sitemap(): Response
     {
         $urls = [
@@ -39,6 +54,12 @@ class SitemapController extends Controller
         return response($xml, 200, ['Content-Type' => 'application/xml']);
     }
 
+    /**
+     * Menghasilkan robots.txt yang mengizinkan perayapan umum namun
+     * menutup area admin, checkout, akun, pesanan, dan demo.
+     *
+     * @return Response Respons teks robots.
+     */
     public function robots(): Response
     {
         $lines = [

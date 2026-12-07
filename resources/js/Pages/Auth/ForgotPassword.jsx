@@ -1,9 +1,16 @@
+/** resources/js/Pages/Auth/ForgotPassword.jsx
+ * Halaman lupa kata sandi: kirim email berisi tautan reset kata sandi ke akun terdaftar.
+ */
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 import { Reveal, ParallaxImage } from '../../Components/Parallax/index.jsx';
 import { isServerMode, submitJson, toFieldErrors } from '../../lib/api';
 
+/** Halaman lupa kata sandi: form minta tautan reset via email.
+ * 
+ * @returns {JSX.Element}
+ */
 export default function ForgotPassword() {
     const [email, setEmail] = useState('');
     const [processing, setProcessing] = useState(false);
@@ -11,6 +18,7 @@ export default function ForgotPassword() {
     const [errors, setErrors] = useState({});
 
     const submit = async (e) => {
+    // submit(): validasi mode server, kirim email reset, tampilkan pesan sukses atau error validasi.
         e.preventDefault();
         setErrors({});
         setMessage('');

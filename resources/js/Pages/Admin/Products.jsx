@@ -1,11 +1,17 @@
+/** resources/js/Pages/Admin/Products.jsx
+ * Halaman admin Produk: daftar produk dengan pencarian & paginasi, plus form tambah/edit/hapus produk (termasuk path model GLB).
+ */
 import { useEffect, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 
 const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(n) || 0);
+// Memformat angka ke Rupiah (IDR) tanpa desimal.
 
 const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
+// Ambil CSRF token dari meta tag untuk header request tulis.
 const JSON_HEADERS = () => ({
+// Header standar request JSON + CSRF untuk aksi admin produk.
     Accept: 'application/json',
     'Content-Type': 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
@@ -13,6 +19,7 @@ const JSON_HEADERS = () => ({
 });
 
 const EMPTY = {
+// Template kosong field form produk untuk mode tambah.
     slug: '',
     name: '',
     description: '',
@@ -23,6 +30,11 @@ const EMPTY = {
     published: true,
 };
 
+/** Panel notifikasi ringkas (sukses/gagal).
+ * 
+ * @param {{error?: boolean, children: any}} props
+ * @returns {JSX.Element|null}
+ */
 function Notice({ error, children }) {
     if (!children) return null;
     return (
@@ -32,6 +44,12 @@ function Notice({ error, children }) {
     );
 }
 
+/** Halaman admin Produk.
+ * Mengelola daftar produk, pencarian, paginasi, serta form tambah/edit/hapus.
+ * 
+ * @param {Object} props - `products`, `pagination`, `filters` opsional dari server.
+ * @returns {JSX.Element}
+ */
 export default function Products({ products: initialProducts = null, pagination: initialPagination = null, filters = null }) {
     const [products, setProducts] = useState(initialProducts || []);
     const [pagination, setPagination] = useState(initialPagination);
@@ -45,6 +63,7 @@ export default function Products({ products: initialProducts = null, pagination:
     const [busy, setBusy] = useState('');
 
     const load = async (nextPage = page, query = search) => {
+    // load(): ambil daftar produk dari API berdasarkan halaman dan kata kunci pencarian.
         setLoading(true);
         setError('');
         try {
@@ -64,12 +83,15 @@ export default function Products({ products: initialProducts = null, pagination:
     };
 
     useEffect(() => {
+    // Muat produk saat mount bila server tidak mengirim data awal.
         if (!initialProducts) load(1, '');
     }, []);
 
     const setField = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+    // setField(): perbarui satu kolom pada state form produk.
 
     const submit = async (event) => {
+    // submit(): simpan produk (POST bila baru, PUT bila edit); error validasi 422 dipetakan per field.
         event.preventDefault();
         setErrors({});
         setNotice('');
@@ -101,6 +123,7 @@ export default function Products({ products: initialProducts = null, pagination:
     };
 
     const remove = async (product) => {
+    // remove(): konfirmasi lalu hapus produk, kemudian muat ulang daftar.
         if (!window.confirm(`Hapus produk "${product.name}"? Tindakan ini tidak bisa dibatalkan.`)) return;
         setBusy(`delete-${product.id}`);
         setNotice('');
@@ -119,11 +142,13 @@ export default function Products({ products: initialProducts = null, pagination:
     };
 
     const logout = async () => {
+    // logout(): POST /logout lalu arahkan ke beranda toko.
         await fetch('/logout', { method: 'POST', credentials: 'same-origin', headers: JSON_HEADERS() });
         window.location.assign('/sketch/home');
     };
 
     const field = (id, label, key, props = {}) => (
+    // field(): helper render input form produk beserta pesan error-nya.
         <div className="form-group mb-2">
             <label htmlFor={id} className="mb-1" style={{ fontSize: 11.5, letterSpacing: '.06em', textTransform: 'uppercase', color: '#64634f' }}>{label}</label>
             <input id={id} className="form-control" value={form?.[key] ?? ''} onChange={(e) => setField(key, e.target.value)} {...props} />

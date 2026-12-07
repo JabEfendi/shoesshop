@@ -1,13 +1,21 @@
 <?php
 
+/**
+ * database/migrations/2026_10_16_071151_create_orders_and_order_items_tables.php
+ * Membuat tabel orders (pesanan) dan order_items (rincian item pesanan).
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi pembuatan tabel pesanan dan rincian itemnya.
+ */
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Membuat tabel orders (header pesanan) dan order_items (item per pesanan).
      */
     public function up(): void
     {
@@ -50,7 +58,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Menghapus tabel order_items lalu orders.
      */
     public function down(): void
     {

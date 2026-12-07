@@ -1,3 +1,7 @@
+/**
+ * resources/js/lib/preloader.js
+ * Kendali preloader kunjungan pertama: progres & kapan halaman nyata ditampilkan (chunk + fonts + gambar + hero 3D).
+ */
 /*
  * First-visit preloader. The markup and critical CSS live in the HTML shell so
  * the spinner paints before the bundle arrives; this module only drives the
@@ -14,8 +18,10 @@ const IMAGE_TIMEOUT_MS = 3000;
 const HERO_SETTLE_MS = 300;
 const HERO_TIMEOUT_MS = 6500;
 
+/** Promise yang resolve setelah ms milidetik (pembungkus setTimeout). */
 const sleep = (ms) => new Promise((resolve) => { window.setTimeout(resolve, ms); });
 
+/** Tunggu sampai React selesai mount (container #app berisi & loader page hilang), dengan timeout. */
 function waitForPageMount() {
     const app = document.getElementById('app');
     if (!app) return Promise.resolve();
@@ -39,11 +45,13 @@ function waitForPageMount() {
     });
 }
 
+/** Tunggu event window 'load' (style/script selesai) atau langsung bila dokumen sudah complete. */
 function waitForWindowLoad() {
     if (document.readyState === 'complete') return Promise.resolve();
     return new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
 }
 
+/** Tunggu document.fonts.ready (webfonts), atau resolve segera bila API tak tersedia. */
 function waitForFonts() {
     try {
         return document.fonts?.ready ?? Promise.resolve();
@@ -52,6 +60,7 @@ function waitForFonts() {
     }
 }
 
+/** Tunggu semua <img> eager termuat (atau error/timeout) agar tidak ada pop-in setelah reveal. */
 function waitForEagerImages() {
     const images = [...document.images].filter((img) => img.loading !== 'lazy');
     return Promise.all(images.map((img) => {
@@ -69,6 +78,7 @@ function waitForEagerImages() {
     }));
 }
 
+/** Tunggu model hero 3D siap (event shoesshop:hero-ready) bila halaman memakainya; resolve segera jika tidak. */
 function waitForHero() {
     if (!window.__SHOESSHOP_HERO_3D__) return Promise.resolve(true);
     if (window.__SHOESSHOP_HERO_READY__) return Promise.resolve(true);
@@ -85,6 +95,11 @@ function waitForHero() {
     });
 }
 
+/**
+ * initPreloader — jadikan elemen #boot-preloader aktif satu kali. Menggerakkan progres bertahap,
+ * menunggu seluruh aset (chunk, load, fonts, gambar, hero 3D) dengan batas waktu masing-masing,
+ * lalu menyembunyikan/menghapus overlay setelah tampil minimal MIN_VISIBLE_MS.
+ */
 export function initPreloader() {
     const el = document.getElementById('boot-preloader');
     if (!el || el.dataset.ready) return;

@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * app/Console/Commands/ShippingSyncCommand.php
+ * Command `shipping:sync` untuk menarik status resi dari provider tracking
+ * lalu menyimpannya ke DB; dijalankan oleh scheduler.
+ */
+
 namespace App\Console\Commands;
 
 use App\Enums\ShipmentStatus;
@@ -8,6 +14,9 @@ use App\Shipping\ShipmentTracker;
 use App\Shipping\ShippingTrackingManager;
 use Illuminate\Console\Command;
 
+/**
+ * Command sinkronisasi status pengiriman dari provider.
+ */
 class ShippingSyncCommand extends Command
 {
     protected $signature = 'shipping:sync
@@ -16,6 +25,10 @@ class ShippingSyncCommand extends Command
 
     protected $description = 'Tarik status dari provider tracking lalu simpan ke DB (dipanggil scheduler)';
 
+    /**
+     * Ambil shipment yang masih aktif & belum melewati batas gagal, lalu
+     * sinkronkan satu per satu lewat ShipmentTracker.
+     */
     public function handle(ShipmentTracker $tracker, ShippingTrackingManager $manager): int
     {
         if (! $this->option('force') && ! config('shipping.sync.enabled')) {

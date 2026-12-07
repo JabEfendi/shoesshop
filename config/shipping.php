@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * config/shipping.php
+ * Konfigurasi pengiriman: provider tracking, kurir, tarif, asal kirim, dan sinkronisasi status.
+ */
 return [
 
     /*
@@ -13,6 +17,7 @@ return [
     */
     'provider' => env('SHIPPING_TRACKING_PROVIDER', 'manual'),
 
+    // Kredensial tiap provider tracking pengiriman.
     'providers' => [
         'biteship' => [
             'api_key' => env('BITESHIP_API_KEY'),
@@ -46,12 +51,16 @@ return [
         'contact_phone' => env('SHIPPING_ORIGIN_PHONE', '081200000000'),
     ],
 
+    // Berat default (gram) bila produk tidak menyimpan berat.
     'default_weight_grams' => (int) env('SHIPPING_DEFAULT_WEIGHT_GRAMS', 1200),
 
+    // Lama cache tarif ongkir dalam menit.
     'rate_cache_minutes' => (int) env('SHIPPING_RATE_CACHE_MINUTES', 15),
 
+    // Kurir yang dimintakan tarifnya ke penyedia.
     'rate_couriers' => ['jne', 'sicepat', 'anteraja', 'idexpress', 'pos'],
 
+    // Tarif cadangan bila API tarif gagal, agar checkout tetap bisa diselesaikan.
     'fallback_rates' => [
         'jne-regular' => ['name' => 'JNE Reguler', 'courier' => 'jne', 'service' => 'REG', 'etd' => '3-4 hari', 'price' => 18000],
         'anteraja-regular' => ['name' => 'AnterAja Reguler', 'courier' => 'anteraja', 'service' => 'REG', 'etd' => '2-3 hari', 'price' => 16000],
@@ -60,6 +69,7 @@ return [
         'pos-reg' => ['name' => 'Pos Indonesia Reg', 'courier' => 'pos', 'service' => 'REG', 'etd' => '4-6 hari', 'price' => 13000],
     ],
 
+    // Daftar kurir, deep-link pelacakan resmi, dan pemetaan status kurir ke status internal.
     'couriers' => [
         'jne' => [
             'name' => 'JNE',

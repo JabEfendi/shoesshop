@@ -1,11 +1,22 @@
 <?php
 
+/**
+ * database/migrations/2026_11_17_000008_create_jobs_tables.php
+ * Membuat tabel antrian jobs, job_batches, dan failed_jobs untuk queue.
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi pembuatan struktur tabel untuk sistem antrian (queue).
+ */
 return new class extends Migration
 {
+    /**
+     * Membuat tabel jobs, job_batches, dan failed_jobs.
+     */
     public function up(): void
     {
         Schema::create('jobs', function (Blueprint $table) {
@@ -42,6 +53,9 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Menghapus tabel failed_jobs, job_batches, dan jobs.
+     */
     public function down(): void
     {
         Schema::dropIfExists('failed_jobs');

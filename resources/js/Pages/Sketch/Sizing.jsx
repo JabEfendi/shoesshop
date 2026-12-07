@@ -1,9 +1,17 @@
+/** resources/js/Pages/Sketch/Sizing.jsx
+ * Halaman panduan ukuran (langkah 4 dari 6): input ukuran kaki, upload foto outline, size chart, lalu masukkan varian custom ke keranjang.
+ */
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 import { Reveal } from '../../Components/Parallax/index.jsx';
 import { fetchJson, isServerMode } from '../../lib/api';
 
+/** Halaman pilih ukuran (langkah 4 dari 6).
+ * 
+ * @param {{chart: Array, next_url?: string}} props
+ * @returns {JSX.Element}
+ */
 export default function Sizing({ chart, next_url }) {
     const { url, props } = usePage();
     const [serverUser, setServerUser] = useState(props?.auth?.user || null);
@@ -12,6 +20,7 @@ export default function Sizing({ chart, next_url }) {
     // SPA statis tidak menerima props auth dari Inertia; ambil status login
     // langsung dari endpoint /auth/user supaya upload foto kaki tidak terkunci.
     useEffect(() => {
+    // Mode SPA statis tidak menerima props auth; ambil status login dari /auth/user agar upload foto tidak terkunci.
         if (props?.auth?.user || !isServerMode()) return undefined;
         let alive = true;
         fetchJson('/auth/user').then((result) => {
@@ -21,6 +30,7 @@ export default function Sizing({ chart, next_url }) {
     }, [props?.auth?.user]);
 
     const params = useMemo(() => new URLSearchParams(url.split('?')[1] || ''), [url]);
+    // Ambil model & pilihan dari query untuk rekonstruksi varian custom.
     const [size, setSize] = useState(42);
     const modelSlug = params.get('model') || 'boots';
     const selection = useMemo(() => {
@@ -31,6 +41,7 @@ export default function Sizing({ chart, next_url }) {
     const [footPhoto, setFootPhoto] = useState(null);
     const reviewUrl = `/sketch/custom/${modelSlug}/preview?selection=${encodeURIComponent(JSON.stringify(selection))}`;
     const addToCart = () => {
+    // addToCart(): kirim varian custom + ukuran + data fit (dan foto kaki bila login) ke /cart.
         if (processing) return;
         setProcessing(true);
         const payload = { type: 'custom', model_slug: modelSlug, size, selection, fit };

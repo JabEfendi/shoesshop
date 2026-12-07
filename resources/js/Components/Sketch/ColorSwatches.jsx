@@ -1,16 +1,31 @@
+/**
+ * resources/js/Components/Sketch/ColorSwatches.jsx
+ * Pemilih warna produk berupa deretan swatch bulat (radio group) untuk kartu katalog dan preview.
+ */
 import { useState } from 'react';
 
+/** Swatch bawaan bila produk tidak punya daftar varian warna. */
 const DEFAULT_VARIANTS = [
     { name: 'Brown', hex: '#5F4A42' },
     { name: 'Black', hex: '#1A1A1A' },
     { name: 'Cognac', hex: '#A17A5A' },
 ];
 
+/**
+ * Ambil daftar varian warna dari produk (color_variants / variants) atau fallback default.
+ * @param {object} product data produk
+ * @returns {Array} daftar varian valid (punya hex)
+ */
 export function resolveVariants(product) {
     const list = product?.color_variants || product?.variants || DEFAULT_VARIANTS;
     return list.filter((v) => v && v.hex);
 }
 
+/**
+ * ColorSwatches — deretan tombol swatch warna (role radiogroup) dengan state terkontrol
+ * (prop value) atau internal. onChange dipanggil dengan index varian terpilih.
+ * @param {object} props { product, variants, value, onChange, large, showLabel }
+ */
 export default function ColorSwatches({
     product,
     variants: variantsProp,

@@ -1,25 +1,38 @@
+/** resources/js/Pages/Sketch/Cart.jsx
+ * Halaman keranjang: daftar item, ubah jumlah/hapus, ringkasan harga, dan estimasi DP sebelum checkout.
+ */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import SketchLayout, { fmt } from '../../Components/Sketch/SketchLayout';
 import { Reveal } from '../../Components/Parallax/index.jsx';
 import { fetchJson, isServerMode } from '../../lib/api';
 
+/** Halaman keranjang belanja (langkah 5 dari 6).
+ * 
+ * @param {{items: Array, subtotal: number}} props
+ * @returns {JSX.Element}
+ */
 export default function Cart({ items, subtotal }) {
     const [pending, setPending] = useState(null);
     const [feedback, setFeedback] = useState('');
     const server = isServerMode();
     const [live, setLive] = useState(null);
     const load = useCallback(async () => {
+    // load(): ambil isi keranjang terbaru dari server (mode server) agar sinkron dengan sesi.
         if (!server) return;
         const result = await fetchJson('/sketch/cart');
         if (result.ok && Array.isArray(result.body.items)) setLive(result.body);
     }, [server]);
     useEffect(() => { load(); }, [load]);
+    // Muat ulang keranjang sekali saat komponen dipasang.
     const cartItems = live?.items ?? items;
     const cartTotal = live?.subtotal ?? subtotal;
     const options = { preserveScroll: true, onFinish: () => setPending(null), onSuccess: () => { setFeedback('Keranjang diperbarui.'); load(); }, onError: () => setFeedback('Perubahan belum tersimpan. Silakan coba lagi.') };
+    // Opsi request Inertia: pertahankan posisi scroll, reset status pending, perbarui feedback, dan segarkan keranjang.
     const updateQuantity = (item, qty) => { if (pending) return; setPending(item.id); router.patch(`/cart/${item.id}`, { qty }, options); };
+    // updateQuantity(): ubah jumlah item dengan status pending agar tidak dobel klik.
     const removeItem = (item) => { if (pending) return; setPending(item.id); router.delete(`/cart/${item.id}`, options); };
+    // removeItem(): hapus item dari keranjang.
     return (
         <SketchLayout title="Keranjang — SHOESHOP.ID" active="Cart"
             breadcrumb={[

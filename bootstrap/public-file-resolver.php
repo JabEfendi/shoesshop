@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * bootstrap/public-file-resolver.php
+ * Resolver file statis aman untuk router `php -S` (server.php).
+ */
+
 /*
  * Resolusi file statis yang aman untuk router `php -S` (server.php).
  *
@@ -12,6 +17,10 @@
  *  - file tersembunyi (.env, .git/...) dan source PHP tidak pernah disajikan
  */
 
+/**
+ * Resolusi satu URI ke path file publik yang aman.
+ * Mengembalikan path absolut, atau null bila tidak boleh disajikan.
+ */
 return static function (string $publicDir, string $uri): ?string {
     $publicDir = realpath($publicDir);
 

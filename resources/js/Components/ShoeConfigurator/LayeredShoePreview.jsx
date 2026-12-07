@@ -1,3 +1,7 @@
+/**
+ * resources/js/Components/ShoeConfigurator/LayeredShoePreview.jsx
+ * Preview sepatu 2D berlapis: susun PNG per bagian sesuai layer_config, dengan fallback shape SVG bila PNG belum ada.
+ */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShoeStore } from './useShoeStore';
 
@@ -18,6 +22,11 @@ import { useShoeStore } from './useShoeStore';
 
 const LAYER_CONFIG_CACHE = {};
 
+/**
+ * Ambil layer_config.json untuk sebuah model (cache di memori agar fetch tak berulang).
+ * @param {string} modelSlug slug model
+ * @returns {Promise<object|null>} konfigurasi layer atau null bila gagal
+ */
 async function loadLayerConfig(modelSlug) {
     if (!modelSlug) return null;
     if (LAYER_CONFIG_CACHE[modelSlug]) return LAYER_CONFIG_CACHE[modelSlug];
@@ -33,6 +42,11 @@ async function loadLayerConfig(modelSlug) {
     }
 }
 
+/**
+ * useFileExists — hook yang mengembalikan fungsi exists(url) untuk cek file (HEAD)
+ * dengan cache agar tiap URL hanya diperiksa sekali.
+ * @returns {Function} exists(url) → Promise<boolean>
+ */
 function useFileExists() {
     const cacheRef = useRef({});
     return async function exists(url) {
@@ -50,6 +64,7 @@ function useFileExists() {
 }
 
 /* -------- SVG Fallback Shapes -------- */
+/** SoleShape — gambar SVG sol luar (fallback) dengan warna hex pilihan; kontur beda untuk chelsea. */
 function SoleShape({ hex, model = 'leather-boot' }) {
     const w = 700, h = 600;
     const color = hex || '#1a1a1a';
@@ -86,6 +101,7 @@ function SoleShape({ hex, model = 'leather-boot' }) {
     );
 }
 
+/** InsoleShape — gambar SVG sol dalam (fallback) dengan warna hex dan garis jahitan. */
 function InsoleShape({ hex }) {
     const color = hex || '#2b2b2b';
     return (
@@ -114,6 +130,7 @@ function InsoleShape({ hex }) {
     );
 }
 
+/** UpperShape — gambar SVG badan upper (fallback) dengan gradien, tekstur kulit, jahitan; beda untuk chelsea. */
 function UpperShape({ hex, model = 'leather-boot' }) {
     const color = hex || '#4a2c1a';
     const isChelsea = model === 'chelsea-boot';
@@ -214,6 +231,7 @@ function UpperShape({ hex, model = 'leather-boot' }) {
     );
 }
 
+/** LacesShape — gambar SVG tali sepatu (fallback) dengan pola silang sesuai warna hex. */
 function LacesShape({ hex }) {
     const color = hex || '#4a2c1a';
     const lacePts = [
@@ -247,6 +265,7 @@ function LacesShape({ hex }) {
     );
 }
 
+/** EyeletsShape — gambar SVG eyelet logam (fallback) dalam dua kolom, memakai gradien metalik. */
 function EyeletsShape({ hex }) {
     const color = hex || '#c0c0c0';
     const cxL = 250;
@@ -275,6 +294,7 @@ function EyeletsShape({ hex }) {
     );
 }
 
+/** PullTabShape — gambar SVG pull tab belakang (fallback) dengan loop kecil. */
 function PullTabShape({ hex }) {
     const color = hex || '#2a2a2a';
     return (
@@ -298,6 +318,7 @@ function PullTabShape({ hex }) {
     );
 }
 
+/** StitchingShape — gambar SVG garis jahitan (fallback); pakai kontras otomatis bila tanpa hex. */
 function StitchingShape({ hex, model = 'leather-boot' }) {
     const color = hex || null;
     const isChelsea = model === 'chelsea-boot';
@@ -327,6 +348,10 @@ function StitchingShape({ hex, model = 'leather-boot' }) {
     );
 }
 
+/**
+ * ShapeFromKey — pemilih shape SVG fallback berdasarkan key layer (sole/upper/laces/dst).
+ * Mengembalikan komponen shape yang sesuai atau null bila key tidak dikenal.
+ */
 function ShapeFromKey({ key, hex, model }) {
     switch (key) {
         case 'sole':
@@ -352,6 +377,10 @@ function ShapeFromKey({ key, hex, model }) {
 }
 
 /* -------- Per-layer renderer: tries PNG, falls back to SVG -------- */
+/**
+ * Layer — merender satu lapisan: coba tampilkan PNG kustom (cek HEAD), jika tidak ada
+ * pakai SVG fallback dengan blend mode / multiply tint sesuai definisi layer.
+ */
 function Layer({ def, option, modelSlug, baseRoot }) {
     const [pngSrc, setPngSrc] = useState(null);
     const [pngOk, setPngOk] = useState(false);
@@ -414,6 +443,12 @@ function Layer({ def, option, modelSlug, baseRoot }) {
     );
 }
 
+/**
+ * LayeredShoePreview — komponen utama preview 2D berlapis. Memuat config per model, menyusun
+ * lapisan sesuai z_index, menampilkan base photo (opsional), platform studio, badge mode, dan
+ * info overlay. Re-render lapisan saat opsi di panel kustom berubah.
+ * @param {object} props { productSlug, className, showOverlayInfo, onLayersReady }
+ */
 export default function LayeredShoePreview({
     productSlug,
     className = '',

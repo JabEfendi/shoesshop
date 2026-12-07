@@ -1,3 +1,7 @@
+/**
+ * resources/js/Components/ShoeConfigurator/PhotorealRecoloringPreview.jsx
+ * Preview rekolor fotoreal: mewarnai ulang FOTO asli per-region via Canvas 2D sambil mempertahankan luminance (tekstur/bayangan).
+ */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShoeStore } from './useShoeStore';
 
@@ -34,6 +38,7 @@ import { useShoeStore } from './useShoeStore';
  * ================================================================ */
 
 /* -------- Color utils: RGB <-> HSL -------- */
+/** Konversi RGB (0..255) ke HSL (h,s,l masing-masing 0..1). */
 function rgbToHsl(r, g, b) {
     r /= 255; g /= 255; b /= 255;
     const max = Math.max(r, g, b), min = Math.min(r, g, b);
@@ -53,6 +58,7 @@ function rgbToHsl(r, g, b) {
     }
     return [h, s, l];
 }
+/** Helper konversi hue ke kanal RGB untuk hslToRgb (algoritma standar HSL). */
 function hue2rgb(p, q, t) {
     if (t < 0) t += 1;
     if (t > 1) t -= 1;
@@ -61,6 +67,7 @@ function hue2rgb(p, q, t) {
     if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
     return p;
 }
+/** Konversi HSL (0..1) ke RGB 8-bit (0..255). */
 function hslToRgb(h, s, l) {
     let r, g, b;
     if (s === 0) { r = g = b = l; }
@@ -73,6 +80,7 @@ function hslToRgb(h, s, l) {
     }
     return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
 }
+/** Parse string hex (#rrggbb) ke [h,s,l]; mengembalikan null bila format tidak valid. */
 function hexToHsl(hex) {
     if (!hex) return null;
     const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -82,6 +90,7 @@ function hexToHsl(hex) {
 }
 
 /* -------- Load image helper -------- */
+/** Muat gambar sebagai HTMLImageElement (crossOrigin anonymous) dan resolve saat siap. */
 function loadImage(src) {
     return new Promise((resolve, reject) => {
         if (!src) return reject('no src');
@@ -98,6 +107,15 @@ function loadImage(src) {
  * Kita bikin bezier path SVG lalu render ke canvas di memori untuk jadi mask.
  * Tujuannya: langsung bisa demo, user belom bikin mask PNG pun mode sudah
  * berfungsi dengan approximation yang smooth (bukan kotak).
+ */
+/**
+ * Bangun data URI SVG mask untuk sebuah kategori sebagai fallback bila PNG mask belum dibuat.
+ * Bentuknya pakai bezier/kurva sesuai kontur region (bukan kotak) per kategori.
+ * @param {string} category kategori region (sole/insole/material_upper/laces/hardware/stitching)
+ * @param {number} width lebar kanvas mask
+ * @param {number} height tinggi kanvas mask
+ * @param {string} model slug model (dipakai untuk variasi)
+ * @returns {string} data URI gambar SVG
  */
 function svgMaskDataUriFor(category, width = 1200, height = 900, model = 'leather-boot') {
     const w = width, h = height;
@@ -207,6 +225,12 @@ function svgMaskDataUriFor(category, width = 1200, height = 900, model = 'leathe
 }
 
 /* -------- The Component -------- */
+/**
+ * PhotorealRecoloringPreview — renderer rekolor fotoreal berbasis Canvas 2D.
+ * Memuat config + foto base, lalu untuk tiap region mewarnai pixel di dalam mask dengan
+ * mempertahankan luminance asli. Rekomposit otomatis setiap pilihan store berubah.
+ * Props: productSlug, className, showOverlayInfo, onReady.
+ */
 export default function PhotorealRecoloringPreview({
     productSlug,
     className = '',
@@ -264,6 +288,11 @@ export default function PhotorealRecoloringPreview({
     }, [model]);
 
     /* --- Step 2: Load / generate mask per category --- */
+    /**
+     * Pastikan mask untuk kategori tersedia (cache). Coba PNG mask kustom dulu; jika tidak ada,
+     * generate SVG fallback lalu render ke kanvas berukuran tetap.
+     * @returns {Promise<HTMLCanvasElement>} kanvas mask
+     */
     async function ensureMask(category, maskFolder, width, height) {
         if (masksCacheRef.current[category]) return masksCacheRef.current[category];
         // Try PNG mask file first
@@ -296,6 +325,10 @@ export default function PhotorealRecoloringPreview({
     }
 
     /* --- Step 3: Composite (core pixel shader) --- */
+    /**
+     * Composite — inti "pixel shader". Gambar ulang foto base lalu, per region berurutan z_index,
+     * ganti hue/saturasi pixel di dalam mask sambil mempertahankan luminance, lalu tulis ke kanvas.
+     */
     const composite = async () => {
         const canvas = canvasRef.current;
         const baseImg = basePhotoRef.current;

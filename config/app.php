@@ -1,6 +1,11 @@
 <?php
 
+/**
+ * config/app.php
+ * Konfigurasi inti aplikasi: identitas, environment, key enkripsi, service provider, dan alias facade.
+ */
 return [
+    // Identitas aplikasi, environment, URL, zona waktu, dan locale.
     'name' => env('APP_NAME', 'ShoeShop 3D Configurator'),
     'env' => env('APP_ENV', 'production'),
     'debug' => (bool) env('APP_DEBUG', false),
@@ -10,12 +15,15 @@ return [
     'locale' => env('APP_LOCALE', 'id'),
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
     'faker_locale' => env('APP_FAKER_LOCALE', 'id_ID'),
+    // Kunci enkripsi aplikasi (APP_KEY) beserta algoritma cipher-nya.
     'key' => env('APP_KEY'),
     'cipher' => 'AES-256-CBC',
+    // Mode maintenance (driver penyimpanan & store).
     'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+    // Daftar service provider yang dimuat saat bootstrap aplikasi.
     'providers' => [
         Illuminate\Auth\AuthServiceProvider::class,
         Illuminate\Broadcasting\BroadcastServiceProvider::class,
@@ -43,6 +51,7 @@ return [
         App\Providers\AppServiceProvider::class,
         App\Providers\PaymentServiceProvider::class,
     ],
+    // Alias facade yang dapat dipakai langsung di kode aplikasi.
     'aliases' => [
         'App' => Illuminate\Support\Facades\App::class,
         'Artisan' => Illuminate\Support\Facades\Artisan::class,

@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Feature/PaymentFlowTest.php
+ * Ringkasan: File ini menguji alur pembayaran Midtrans: pembuatan pembayaran DP dan redirect ke Snap, webhook valid, penolakan signature salah, signature secret key, pelunasan, dan penandaan manual oleh admin.
+ */
+
 
 namespace Tests\Feature;
 
@@ -11,6 +16,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
+/**
+ * File ini menguji alur pembayaran Midtrans: pembuatan pembayaran DP dan redirect ke Snap, webhook valid, penolakan signature salah, signature secret key, pelunasan, dan penandaan manual oleh admin.
+ */
 class PaymentFlowTest extends TestCase
 {
     use RefreshDatabase;
@@ -23,6 +31,9 @@ class PaymentFlowTest extends TestCase
         config()->set('payment.midtrans.server_key', 'test-server-key');
     }
 
+    /**
+     * Checkout membuat pembayaran DP Midtrans dan mengarahkan pengguna ke halaman Snap.
+     */
     public function test_checkout_creates_dp_payment_and_redirects_to_snap(): void
     {
         Http::fake([
@@ -65,6 +76,9 @@ class PaymentFlowTest extends TestCase
             && $request['transaction_details']['gross_amount'] === 721500);
     }
 
+    /**
+     * Webhook valid menandai DP lunas, memulai produksi, dan idempoten saat dikirim ulang.
+     */
     public function test_valid_webhook_marks_dp_paid_and_starts_production(): void
     {
         $order = $this->makeOrder();
@@ -89,6 +103,9 @@ class PaymentFlowTest extends TestCase
         $this->assertSame(1, $order->payments()->count());
     }
 
+    /**
+     * Webhook dengan signature tidak valid ditolak dan status pembayaran tetap pending.
+     */
     public function test_webhook_rejects_invalid_signature(): void
     {
         $order = $this->makeOrder();
@@ -102,6 +119,9 @@ class PaymentFlowTest extends TestCase
         $this->assertSame('pending', $order->refresh()->payment_status);
     }
 
+    /**
+     * Webhook memakai signature secret key khusus bila dikonfigurasi.
+     */
     public function test_webhook_uses_signature_secret_key_when_configured(): void
     {
         config()->set('payment.midtrans.signature_keys', ['signature-secret']);
@@ -119,6 +139,9 @@ class PaymentFlowTest extends TestCase
         $this->assertSame('dp_paid', $order->refresh()->payment_status);
     }
 
+    /**
+     * Webhook pelunasan menandai order sebagai lunas penuh.
+     */
     public function test_settlement_webhook_marks_order_paid(): void
     {
         $order = $this->makeOrder(['payment_status' => 'dp_paid', 'dp_paid_at' => now(), 'production_stage' => ProductionStage::Cutting]);
@@ -132,6 +155,9 @@ class PaymentFlowTest extends TestCase
         $this->assertNotNull($order->paid_at);
     }
 
+    /**
+     * Customer tidak bisa membayar pelunasan sebelum DP terbayar.
+     */
     public function test_customer_cannot_pay_settlement_before_dp(): void
     {
         $order = $this->makeOrder();
@@ -143,6 +169,9 @@ class PaymentFlowTest extends TestCase
             ->assertJsonPath('message', 'Bayar DP terlebih dahulu sebelum pelunasan.');
     }
 
+    /**
+     * Admin dapat menandai DP lunas secara manual dengan pencatat verifikator.
+     */
     public function test_admin_can_mark_dp_paid_manually(): void
     {
         $order = $this->makeOrder();

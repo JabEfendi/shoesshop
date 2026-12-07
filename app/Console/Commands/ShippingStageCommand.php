@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * app/Console/Commands/ShippingStageCommand.php
+ * Command `shipping:stage` untuk memajukan tahap produksi internal sebuah
+ * order lewat ShipmentTracker.
+ */
+
 namespace App\Console\Commands;
 
 use App\Enums\ProductionStage;
@@ -7,6 +13,9 @@ use App\Models\Order;
 use App\Shipping\ShipmentTracker;
 use Illuminate\Console\Command;
 
+/**
+ * Command pengubah tahap produksi pesanan.
+ */
 class ShippingStageCommand extends Command
 {
     protected $signature = 'shipping:stage
@@ -15,6 +24,9 @@ class ShippingStageCommand extends Command
 
     protected $description = 'Perbarui tahap produksi internal sebuah order';
 
+    /**
+     * Validasi order & tahap, lalu serahkan perubahan ke ShipmentTracker.
+     */
     public function handle(ShipmentTracker $tracker): int
     {
         $order = Order::query()->where('number', $this->argument('order'))->first();

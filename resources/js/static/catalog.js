@@ -1,14 +1,29 @@
+/**
+ * resources/js/static/catalog.js
+ * Lapisan data katalog statis (dari catalog.json): listing model, detail produk, preset, dan data configurator 3D.
+ */
 import catalog from '../../data/catalog.json';
 
+/** Daftar model sepatu dari katalog. */
 export const MODELS = catalog.models;
+/** Daftar elemen kustomisasi (kulit, tali, eyelet, dst) beserta pilihan default-nya. */
 export const ELEMENTS = catalog.elements;
+/** Peta slug model → elemen kustom yang tersedia untuk model tersebut. */
 export const MODEL_ELEMENTS = catalog.model_elements;
+/** Tabel panduan ukuran (size chart). */
 export const SIZE_CHART = catalog.size_chart;
 
+/** Cari model berdasarkan slug katalog atau previewSlug; null bila tidak ditemukan. */
 export const findModel = (slug) => MODELS.find((model) => model.slug === slug || model.previewSlug === slug) || null;
 
+/** Ambil model berdasarkan slug, fallback ke model pertama. */
 export const getModel = (slug) => findModel(slug) || MODELS[0];
 
+/**
+ * Ambil detail produk (model + highlights, sizes, lead_time) untuk halaman detail; null bila tak ada.
+ * @param {string} slug slug produk
+ * @returns {object|null}
+ */
 export const getProduct = (slug) => {
     const model = findModel(slug);
 
@@ -22,6 +37,7 @@ export const getProduct = (slug) => {
     };
 };
 
+/** Daftar preset produk (model + tiga varian preset dengan harga berbeda) untuk halaman shop. */
 export const PRESETS = MODELS.map((model) => ({
     ...model,
     preset_variants: [
@@ -54,6 +70,7 @@ const ELEMENT_TO_MESH = {
     outsole: 'mesh_sole',
 };
 
+/** Peta label kategori kustomisasi untuk ditampilkan di panel configurator. */
 export const CATEGORY_LABELS = {
     material_upper: 'Kulit Upper',
     sole: 'Sol Luar',

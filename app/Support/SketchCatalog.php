@@ -1,11 +1,27 @@
 <?php
 
+/**
+ * app/Support/SketchCatalog.php
+ * Pembaca katalog produk dari resources/data/catalog.json: daftar model,
+ * opsi kustomisasi, dan pembentuk line item preset/custom untuk keranjang.
+ */
+
 namespace App\Support;
 
+/**
+ * Akses data katalog sepatu (statik, di-cache per request).
+ */
 class SketchCatalog
 {
+    /** Cache katalog dalam memori agar file hanya dibaca sekali per request. */
     private static ?array $catalog = null;
 
+    /**
+     * Muat seluruh isi catalog.json (sekali per request) dan validasi
+     * struktur minimalnya; lempar exception bila katalog tidak valid.
+     *
+     * @return array<string,mixed>
+     */
     public static function catalog(): array
     {
         if (self::$catalog !== null) {
@@ -22,6 +38,11 @@ class SketchCatalog
         return self::$catalog = $data;
     }
 
+    /**
+     * Daftar model sepatu sebagai map slug => data model.
+     *
+     * @return array<string, array<string,mixed>>
+     */
     public static function models(): array
     {
         return collect(self::catalog()['models'])
@@ -29,22 +50,42 @@ class SketchCatalog
             ->all();
     }
 
+    /**
+     * Daftar kategori kustomisasi beserta pilihan harganya dari katalog.
+     *
+     * @return array<string, list<array<string,mixed>>>
+     */
     public static function options(): array
     {
         return self::catalog()['customization_options'] ?? [];
     }
 
+    /**
+     * Slug elemen kustomisasi yang berlaku untuk satu model sepatu.
+     *
+     * @return list<string>
+     */
     public static function elementsFor(string $slug): array
     {
         return self::catalog()['model_elements'][$slug] ?? [];
     }
 
+    /**
+     * Cari satu model berdasarkan slug atau slug preview; null bila tidak ada.
+     *
+     * @return array<string,mixed>|null
+     */
     public static function find(string $slug): ?array
     {
         return collect(self::catalog()['models'])->firstWhere('slug', $slug)
             ?? collect(self::catalog()['models'])->first(fn (array $model) => ($model['previewSlug'] ?? null) === $slug);
     }
 
+    /**
+     * Ambil model atau batalkan request dengan 404 bila slug tidak ditemukan.
+     *
+     * @return array<string,mixed>
+     */
     public static function model(string $slug): array
     {
         $model = self::find($slug);
@@ -54,6 +95,14 @@ class SketchCatalog
         return $model;
     }
 
+    /**
+     * Susun satu baris keranjang untuk sepatu custom: hitung add-on tiap
+     * pilihan, buat signature desain, dan kembalikan data line item siap disimpan.
+     *
+     * @param array<string,int> $selection indeks pilihan per kategori
+     * @param array<string,mixed> $fit
+     * @return array<string,mixed>
+     */
     public static function customLine(string $slug, array $selection, int $size, array $fit = []): array
     {
         $model = self::model($slug);
@@ -88,6 +137,12 @@ class SketchCatalog
         ];
     }
 
+    /**
+     * Susun satu baris keranjang untuk sepatu preset (tanpa kustomisasi),
+     * sehingga harganya persis harga dasar model.
+     *
+     * @return array<string,mixed>
+     */
     public static function presetLine(string $slug, int $size): array
     {
         $model = self::model($slug);

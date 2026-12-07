@@ -1,3 +1,4 @@
+{{-- resources/views/emails/order.blade.php: template email notifikasi pesanan (berbasis tabel, ramah klien email) - heading, ringkasan pesanan, dan tombol CTA. --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -20,6 +21,7 @@
                         <td style="padding:24px;">
                             <p style="margin:0 0 14px;font-size:14px;line-height:1.65;">Halo {{ $order->recipient_name }},</p>
                             <p style="margin:0 0 18px;font-size:14px;line-height:1.65;">{{ $messageBody }}</p>
+                            {{-- Ringkasan pesanan: nomor pesanan, total, DP, dan status pembayaran. --}}
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:13px;border-top:1px solid rgba(46,47,36,.1);border-bottom:1px solid rgba(46,47,36,.1);margin-bottom:18px;">
                                 <tr>
                                     <td style="padding:8px 0;color:#64634f;">Nomor pesanan</td>
@@ -38,6 +40,7 @@
                                     <td style="padding:8px 0;text-align:right;">{{ $order->payment_status }}</td>
                                 </tr>
                             </table>
+                            {{-- Tombol CTA menuju halaman pesanan (hanya tampil bila actionUrl tersedia). --}}
                             @if ($actionUrl)
                                 <p style="margin:0 0 8px;">
                                     <a href="{{ $actionUrl }}" style="display:inline-block;background:#5b4744;color:#fff;text-decoration:none;padding:11px 18px;border-radius:6px;font-size:13px;">Lihat pesanan</a>

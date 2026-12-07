@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * app/Console/Commands/CheckAssetsCommand.php
+ * Command `assets:check` untuk memastikan semua aset 3D wajib tersedia
+ * di server sebelum deploy / presentasi.
+ */
+
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
@@ -15,6 +21,9 @@ class CheckAssetsCommand extends Command
 
     protected $description = 'Periksa aset 3D wajib sebelum deploy.';
 
+    /**
+     * Daftar path aset 3D yang wajib ada, relatif terhadap root project.
+     */
     private const REQUIRED = [
         'public/3d-assets/leather-boot-optimized.glb',
         'public/3d-assets/chelsea-boot-optimized.glb',
@@ -30,6 +39,10 @@ class CheckAssetsCommand extends Command
         'public/assets/images/products/monkey boots/monkey boots.glb',
     ];
 
+    /**
+     * Periksa tiap aset wajib, tampilkan ukurannya, dan beri peringatan bila
+     * manifest build atau aset 3D belum tersedia di server.
+     */
     public function handle(): int
     {
         $rows = [];

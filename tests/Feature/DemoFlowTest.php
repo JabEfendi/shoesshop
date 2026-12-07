@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Feature/DemoFlowTest.php
+ * Ringkasan: File ini menguji mode pembayaran demo: checkout via gateway demo, simulasi DP dan pelunasan, tampilan instrumen QRIS/virtual account, proteksi akses, dan simulasi pemajuan order produksi hingga terkirim.
+ */
+
 
 namespace Tests\Feature;
 
@@ -11,6 +16,9 @@ use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * File ini menguji mode pembayaran demo: checkout via gateway demo, simulasi DP dan pelunasan, tampilan instrumen QRIS/virtual account, proteksi akses, dan simulasi pemajuan order produksi hingga terkirim.
+ */
 class DemoFlowTest extends TestCase
 {
     use RefreshDatabase;
@@ -24,6 +32,9 @@ class DemoFlowTest extends TestCase
         config()->set('payment.demo_enabled', true);
     }
 
+    /**
+     * Checkout memakai gateway demo dan mengarahkan ke halaman pembayaran demo.
+     */
     public function test_checkout_uses_demo_gateway_and_redirects_to_demo_page(): void
     {
         $this->post('/cart', [
@@ -46,6 +57,9 @@ class DemoFlowTest extends TestCase
         $this->assertSame(Payment::STATUS_PENDING, $payment->status);
     }
 
+    /**
+     * Customer menyimulasikan pembayaran DP lalu pelunasan setelah order siap kirim.
+     */
     public function test_customer_can_simulate_dp_and_settlement_payment(): void
     {
         $order = $this->makeOrder();
@@ -98,6 +112,9 @@ class DemoFlowTest extends TestCase
         $this->assertNotNull($order->paid_at);
     }
 
+    /**
+     * Halaman demo menampilkan instrumen QRIS beserta NMID dan tombol simulasi.
+     */
     public function test_demo_page_shows_qris_instrument(): void
     {
         $order = $this->makeOrder();
@@ -112,6 +129,9 @@ class DemoFlowTest extends TestCase
             ->assertSee('Simulasikan pembayaran berhasil');
     }
 
+    /**
+     * Halaman demo menampilkan nomor virtual account untuk metode pembayaran VA.
+     */
     public function test_demo_page_shows_virtual_account_numbers(): void
     {
         $order = $this->makeOrder(['payment_method' => 'virtual-account']);
@@ -126,6 +146,9 @@ class DemoFlowTest extends TestCase
             ->assertSee('8808');
     }
 
+    /**
+     * Respons JSON checkout menyertakan payment_url menuju halaman demo.
+     */
     public function test_checkout_json_response_redirects_to_demo_payment(): void
     {
         $this->post('/cart', [
@@ -146,6 +169,9 @@ class DemoFlowTest extends TestCase
         $this->assertSame(route('demo.payments.show', $payment), $response->json('payment_url'));
     }
 
+    /**
+     * Customer lain tidak boleh membuka halaman pembayaran demo milik pengguna lain.
+     */
     public function test_other_customer_cannot_open_demo_payment(): void
     {
         $order = $this->makeOrder();
@@ -157,6 +183,9 @@ class DemoFlowTest extends TestCase
             ->assertForbidden();
     }
 
+    /**
+     * Halaman demo tidak tersedia (404) saat mode demo dimatikan.
+     */
     public function test_demo_payment_is_not_available_when_disabled(): void
     {
         config()->set('payment.default', 'midtrans');
@@ -170,6 +199,9 @@ class DemoFlowTest extends TestCase
             ->assertNotFound();
     }
 
+    /**
+     * Mode demo tetap diblokir di environment production meskipun flag aktif.
+     */
     public function test_demo_payment_is_blocked_in_production_even_when_flag_is_on(): void
     {
         $this->assertTrue(\App\Support\DemoMode::enabled());
@@ -186,6 +218,9 @@ class DemoFlowTest extends TestCase
         $this->assertFalse(\App\Support\DemoMode::enabled());
     }
 
+    /**
+     * Mode demo memajukan order dari produksi hingga terkirim dan berstatus selesai.
+     */
     public function test_demo_can_advance_order_from_production_to_delivered(): void
     {
         $order = $this->makeOrder(['payment_status' => 'dp_paid', 'dp_paid_at' => now(), 'production_stage' => ProductionStage::Cutting]);
@@ -226,6 +261,9 @@ class DemoFlowTest extends TestCase
         $this->assertSame('completed', $order->status);
     }
 
+    /**
+     * Order tidak bisa dimajukan sebelum pembayaran DP diterima.
+     */
     public function test_demo_cannot_advance_before_dp_is_paid(): void
     {
         $order = $this->makeOrder();

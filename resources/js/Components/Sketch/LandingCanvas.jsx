@@ -1,6 +1,16 @@
+/**
+ * resources/js/Components/Sketch/LandingCanvas.jsx
+ * Latar kanvas partikel gelombang (three.js murni) untuk hero landing, dengan parallax pointer & scroll dan auto-pause saat tersembunyi.
+ */
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
+/**
+ * LandingCanvas — memasang WebGL renderer ke elemen host, menggambar bidang titik (Points)
+ * bergelombang yang merespons pointer/scroll. Otomatis berhenti saat tidak terlihat/tab tersembunyi
+ * atau konteks WebGL hilang, dan membersihkan semua listener/geometri saat unmount.
+ * @param {object} props { host } — ref ke elemen pembungkus hero
+ */
 export default function LandingCanvas({ host }) {
     const mount = useRef(null);
     useEffect(() => {

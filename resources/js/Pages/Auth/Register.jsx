@@ -1,13 +1,21 @@
+/** resources/js/Pages/Auth/Register.jsx
+ * Halaman pendaftaran akun baru: nama, email, dan kata sandi dengan konfirmasi.
+ */
 import { Link, useForm } from '@inertiajs/react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 import { Reveal, ParallaxImage } from '../../Components/Parallax/index.jsx';
 import { isServerMode } from '../../lib/api';
 
+/** Halaman pendaftaran akun baru.
+ * 
+ * @returns {JSX.Element}
+ */
 export default function Register() {
     const { data, setData, post, processing, errors } = useForm({ name: '', email: '', password: '', password_confirmation: '' });
     const serverMode = isServerMode();
 
     const submit = (e) => {
+    // submit(): kirim form pendaftaran via Inertia; hanya aktif saat mode server Laravel.
         e.preventDefault();
         if (!serverMode) return;
         post('/register');

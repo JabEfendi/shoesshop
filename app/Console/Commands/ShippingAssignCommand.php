@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * app/Console/Commands/ShippingAssignCommand.php
+ * Command `shipping:assign` untuk menyimpan data pengiriman (kurir,
+ * layanan, resi, biaya) ke sebuah order lewat ShipmentTracker.
+ */
+
 namespace App\Console\Commands;
 
 use App\Enums\ProductionStage;
@@ -8,6 +14,9 @@ use App\Shipping\ShipmentTracker;
 use App\Shipping\ShippingConfig;
 use Illuminate\Console\Command;
 
+/**
+ * Command untuk mengaitkan kurir dan nomor resi ke order.
+ */
 class ShippingAssignCommand extends Command
 {
     protected $signature = 'shipping:assign
@@ -19,6 +28,9 @@ class ShippingAssignCommand extends Command
 
     protected $description = 'Simpan data pengiriman (kurir + resi) ke sebuah order';
 
+    /**
+     * Validasi order, kurir, dan nomor resi, lalu simpan shipment melalui tracker.
+     */
     public function handle(ShipmentTracker $tracker): int
     {
         $order = Order::query()->where('number', $this->argument('order'))->first();

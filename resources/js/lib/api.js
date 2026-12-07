@@ -1,10 +1,11 @@
 /**
- * Helper fetch untuk SPA statis yang tetap bisa bicara ke backend Laravel.
- * - Kirim JSON + header CSRF dari <meta name="csrf-token">.
- * - Normalisasi error validasi Laravel (array) menjadi string per field.
+ * resources/js/lib/api.js
+ * Helper fetch untuk SPA statis: CSRF dari meta tag, retry 419, kirim form/JSON ke backend Laravel, dan normalisasi error.
  */
+/** Baca token CSRF aktif dari meta tag halaman. */
 export const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
 
+/** Perbarui token CSRF di meta tag setelah refresh. */
 const setCsrfToken = (token) => {
     const meta = document.querySelector('meta[name="csrf-token"]');
     if (meta && token) meta.setAttribute('content', token);
@@ -91,6 +92,7 @@ export async function submitForm(url, data, method = 'POST') {
     return { response, body, ok: response.ok, status: response.status };
 }
 
+/** Susun header request JSON standar (Accept, X-Requested-With, CSRF, dan Content-Type bila ada body). */
 export const jsonHeaders = (withBody = false) => ({
     Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
@@ -114,6 +116,7 @@ export async function fetchJson(url, options = {}) {
     }
 }
 
+/** Ubah body berisi `errors` Laravel menjadi map field → pesan (satu pesan per field). */
 export function toFieldErrors(body = {}) {
     const errors = {};
 
@@ -128,4 +131,5 @@ export function toFieldErrors(body = {}) {
     return errors;
 }
 
+/** Kirim payload sebagai JSON via fetchJson (POST default). */
 export const submitJson = (url, payload, method = 'POST') => fetchJson(url, { method, body: JSON.stringify(payload) });

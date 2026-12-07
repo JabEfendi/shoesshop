@@ -1,3 +1,7 @@
+/**
+ * resources/js/Components/Sketch/HomeV2Stage.jsx
+ * Stage R3F homepage v2: barisan model sepatu 3D di lantai reflektif, dipilih lewat scroll/klik, dengan halo & pointer parallax.
+ */
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, MeshReflectorMaterial, useGLTF } from '@react-three/drei';
@@ -7,16 +11,19 @@ const SPACING = 1.5;
 const TARGET_SIZE = 1.35;
 const FLOOR_Y = -0.5;
 const BASE_ROTATION = -0.62;
-const ACTIVE_OFFSET = -0.85;
+const ACTIVE_OFFSET = 0;
 
+/** Override path GLB per slug model (mis. model katalog diganti file yang dioptimalkan). */
 const GLB_OVERRIDE = {
     boots: '/3d-assets/leather-boot-home.glb',
     chelsea: '/3d-assets/chelsea-boot-home.glb',
     pantofel: '/assets/images/products/loafers/loafer.glb',
 };
 
+/** Tentukan path GLB final untuk sebuah model: override → field glb → fallback boot. */
 const glbFor = (model) => GLB_OVERRIDE[model.slug] || model.glb || '/3d-assets/leather-boot-home.glb';
 
+/** ModelBoundary — error boundary; bila GLB gagal dimuat, model itu dilewati (render null) tanpa menjatuhkan stage. */
 class ModelBoundary extends Component {
     constructor(props) {
         super(props);
@@ -32,6 +39,11 @@ class ModelBoundary extends Component {
     }
 }
 
+/**
+ * usePreparedModel — memuat GLB, clone scene, beri satu material seragam berwarna model,
+ * lalu pusatkan dan skalakan ke ukuran target serta tempatkan di atas lantai.
+ * @returns {{ prepared: THREE.Group, material: THREE.MeshStandardMaterial, base: THREE.Color }}
+ */
 function usePreparedModel(model) {
     const { scene } = useGLTF(glbFor(model));
 
@@ -73,6 +85,10 @@ function usePreparedModel(model) {
     return { prepared, material, base };
 }
 
+/**
+ * Shoe — satu model dalam barisan. Posisi/rotasi/skala/terang dianimasikan per frame
+ * berdasarkan jarak ke index aktif dan pointer; mendukung hover glow, klik-pilih, dan onReady.
+ */
 function Shoe({ model, index, activeFloat, pointer, onReady, onPick, onHover }) {
     const { prepared, material, base } = usePreparedModel(model);
     const group = useRef(null);
@@ -138,6 +154,7 @@ function Shoe({ model, index, activeFloat, pointer, onReady, onPick, onHover }) 
     </group>;
 }
 
+/** Halo — cincin dekoratif berputar/pudar di belakang model aktif plus ring tipis di lantai. */
 function Halo({ accent }) {
     const ring = useRef(null);
 
@@ -167,6 +184,7 @@ function Halo({ accent }) {
     </>;
 }
 
+/** Floor — lantai reflektif (MeshReflectorMaterial) tempat model dipajang. */
 function Floor() {
     return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, FLOOR_Y, 0]}>
         <planeGeometry args={[60, 60]} />
@@ -186,6 +204,7 @@ function Floor() {
     </mesh>;
 }
 
+/** CameraRig — geser kamera halus mengikuti posisi pointer untuk efek parallax ringan. */
 function CameraRig({ pointer }) {
     const { camera } = useThree();
 
@@ -200,14 +219,26 @@ function CameraRig({ pointer }) {
     return null;
 }
 
+/**
+ * Scene — barisan model yang digeser horizontal mengikuti progress scroll (nilai kontinu
+ * activeFloat) dengan damping; memetakan tiap model ke <Shoe> di dalam boundary/suspense.
+ */
 function Scene({ models, progressRef, pointer, onReady, onPick, onHover }) {
-    const activeFloat = useRef(0);
+    const last = Math.max(1, models.length - 1);
+    const startFloat = useRef(Math.round((progressRef?.current ?? 0) * last));
+    const activeFloat = useRef(startFloat.current);
     const row = useRef(null);
+    const inited = useRef(false);
 
     useFrame((state, delta) => {
-        const last = Math.max(1, models.length - 1);
-        const target = (progressRef?.current ?? 0) * last;
+        const target = Math.round((progressRef?.current ?? 0) * last);
         const damping = 1 - Math.pow(0.001, Math.min(delta, 0.05));
+
+        if (row.current && !inited.current) {
+            row.current.position.x = ACTIVE_OFFSET - activeFloat.current * SPACING;
+            inited.current = true;
+        }
+
         activeFloat.current += (target - activeFloat.current) * damping;
 
         if (row.current) {
@@ -216,7 +247,7 @@ function Scene({ models, progressRef, pointer, onReady, onPick, onHover }) {
         }
     });
 
-    return <group ref={row} position={[ACTIVE_OFFSET, 0, 0]}>
+    return <group ref={row}>
         {models.map((model, index) => (
             <ModelBoundary key={model.slug}>
                 <Suspense fallback={null}>
@@ -235,6 +266,11 @@ function Scene({ models, progressRef, pointer, onReady, onPick, onHover }) {
     </group>;
 }
 
+/**
+ * HomeV2Stage — Canvas utama homepage v2. Melacak pointer (kecuali reduced-motion), menjeda
+ * frameloop saat di luar viewport, lalu merender scene (model, halo, lantai, camera rig) + environment.
+ * @param {object} props { models, progressRef, accent, onReady, onPick }
+ */
 export default function HomeV2Stage({ models = [], progressRef, accent = '#c98f5a', onReady, onPick }) {
     const host = useRef(null);
     const pointer = useRef({ x: 0, y: 0 });

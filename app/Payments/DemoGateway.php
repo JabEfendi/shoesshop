@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * app/Payments/DemoGateway.php
+ * Gateway pembayaran mode demo tanpa API, untuk presentasi.
+ */
+
 namespace App\Payments;
 
 use App\Models\Payment;
@@ -13,11 +18,16 @@ use Illuminate\Support\Str;
  */
 class DemoGateway implements PaymentGateway
 {
+    /** Nama gateway demo, selalu 'demo'. */
     public function name(): string
     {
         return 'demo';
     }
 
+    /**
+     * Buat charge demo tanpa memanggil API: hanya membuat token dan URL
+     * halaman pembayaran demo. Wajib aktif lewat DemoMode.
+     */
     public function createCharge(Payment $payment, array $customer): array
     {
         if (! DemoMode::enabled()) {
@@ -36,6 +46,10 @@ class DemoGateway implements PaymentGateway
         ];
     }
 
+    /**
+     * Kembalikan status transaksi demo dari data Payment lokal dengan format
+     * yang mirip respons Midtrans.
+     */
     public function status(string $externalId): array
     {
         $payment = Payment::query()->where('external_id', $externalId)->first();

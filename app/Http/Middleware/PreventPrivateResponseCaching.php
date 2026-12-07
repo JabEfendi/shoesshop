@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * app/Http/Middleware/PreventPrivateResponseCaching.php
+ *
+ * Middleware yang menambahkan header anti-cache pada respons yang berisi
+ * data pribadi (pengguna login, keranjang, atau rute sensitif tertentu)
+ * agar tidak tersimpan di cache bersama.
+ */
+
 namespace App\Http\Middleware;
 
 use Closure;
@@ -12,6 +20,13 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class PreventPrivateResponseCaching
 {
+    /**
+     * Menandai respons sebagai no-store/private bila permintaan bersifat privat.
+     *
+     * @param  Request  $request  Permintaan yang masuk.
+     * @param  Closure  $next  Lanjutan pipeline.
+     * @return Response
+     */
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);

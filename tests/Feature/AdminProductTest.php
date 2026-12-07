@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Feature/AdminProductTest.php
+ * Ringkasan: File ini menguji CRUD produk lewat endpoint admin: proteksi akses customer, daftar & pencarian produk, pembuatan, pembaruan, penghapusan, serta validasi slug unik dan harga.
+ */
+
 
 namespace Tests\Feature;
 
@@ -7,10 +12,16 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * File ini menguji CRUD produk lewat endpoint admin: proteksi akses customer, daftar & pencarian produk, pembuatan, pembaruan, penghapusan, serta validasi slug unik dan harga.
+ */
 class AdminProductTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Customer biasa ditolak (403) saat mengakses endpoint admin produk.
+     */
     public function test_customer_cannot_access_admin_products(): void
     {
         $this->actingAs($this->user('customer@example.test'))
@@ -18,6 +29,9 @@ class AdminProductTest extends TestCase
             ->assertForbidden();
     }
 
+    /**
+     * Admin dapat menampilkan seluruh produk dan mencari berdasarkan kata kunci.
+     */
     public function test_admin_can_list_and_search_products(): void
     {
         $admin = $this->user('admin@example.test', true);
@@ -34,6 +48,9 @@ class AdminProductTest extends TestCase
             ->assertJsonPath('products.0.slug', 'derby');
     }
 
+    /**
+     * Admin dapat membuat, memperbarui, lalu menghapus produk melalui endpoint JSON.
+     */
     public function test_admin_can_create_update_and_delete_product(): void
     {
         $admin = $this->user('admin2@example.test', true);
@@ -67,6 +84,9 @@ class AdminProductTest extends TestCase
         $this->assertNull(Product::find($created['id']));
     }
 
+    /**
+     * Pembuatan produk menolak slug duplikat dan harga negatif.
+     */
     public function test_create_validates_unique_slug_and_price(): void
     {
         $admin = $this->user('admin3@example.test', true);

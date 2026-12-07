@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * app/Http/Middleware/SecurityHeaders.php
+ *
+ * Middleware yang memasang header keamanan dasar (anti-sniffing, frame,
+ * referrer, permissions, CSP opsional, dan HSTS) pada setiap respons.
+ */
+
 namespace App\Http\Middleware;
 
 use Closure;
@@ -13,6 +20,13 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SecurityHeaders
 {
+    /**
+     * Menambahkan header keamanan standar ke respons (CSP hanya bila diaktifkan).
+     *
+     * @param  Request  $request  Permintaan yang masuk.
+     * @param  Closure  $next  Lanjutan pipeline.
+     * @return Response
+     */
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);

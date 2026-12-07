@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Feature/StorefrontRoutesTest.php
+ * Ringkasan: File ini menguji ketersediaan route storefront: halaman publik, halaman produk & kustomisasi tiap model, halaman legal, token CSRF, dan penanganan slug tidak dikenal.
+ */
+
 
 namespace Tests\Feature;
 
@@ -7,6 +12,9 @@ use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * File ini menguji ketersediaan route storefront: halaman publik, halaman produk & kustomisasi tiap model, halaman legal, token CSRF, dan penanganan slug tidak dikenal.
+ */
 class StorefrontRoutesTest extends TestCase
 {
     use RefreshDatabase;
@@ -18,6 +26,9 @@ class StorefrontRoutesTest extends TestCase
         $this->seed(ProductSeeder::class);
     }
 
+    /**
+     * Semua halaman storefront utama dapat diakses dan root redirect ke /sketch/home.
+     */
     public function test_storefront_pages_are_available(): void
     {
         $this->get('/')->assertRedirect('/sketch/home');
@@ -41,6 +52,9 @@ class StorefrontRoutesTest extends TestCase
         }
     }
 
+    /**
+     * Tiap model memiliki halaman produk, kustomisasi, dan preview.
+     */
     public function test_each_configured_model_has_product_and_customization_pages(): void
     {
         foreach (['boots', 'chelsea', 'pantofel', 'docmart', 'loafers'] as $slug) {
@@ -50,6 +64,9 @@ class StorefrontRoutesTest extends TestCase
         }
     }
 
+    /**
+     * Halaman legal menampilkan komponen Legal dengan jenis konten yang sesuai.
+     */
     public function test_legal_pages_expose_their_content(): void
     {
         foreach (['terms', 'privacy', 'warranty'] as $kind) {
@@ -60,6 +77,9 @@ class StorefrontRoutesTest extends TestCase
         }
     }
 
+    /**
+     * Endpoint csrf-token mengembalikan token berupa string non-kosong.
+     */
     public function test_csrf_token_endpoint_returns_a_token(): void
     {
         $this->getJson('/csrf-token')
@@ -68,12 +88,18 @@ class StorefrontRoutesTest extends TestCase
             ->assertJsonPath('token', fn ($token) => is_string($token) && $token !== '');
     }
 
+    /**
+     * Produk yang tersimpan di database dapat dibuka di /products/{slug}.
+     */
     public function test_database_backed_products_are_available(): void
     {
         $this->get('/products/leather-boot')->assertOk();
         $this->get('/products/chelsea-boot')->assertOk();
     }
 
+    /**
+     * Slug khusus katalog tetap merender halaman configurator 3D.
+     */
     public function test_catalog_only_slug_renders_3d_configurator_page(): void
     {
         // Simulasikan slug yang belum ada di tabel products (mis. DB belum di-seed
@@ -89,6 +115,9 @@ class StorefrontRoutesTest extends TestCase
                 ->has('customization_options'));
     }
 
+    /**
+     * Detail produk sketch selalu menyertakan ukuran dan galeri.
+     */
     public function test_sketch_product_detail_always_has_sizes(): void
     {
         $this->get('/sketch/shop/boots')
@@ -99,6 +128,9 @@ class StorefrontRoutesTest extends TestCase
                 ->has('product.gallery'));
     }
 
+    /**
+     * Slug produk/model yang tidak dikenal mengembalikan respons 404.
+     */
     public function test_unknown_product_and_model_slugs_return_not_found(): void
     {
         foreach ([

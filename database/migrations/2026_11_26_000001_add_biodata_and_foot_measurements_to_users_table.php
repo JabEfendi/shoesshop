@@ -1,11 +1,22 @@
 <?php
 
+/**
+ * database/migrations/2026_11_26_000001_add_biodata_and_foot_measurements_to_users_table.php
+ * Menambah kolom biodata dan ukuran kaki pada users (tanggal lahir, gender, tinggi, berat, ukuran kaki).
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi penambahan biodata dan data ukuran kaki pada akun pengguna.
+ */
 return new class extends Migration
 {
+    /**
+     * Menambah kolom biodata (tgl lahir, gender, tinggi, berat) dan ukuran kaki pada users.
+     */
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
@@ -24,6 +35,9 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Menghapus kolom biodata dan ukuran kaki yang ditambahkan pada users.
+     */
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {

@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * config/security.php
+ * Pengaturan keamanan: paksa HTTPS, trusted proxy, dan kebijakan Content Security Policy.
+ */
 return [
 
     /*
@@ -33,6 +37,7 @@ return [
     */
     'csp_enabled' => (bool) env('SECURITY_CSP_ENABLED', env('APP_ENV', 'production') === 'production'),
 
+    // Daftar directive CSP yang dikirim pada setiap response.
     'csp' => [
         "default-src 'self'",
         "base-uri 'self'",

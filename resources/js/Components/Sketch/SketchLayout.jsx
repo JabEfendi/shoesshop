@@ -1,8 +1,13 @@
-﻿import React, { useEffect, useState } from 'react';
+﻿/**
+ * resources/js/Components/Sketch/SketchLayout.jsx
+ * Layout storefront Sketch: header + navigasi (desktop & drawer mobile), breadcrumb alur, footer, dan util format Rupiah.
+ */
+import React, { useEffect, useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { useLanguage } from '../../lib/i18n';
 import { fetchJson, isServerMode, jsonHeaders } from '../../lib/api';
 
+/** Daftar item navigasi utama storefront Sketch (path + label + ikon). */
 const NAV = [
     { href: '/sketch/home',      label: 'Home',       icon: 'fa-house-chimney' },
     { href: '/sketch/home-v2',   label: 'Homepage v2', icon: 'fa-wand-magic-sparkles' },
@@ -12,8 +17,10 @@ const NAV = [
     { href: '/sketch/sizing',    label: 'Sizing',     icon: 'fa-ruler-combined' },
 ];
 
+/** Format angka menjadi teks Rupiah (id-ID, tanpa desimal) untuk ditampilkan di UI. */
 const fmt = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(n) || 0);
 
+/** Peta nama komponen halaman → href nav untuk menandai menu aktif sebagai fallback. */
 const ACTIVE_BY_PROP = {
     'Home': '/sketch/home',
     'HomeV2': '/sketch/home-v2',
@@ -24,6 +31,10 @@ const ACTIVE_BY_PROP = {
     'Size Guide': '/sketch/sizing',
 };
 
+/**
+ * Tentukan href nav aktif dari URL halaman saat ini (prefix match terhadap daftar NAV).
+ * @returns {string} href nav yang aktif, atau '' bila tak cocok
+ */
 function useActiveNavHref() {
     const { url } = usePage();
     const path = url.split('?')[0].replace(/\/+$/, '') || '/';
@@ -32,6 +43,7 @@ function useActiveNavHref() {
 }
 
 /* Subtle "preview" marker replacing the loud wireframe banner. */
+/** SketchBadge — strip penanda halus "preview konsep" di atas header. */
 function SketchBadge() {
     return (
         <div className="text-center py-2" style={{ background: '#2e2f24', borderBottom: '1px solid rgba(91,71,68,.22)' }}>
@@ -43,6 +55,7 @@ function SketchBadge() {
     );
 }
 
+/** BrandMark — wordmark SHOESHOP.ID dengan sub-label (varian teks/gelap). */
 function BrandMark({ light = true }) {
     return (
         <span className="d-inline-flex align-items-center">
@@ -58,11 +71,17 @@ function BrandMark({ light = true }) {
     );
 }
 
+/** Ambil inisial untuk avatar dari nama/email user. */
 function profileInitial(user) {
     const source = (user?.name || user?.email || 'U').trim();
     return source.charAt(0).toUpperCase() || 'U';
 }
 
+/**
+ * Header — header storefront: toggle bahasa, logo, avatar/login, ikon keranjang, tombol menu,
+ * nav utama (dengan penanda aktif), dan drawer menu mobile. Mengambil user (mode server),
+ * mengunci scroll saat drawer terbuka, dan memberi efek "scrolled".
+ */
 function Header({ active }) {
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
@@ -163,6 +182,7 @@ function Header({ active }) {
         </>
     );
 }
+/** FlowBreadcrumb — jejak langkah alur pesanan (done/aktif/pending) dengan tautan per langkah. */
 function FlowBreadcrumb({ steps }) {
     return (
         <div className="hm-flow" role="navigation" aria-label="Alur pesanan" style={{ background: '#faf7f1', borderBottom: '1px solid rgba(46,47,36,.07)' }}>
@@ -206,6 +226,7 @@ function FlowBreadcrumb({ steps }) {
     );
 }
 
+/** Footer — footer storefront: brand, navigasi ringkas, tautan legal, dan kontak. */
 function Footer() {
     const { t } = useLanguage();
     return (
@@ -239,6 +260,11 @@ function Footer() {
         </footer>
     );
 }
+/**
+ * SketchLayout — pembungkus halaman storefront: set <Head> title, skip-link aksesibilitas,
+ * Header, main konten, dan Footer. Menambah class per-halaman (hm-page-*) dari nama komponen Inertia.
+ * @param {object} props { title, active, breadcrumb, children, transparentHeader }
+ */
 export default function SketchLayout({ title, active, breadcrumb, children, transparentHeader = false }) {
     const { component } = usePage();
     const page = component.split('/').pop().replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();

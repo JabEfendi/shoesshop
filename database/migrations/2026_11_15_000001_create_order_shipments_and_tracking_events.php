@@ -1,11 +1,22 @@
 <?php
 
+/**
+ * database/migrations/2026_11_15_000001_create_order_shipments_and_tracking_events.php
+ * Menambah kolom tahap produksi di orders serta membuat tabel order_shipments dan order_tracking_events.
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi pengiriman pesanan: tahap produksi, kiriman, dan riwayat tracking.
+ */
 return new class extends Migration
 {
+    /**
+     * Menambah kolom produksi di orders, lalu membuat tabel order_shipments dan order_tracking_events.
+     */
     public function up(): void
     {
         Schema::table('orders', function (Blueprint $table) {
@@ -51,6 +62,9 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Menghapus tabel tracking lalu kiriman, dan kolom produksi pada orders.
+     */
     public function down(): void
     {
         Schema::dropIfExists('order_tracking_events');

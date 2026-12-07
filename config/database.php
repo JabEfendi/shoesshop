@@ -1,10 +1,18 @@
 <?php
 
+/**
+ * config/database.php
+ * Definisi koneksi database (sqlite/mysql), tabel migrasi, dan koneksi Redis.
+ */
+
 use Illuminate\Support\Str;
 
 return [
+    // Koneksi database default (diambil dari DB_CONNECTION).
     'default' => env('DB_CONNECTION', 'sqlite'),
+    // Daftar koneksi database yang tersedia.
     'connections' => [
+        // SQLite: database berbasis file, cocok untuk development/testing.
         'sqlite' => [
             'driver'                  => 'sqlite',
             'url'                     => env('DB_URL'),
@@ -12,6 +20,7 @@ return [
             'prefix'                  => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
         ],
+        // MySQL: koneksi database untuk produksi.
         'mysql' => [
             'driver'         => 'mysql',
             'url'            => env('DB_URL'),
@@ -29,10 +38,12 @@ return [
             'engine'         => null,
         ],
     ],
+    // Tabel internal pencatat migrasi yang sudah dijalankan.
     'migrations' => [
         'table'                  => 'migrations',
         'update_date_on_publish' => true,
     ],
+    // Koneksi Redis untuk cache, queue, dan session.
     'redis' => [
         'client' => env('REDIS_CLIENT', 'phpredis'),
         'options' => [

@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * app/Shipping/TrackingResult.php
+ * Value object hasil pelacakan: event, status, dan URL.
+ */
+
 namespace App\Shipping;
 
 use App\Enums\ShipmentStatus;
@@ -24,11 +29,13 @@ final class TrackingResult
     ) {
     }
 
+    /** Buat hasil sukses lengkap dengan event dan status terbaru. */
     public static function success(array $events, ?ShipmentStatus $status = null, ?string $trackingUrl = null, array $raw = []): self
     {
         return new self(true, $events, $status, null, $trackingUrl, null, $raw);
     }
 
+    /** Buat hasil gagal karena error (network/HTTP/exception). */
     public static function failed(string $error, array $raw = []): self
     {
         return new self(false, [], null, null, null, $error, $raw);
@@ -40,6 +47,7 @@ final class TrackingResult
         return new self(false, [], null, null, null, $reason, []);
     }
 
+    /** True bila ada event yang bisa ditampilkan. */
     public function hasEvents(): bool
     {
         return $this->events !== [];

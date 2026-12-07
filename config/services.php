@@ -1,7 +1,12 @@
 <?php
 
+/**
+ * config/services.php
+ * Kredensial dan pengaturan layanan pihak ketiga (contoh: Fonnte untuk WhatsApp).
+ */
 return [
 
+    // Fonnte: layanan pengiriman pesan WhatsApp.
     'fonnte' => [
         'token' => env('FONNTE_TOKEN'),
         'url' => env('FONNTE_URL', 'https://api.fonnte.com/send'),

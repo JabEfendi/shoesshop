@@ -1,3 +1,7 @@
+/**
+ * resources/js/static/inertia.jsx
+ * Adaptor "Inertia-like" untuk SPA statis: router, Link, Head, usePage, useForm, dan navigasi tanpa reload penuh.
+ */
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { fetchJson, isServerMode, submitForm, toFieldErrors } from '../lib/api';
@@ -5,7 +9,10 @@ import { addCartItem, createOrder, removeCart, updateCart } from './store';
 
 const NavigationContext = createContext({ navigate: () => {}, url: '/' });
 
-/** Navigasi internal tanpa reload penuh (dipakai juga oleh objek router). */
+/**
+ * Navigasi internal: ubah URL via history.pushState + event popstate (SPA), atau pindah halaman
+ * penuh untuk domain eksternal. @param {string} href tujuan
+ */
 function go(href) {
     const target = new URL(href, window.location.origin);
     if (target.origin !== window.location.origin) {
@@ -20,6 +27,7 @@ function go(href) {
     window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
+/** Ikuti redirect respons fetch (redirected) dengan navigasi SPA. */
 function followRedirect(response) {
     if (!response.redirected) return;
 
@@ -30,10 +38,15 @@ function followRedirect(response) {
     }
 }
 
+/** True bila map error validasi tidak kosong. */
 function hasErrors(errors) {
     return Object.keys(errors).length > 0;
 }
 
+/**
+ * Link — pembungkus <a> yang mencegat klik tautan internal dan mengarahkannya ke navigasi SPA.
+ * Tautan eksternal (#/mailto/tel/http) atau klik dengan modifier tetap default.
+ */
 export function Link({ href, onClick, children, ...props }) {
     const { navigate } = useContext(NavigationContext);
     const external = !href || /^(https?:|mailto:|tel:|#)/.test(href);
@@ -50,6 +63,10 @@ export function Link({ href, onClick, children, ...props }) {
     >{children}</a>;
 }
 
+/**
+ * Head — set document.title dari prop title dan portal-kan children ke <head>.
+ * @param {object} props { title, children }
+ */
 export function Head({ title, children }) {
     useEffect(() => {
         if (title) document.title = title;
@@ -58,11 +75,21 @@ export function Head({ title, children }) {
     return createPortal(children, document.head);
 }
 
+/**
+ * usePage — beri akses { url, component, props } halaman aktif dari konteks router.
+ * @returns {{url:string, component:string, props:object}}
+ */
 export function usePage() {
     const { url, component, props } = useContext(NavigationContext);
     return { url, component, props: props || {} };
 }
 
+/**
+ * useForm — state form dengan submit ke backend Laravel (mode server) atau simulasi lokal.
+ * Menangani error validasi 422, sesi kedaluwarsa 419, redirect, dan URL pembayaran; memakai
+ * createOrder/navigasi lokal saat di-hosting statis.
+ * @param {object} initialData nilai awal form
+ */
 export function useForm(initialData) {
     const [data, setState] = useState(initialData);
     const [processing, setProcessing] = useState(false);
@@ -156,6 +183,10 @@ export function useForm(initialData) {
     return { data, setData, post, processing, errors };
 }
 
+/**
+ * serverRequest — kirim request HTTP ke backend: POST via form (multipart) dan PATCH/DELETE via JSON.
+ * Menangani 401/419/422, redirect, URL pembayaran, dan callback onSuccess/onError/onFinish.
+ */
 async function serverRequest(url, data, method, options) {
     try {
         if (method !== 'POST') {
@@ -217,6 +248,10 @@ async function serverRequest(url, data, method, options) {
     }
 }
 
+/**
+ * router — objek request (post/patch/delete) serupa Inertia. Di mode server dikirim ke backend;
+ * di mode statis memutasi store keranjang lokal lalu memicu callback sukses.
+ */
 export const router = {
     post(url, data, options = {}) {
         if (isServerMode()) {
@@ -257,6 +292,10 @@ export const router = {
     },
 };
 
+/**
+ * StaticRouter — penyedia konteks router untuk SPA statis: lacak URL aktif, ambil user (auth) saat
+ * mode server, dan sediakan navigate() ke konsumen (Link/usePage/useForm).
+ */
 export function StaticRouter({ children, component }) {
     const [url, setUrl] = useState(() => window.location.pathname + window.location.search);
     const [authUser, setAuthUser] = useState(null);

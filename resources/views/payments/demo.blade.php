@@ -1,3 +1,4 @@
+{{-- resources/views/payments/demo.blade.php: halaman simulasi pembayaran (mode demo) - meniru Midtrans Snap dengan nomor VA/QRIS palsu dan tombol simulasi berhasil/gagal. --}}
 @php
     $isVa = $order->payment_method === 'virtual-account';
     $seed = $payment->external_id ?: $order->number;
@@ -579,6 +580,7 @@
             <span class="demo-pill">Mode demo presentasi</span>
         </header>
 
+        {{-- Peringatan bahwa ini bukan transaksi nyata (hanya untuk presentasi). --}}
         <div class="notice">
             <strong>Ini bukan transaksi nyata.</strong>
             Halaman ini menggantikan Midtrans Snap untuk keperluan presentasi. Nomor VA dan kode QRIS di bawah hanya simulasi — tidak ada uang yang berpindah dan tidak ada data yang dikirim ke Midtrans.
@@ -617,6 +619,7 @@
                     </div>
 
                     @if ($isPending)
+                        {{-- Pembayaran Virtual Account: daftar nomor VA per bank + tombol salin. --}}
                         @if ($isVa)
                             <div class="paybox">
                                 <h2 class="section-title">Nomor Virtual Account</h2>
@@ -639,6 +642,7 @@
                                     <li>Simulasikan pembayaran dengan tombol di samping untuk melanjutkan alur.</li>
                                 </ol>
                             </div>
+                        {{-- Pembayaran QRIS: kode QR simulasi + detail merchant & nominal. --}}
                         @else
                             <div class="paybox">
                                 <h2 class="section-title">Pindai QRIS</h2>
@@ -707,6 +711,7 @@
                         <div class="actions" style="margin-top: 16px;">
                             <a class="button button-primary" href="{{ route('sketch.orders') }}">Kembali ke dashboard order</a>
                         </div>
+                        {{-- Simulasi pembayaran: tombol untuk menandai pembayaran berhasil atau gagal. --}}
                     @else
                         <h2 class="section-title">Simulasi pembayaran</h2>
                         <div class="actions">
@@ -734,6 +739,7 @@
         </footer>
     </main>
 
+    {{-- Script klien: salin nomor VA ke clipboard dan hitung mundur kedaluwarsa. --}}
     <script>
         (function () {
             document.querySelectorAll('[data-copy]').forEach(function (button) {

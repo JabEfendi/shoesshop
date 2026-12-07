@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Feature/CheckoutFlowTest.php
+ * Ringkasan: File ini menguji alur checkout menyeluruh: menambah sepatu custom ke cart, membuat order, autentikasi wajib, batas order aktif, registrasi customer, dan validasi item cart.
+ */
+
 
 namespace Tests\Feature;
 
@@ -8,6 +13,9 @@ use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * File ini menguji alur checkout menyeluruh: menambah sepatu custom ke cart, membuat order, autentikasi wajib, batas order aktif, registrasi customer, dan validasi item cart.
+ */
 class CheckoutFlowTest extends TestCase
 {
     use RefreshDatabase;
@@ -19,6 +27,9 @@ class CheckoutFlowTest extends TestCase
         $this->seed(ProductSeeder::class);
     }
 
+    /**
+     * Alur penuh: tambah sepatu custom ke cart, checkout, dan order tersimpan dengan subtotal, ongkir, total, dan DP yang benar.
+     */
     public function test_customer_can_add_custom_shoe_to_cart_and_create_order(): void
     {
         $this->post('/cart', [
@@ -54,12 +65,18 @@ class CheckoutFlowTest extends TestCase
         $this->assertSame([], $this->app['session']->get('cart.items', []));
     }
 
+    /**
+     * Halaman checkout dan dashboard order mewajibkan login.
+     */
     public function test_checkout_requires_authentication_and_order_dashboard_is_private(): void
     {
         $this->get('/sketch/checkout')->assertRedirect('/login');
         $this->get('/sketch/account/orders')->assertRedirect('/login');
     }
 
+    /**
+     * Checkout menolak jika batas pesanan aktif per user sudah tercapai.
+     */
     public function test_checkout_respects_active_order_limit(): void
     {
         config()->set('shop.max_active_orders_per_user', 1);
@@ -104,6 +121,9 @@ class CheckoutFlowTest extends TestCase
         ])->assertUnprocessable()->assertJsonPath('errors.checkout.0', fn ($message) => str_contains($message, 'pesanan aktif'));
     }
 
+    /**
+     * Registrasi membuat akun, login, lalu dashboard order privat dapat diakses.
+     */
     public function test_customer_can_register_and_access_private_order_dashboard(): void
     {
         $this->post('/register', [
@@ -125,6 +145,9 @@ class CheckoutFlowTest extends TestCase
         $this->get('/sketch/account/orders')->assertOk();
     }
 
+    /**
+     * Cart menolak model tidak dikenal (404) dan nilai kustomisasi tidak valid (422).
+     */
     public function test_cart_rejects_unknown_models_and_invalid_customization_values(): void
     {
         $this->post('/cart', ['type' => 'preset', 'model_slug' => 'unknown', 'size' => 42])->assertNotFound();
@@ -134,6 +157,9 @@ class CheckoutFlowTest extends TestCase
         ])->assertStatus(422);
     }
 
+    /**
+     * Endpoint JSON untuk SPA statis mencakup status auth, operasi cart, dan data checkout.
+     */
     public function test_static_spa_json_endpoints_expose_cart_checkout_and_auth(): void
     {
         $this->getJson('/auth/user')->assertOk()->assertJson(['user' => null]);

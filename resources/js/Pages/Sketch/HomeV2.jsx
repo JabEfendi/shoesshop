@@ -1,12 +1,17 @@
+/** resources/js/Pages/Sketch/HomeV2.jsx
+ * Landing page alternatif (versi 2): stage 3D sinematik scroll-driven untuk memilih siluet, plus section craft, koleksi, dan FAQ.
+ */
 import { Head, Link } from '@inertiajs/react';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import '../../../css/home-v2.css';
 import { Footer as SiteFooter, Header as SiteHeader, fmt } from '../../Components/Sketch/SketchLayout';
 import { ELEMENTS, MODEL_ELEMENTS } from '../../static/catalog';
 
 const HomeV2Stage = lazy(() => import('../../Components/Sketch/HomeV2Stage'));
+// Stage 3D sinematik di-lazy-load agar halaman awal tetap ringan.
 
 const ACCENTS = {
+// Warna aksen per model untuk tema dinamis stage.
     boots: '#a9764a',
     chelsea: '#8e9aab',
     derby: '#ab7b4e',
@@ -22,6 +27,7 @@ const ACCENTS = {
 const PROOF = ['Full grain leather', 'Goodyear welted', 'Handmade in Indonesia', 'Re solable'];
 
 const IMAGES = {
+// Override path gambar per slug model untuk tampilan homepage.
     boots: '/assets/images/opt/boots/out-side.webp',
     chelsea: '/assets/images/opt/chelsea-boots/out-side.webp',
     docmart: '/assets/images/opt/docmart/out-side.webp',
@@ -30,10 +36,12 @@ const IMAGES = {
 };
 
 const imageFor = (model) => IMAGES[model.slug] || model.image;
+// Ambil gambar model: pakai override bila ada, kalau tidak dari data model.
 
 const TYPE_LABEL = { casual: 'Daily casual', formal: 'Smart formal' };
 
 const priceRange = (model) => {
+// Hitung rentang harga (base s/d base + total upgrade maksimum per elemen).
     const addOn = (MODEL_ELEMENTS[model.slug] || []).reduce((sum, slug) => {
         const element = ELEMENTS.find((item) => item.slug === slug);
         const max = Math.max(0, ...(element?.defaults || []).map((entry) => Number(entry.p) || 0));
@@ -100,6 +108,10 @@ const FAQ = [
     },
 ];
 
+/** Hook penentu kelayakan render scene 3D (desktop, reduced-motion, save-data, WebGL).
+ * 
+ * @returns {boolean}
+ */
 function useScene3D() {
     const [enabled, setEnabled] = useState(false);
 
@@ -133,6 +145,10 @@ function useScene3D() {
     return enabled;
 }
 
+/** Pita 'proof' berisi klaim kualitas yang berulang (dekoratif).
+ * 
+ * @returns {JSX.Element}
+ */
 function ProofBand() {
     const items = [...PROOF, ...PROOF, ...PROOF];
     return <div className="hv2-band" aria-hidden="true">
@@ -142,6 +158,10 @@ function ProofBand() {
     </div>;
 }
 
+/** Section craft: tiga detail konstruksi (upper, welt, sole) berselang-seling.
+ * 
+ * @returns {JSX.Element}
+ */
 function CraftSection() {
     return <section className="hv2-craft" aria-labelledby="hv2-craft-title">
         <div className="hv2-section__head">
@@ -168,6 +188,11 @@ function CraftSection() {
     </section>;
 }
 
+/** Grid koleksi seluruh model dengan tautan detail/kustom.
+ * 
+ * @param {{models: Array}} props
+ * @returns {JSX.Element}
+ */
 function CollectionGrid({ models }) {
     return <section className="hv2-collection" aria-labelledby="hv2-collection-title">
         <div className="hv2-section__head">
@@ -191,6 +216,10 @@ function CollectionGrid({ models }) {
     </section>;
 }
 
+/** Section FAQ berbasis <details> untuk pertanyaan umum.
+ * 
+ * @returns {JSX.Element}
+ */
 function FaqSection() {
     return <section className="hv2-faq" aria-labelledby="hv2-faq-title">
         <div className="hv2-faq__intro">
@@ -212,18 +241,27 @@ function FaqSection() {
     </section>;
 }
 
+/** Landing page alternatif (versi 2) dengan stage 3D scroll-driven.
+ * 
+ * @param {{models?: Array}} props
+ * @returns {JSX.Element|null}
+ */
 export default function HomeV2({ models = [] }) {
     const sectionRef = useRef(null);
-    const progressRef = useRef(0);
-    const [active, setActive] = useState(0);
+    const primedRef = useRef(false);
+    const count = models.length;
+    const startIndex = count > 1 ? Math.floor((count - 1) / 2) : 0;
+    const denom = Math.max(1, count - 1);
+    const progressRef = useRef(count > 1 ? startIndex / denom : 0);
+    const [active, setActive] = useState(startIndex);
     const [ready, setReady] = useState(false);
     const scene3d = useScene3D();
 
-    const count = models.length;
     const current = models[active] || models[0];
     const accent = ACCENTS[current?.slug] || '#8a5a34';
 
     useEffect(() => {
+    // Set warna latar halaman ini sementara, kembalikan saat komponen dilepas.
         const html = document.documentElement;
         const body = document.body;
         const previous = { html: html.style.backgroundColor, body: body.style.backgroundColor };
@@ -236,6 +274,7 @@ export default function HomeV2({ models = [] }) {
     }, []);
 
     useEffect(() => {
+    // Sinkronkan tinggi header ke CSS variable --hv2-header-h.
         const header = document.querySelector('.hm-header');
         if (!header) return undefined;
         const sync = () => {
@@ -251,23 +290,64 @@ export default function HomeV2({ models = [] }) {
         };
     }, []);
 
+    useLayoutEffect(() => {
+    // Saat mount: scroll ke posisi progres tengah agar model awal terlihat seimbang.
+        const section = sectionRef.current;
+        if (!section || count < 2) {
+            primedRef.current = true;
+            return undefined;
+        }
+
+        const targetProgress = startIndex / denom;
+        let raf = 0;
+        let tries = 0;
+
+        const apply = () => {
+            if (document.documentElement.scrollHeight - document.documentElement.clientHeight < 1) return false;
+            const top = section.getBoundingClientRect().top + window.scrollY;
+            const travel = Math.max(1, section.offsetHeight - window.innerHeight);
+            window.scrollTo({ top: top + targetProgress * travel, behavior: 'instant' });
+            return true;
+        };
+
+        const tick = () => {
+            tries += 1;
+            if (apply() || tries > 180) {
+                primedRef.current = true;
+                return;
+            }
+            raf = window.requestAnimationFrame(tick);
+        };
+
+        if (!apply()) raf = window.requestAnimationFrame(tick);
+        else primedRef.current = true;
+
+        return () => {
+            if (raf) window.cancelAnimationFrame(raf);
+        };
+    }, [count, startIndex, denom]);
+
     useEffect(() => {
+    // Bila 3D tidak dipakai, langsung tandai siap (tanpa loader).
         if (!scene3d) setReady(true);
     }, [scene3d]);
 
     useEffect(() => {
+    // Batas waktu 12 dtk: paksa 'siap' agar loader tidak menggantung bila scene gagal.
         if (!scene3d || ready) return undefined;
         const timer = window.setTimeout(() => setReady(true), 12000);
         return () => window.clearTimeout(timer);
     }, [scene3d, ready]);
 
     useEffect(() => {
+    // Petakan scroll ke indeks model aktif (rAF) selama section stage terlihat.
         const section = sectionRef.current;
         if (!section || count < 2) return undefined;
 
         let frame = 0;
         const update = () => {
             frame = 0;
+            if (!primedRef.current) return;
             const rect = section.getBoundingClientRect();
             const travel = Math.max(1, section.offsetHeight - window.innerHeight);
             const progress = Math.max(0, Math.min(1, -rect.top / travel));
@@ -290,6 +370,7 @@ export default function HomeV2({ models = [] }) {
     }, [count]);
 
     const goTo = useCallback((index) => {
+    // goTo(index): scroll ke posisi progres yang mewakili model tertentu.
         const section = sectionRef.current;
         if (!section || count < 2) return;
         const next = Math.max(0, Math.min(count - 1, index));
@@ -299,12 +380,14 @@ export default function HomeV2({ models = [] }) {
     }, [count]);
 
     const step = useCallback((direction) => goTo(active + direction), [active, goTo]);
+    // step(): pindah model ke tetangga; handlePick(): pilih model lewat stage 3D.
 
     const handlePick = useCallback((index) => goTo(index), [goTo]);
 
     const handleReady = useCallback(() => setReady(true), []);
 
     const onKeyDown = useCallback((event) => {
+    // Navigasi keyboard kiri/kanan untuk mengganti siluet saat fokus di stage.
         if (event.target !== event.currentTarget) return;
         if (event.key === 'ArrowRight') { event.preventDefault(); step(1); }
         if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1); }
@@ -405,23 +488,27 @@ export default function HomeV2({ models = [] }) {
                                     {String(active + 1).padStart(2, '0')} · {TYPE_LABEL[current.type] || 'Collection'}
                                 </p>
                                 <h1 key={current.slug} className="hv2-details__name">{current.name}</h1>
-                                <p className="hv2-details__price">
-                                    <span>Range harga</span>
-                                    <b>{fmt(minPrice)}{maxPrice > minPrice ? ` – ${fmt(maxPrice)}` : ''}</b>
-                                </p>
                             </div>
 
                             <div className="hv2-details__info" key={current.slug}>
                                 <p className="hv2-details__desc">{current.desc}</p>
-                                {colors.length > 0 && <div className="hv2-swatches">
-                                    <span className="hv2-details__label">Warna tersedia</span>
-                                    <ul>
-                                        {colors.map((color) => <li key={color.name}>
-                                            <i style={{ background: color.hex }} aria-hidden="true" />
-                                            {color.name}
-                                        </li>)}
-                                    </ul>
-                                </div>}
+                                <dl className="hv2-specs">
+                                    <div className="hv2-specs__item">
+                                        <dt>Range harga</dt>
+                                        <dd>{fmt(minPrice)}{maxPrice > minPrice ? ` – ${fmt(maxPrice)}` : ''}</dd>
+                                    </div>
+                                    {colors.length > 0 && <div className="hv2-specs__item hv2-specs__item--colors">
+                                        <dt>Warna</dt>
+                                        <dd>
+                                            <ul className="hv2-swatches">
+                                                {colors.map((color) => <li key={color.name}>
+                                                    <i style={{ background: color.hex }} aria-hidden="true" />
+                                                    {color.name}
+                                                </li>)}
+                                            </ul>
+                                        </dd>
+                                    </div>}
+                                </dl>
                             </div>
 
                             <div className="hv2-details__actions">

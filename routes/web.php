@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * routes/web.php
+ * Rute web utama aplikasi (auth, checkout, pembayaran, akun, admin).
+ */
+
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
@@ -11,8 +16,10 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VerificationController;
 
+// Rute halaman sketch/SPA (didefinisikan di routes/sketch.php).
 require __DIR__ . '/sketch.php';
 
+// Grup tamu: login, register, lupa & reset password (dibatasi throttle auth).
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'create'])->name('login');
     Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:auth')->name('login.store');
@@ -23,8 +30,10 @@ Route::middleware('guest')->group(function () {
     Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:auth')->name('password.update');
 });
+// Rute logout (butuh login).
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
+// Grup terautentikasi: verifikasi email.
 Route::middleware('auth')->group(function () {
     Route::get('/email/verify', [VerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])
@@ -56,16 +65,19 @@ Route::post('/newsletter', [\App\Http\Controllers\NewsletterController::class, '
     ->middleware('throttle:newsletter')
     ->name('newsletter.store');
 
+// Sajikan favicon SVG statis.
 Route::get('/favicon.ico', function () {
     return response()->file(public_path('favicon.svg'), [
         'Content-Type' => 'image/svg+xml',
     ]);
 });
 
+// Rute keranjang belanja (CRUD item, throttled).
 Route::post('/cart', [CartController::class, 'store'])->middleware('throttle:cart')->name('cart.store');
 Route::patch('/cart/{item}', [CartController::class, 'update'])->middleware('throttle:cart')->name('cart.update');
 Route::delete('/cart/{item}', [CartController::class, 'destroy'])->middleware('throttle:cart')->name('cart.destroy');
 Route::get('/sketch/cart', [CartController::class, 'index'])->name('sketch.cart');
+// Rute checkout: halaman, simpan pesanan, dan estimasi tarif kirim.
 Route::get('/checkout', [CheckoutController::class, 'create'])->middleware(['auth', 'verified.shop'])->name('checkout.create');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware(['auth', 'verified.shop', 'throttle:checkout'])->name('checkout.store');
 Route::post('/checkout/shipping-rates', [CheckoutController::class, 'shippingRates'])->middleware(['auth', 'verified.shop', 'throttle:shipping-rates'])->name('checkout.shipping-rates');
@@ -73,6 +85,7 @@ Route::get('/sketch/checkout', fn () => redirect()->route('checkout.create'))->m
 Route::get('/sketch/account/orders', [OrderController::class, 'index'])->middleware(['auth', 'verified.shop'])->name('sketch.orders');
 Route::get('/sketch/account/profile', [ProfileController::class, 'show'])->middleware('auth')->name('sketch.profile');
 
+// Grup akun: avatar, profil, ukuran kaki, password, dan alamat.
 Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
     Route::get('/avatar', [ProfileController::class, 'avatar'])->name('avatar');
     Route::post('/avatar', [ProfileController::class, 'updateAvatar'])->name('avatar.update');
@@ -86,6 +99,7 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::post('/addresses/{address}/default', [ProfileController::class, 'defaultAddress'])->name('addresses.default');
 });
 
+// Grup transaksi customer: invoice, batal, bayar DP, pelunasan, sinkron.
 Route::middleware(['auth', 'verified.shop'])->group(function () {
     Route::get('/orders/{order}/invoice', [\App\Http\Controllers\InvoiceController::class, 'show'])->name('orders.invoice');
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->middleware('throttle:payments')->name('orders.cancel');
@@ -109,6 +123,7 @@ Route::post('/payments/midtrans/notification', [PaymentController::class, 'notif
     ->name('payments.midtrans.notification');
 Route::get('/payments/finish', fn () => redirect()->route('sketch.orders')->with('success', 'Pembayaran sedang diproses.'))->name('payments.finish');
 
+// Rute admin: kelola order, pengiriman, pembayaran, newsletter, produk.
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/orders', [\App\Http\Controllers\Admin\OrderController::class, 'index'])->name('orders');
     Route::post('/orders/{order}/shipment', [\App\Http\Controllers\Admin\OrderController::class, 'assignShipment'])->name('orders.shipment');
@@ -124,13 +139,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'destroy'])->name('products.destroy');
 });
 
+// Rute SEO.
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
+// Halaman utama dialihkan ke beranda sketch.
 Route::get('/', function () {
     return redirect()->route('sketch.home');
 });
 
+// Grup katalog produk (Inertia).
 Route::middleware('inertia')->group(function () {
     Route::get('/products', [\App\Http\Controllers\ProductController::class, 'index'])
         ->name('products.index');

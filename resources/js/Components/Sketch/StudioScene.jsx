@@ -1,3 +1,7 @@
+/**
+ * resources/js/Components/Sketch/StudioScene.jsx
+ * Intro scene gelap untuk /sketch/custom: dot field berparallax, reveal judul per baris, live clock, meta strip.
+ */
 import { useEffect, useRef, useState } from 'react';
 import '../../../css/studio-scene.css';
 
@@ -12,6 +16,7 @@ import '../../../css/studio-scene.css';
  * ghost label di grid model pada halaman pemanggil.
  */
 
+/** useClock — jam live zona Asia/Jakarta (HH:MM:SS) yang update tiap detik. */
 function useClock() {
     const [time, setTime] = useState('');
     useEffect(() => {
@@ -25,6 +30,11 @@ function useClock() {
     return time;
 }
 
+/**
+ * StudioScene — section intro hero. Memicu reveal saat mount, menerapkan parallax pointer pada
+ * dot field (hanya pointer halus & bukan reduced-motion), dan menyediakan CTA scroll mulus ke target.
+ * @param {object} props { eyebrow, titleLead, titleAccent, lead, meta, actions, targetId, scrollLabel }
+ */
 export default function StudioScene({
     eyebrow = 'Studio kustom · Langkah 1 dari 6',
     titleLead = 'Pilih',

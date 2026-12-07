@@ -1,8 +1,16 @@
+/** resources/js/Pages/Sketch/ProductDetail.jsx
+ * Halaman detail produk preset: galeri foto, pilih warna & ukuran, lalu tambah ke keranjang atau masuk ke studio custom.
+ */
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import SketchLayout, { fmt } from '../../Components/Sketch/SketchLayout';
 import ColorSwatches, { resolveVariants } from '../../Components/Sketch/ColorSwatches';
 
+/** Halaman detail produk preset dengan galeri, varian, dan ukuran.
+ * 
+ * @param {{product: Object}} props
+ * @returns {JSX.Element}
+ */
 export default function ProductDetail({ product }) {
     const sizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : [39, 40, 41, 42, 43, 44, 45];
     const leadTime = product.lead_time || '+/- 7 hari';
@@ -17,6 +25,7 @@ export default function ProductDetail({ product }) {
     const [processing, setProcessing] = useState(false);
 
     const addPreset = () => {
+    // addPreset(): tambah produk preset (slug + ukuran) ke keranjang, jaga anti double-submit.
         if (processing) return;
         setProcessing(true);
         router.post('/cart', { type: 'preset', model_slug: product.slug, size }, { onFinish: () => setProcessing(false) });

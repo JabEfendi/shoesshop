@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * app/Shipping/KiriminAjaProvider.php
+ * Provider tracking pengiriman via API KiriminAja (stub siap dikonfigurasi).
+ */
+
 namespace App\Shipping;
 
 use App\Models\OrderShipment;
@@ -20,16 +25,22 @@ use Illuminate\Support\Facades\Log;
  */
 class KiriminAjaProvider implements TrackingProvider
 {
+    /** Nama provider, selalu 'kiriminaja'. */
     public function name(): string
     {
         return 'kiriminaja';
     }
 
+    /** True bila KIRIMINAJA_API_KEY tersedia di config. */
     public function isConfigured(): bool
     {
         return filled(config('shipping.providers.kiriminaja.api_key'));
     }
 
+    /**
+     * Ambil riwayat pelacakan dari API KiriminAja. Tidak melempar exception
+     * untuk kegagalan jaringan; mengembalikan TrackingResult::failed/unavailable.
+     */
     public function track(OrderShipment $shipment): TrackingResult
     {
         if (! $this->isConfigured() || ! $shipment->hasTrackingNumber()) {
@@ -90,12 +101,14 @@ class KiriminAjaProvider implements TrackingProvider
         );
     }
 
+    /** Buat order di KiriminAja (belum diimplementasi, selalu return null). */
     public function createShipment(OrderShipment $shipment, array $payload = []): ?string
     {
         // TODO: panggil endpoint pembuatan order KiriminAja lalu ambil nomor resi.
         return null;
     }
 
+    /** URL pelacakan publik kurir dari config (deep link). */
     public function trackingUrl(OrderShipment $shipment): ?string
     {
         return ShippingConfig::deepLink($shipment->courier, $shipment->tracking_number);

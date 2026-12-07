@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * app/Console/Commands/DemoResetCommand.php
+ * Command `demo:reset` untuk membersihkan order hasil mode demo beserta
+ * pembayaran dan pengirimannya, opsional sekaligus akun uji.
+ */
+
 namespace App\Console\Commands;
 
 use App\Models\Order;
@@ -7,6 +13,9 @@ use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Pembersih data uji/demo agar database demo kembali bersih.
+ */
 class DemoResetCommand extends Command
 {
     protected $signature = 'demo:reset
@@ -15,6 +24,10 @@ class DemoResetCommand extends Command
 
     protected $description = 'Hapus order hasil mode demo dan data uji terkait.';
 
+    /**
+     * Cari order demo, minta konfirmasi (kecuali --force), hapus dalam satu
+     * transaksi, lalu opsional bersihkan akun uji tanpa order.
+     */
     public function handle(): int
     {
         $orders = Order::query()

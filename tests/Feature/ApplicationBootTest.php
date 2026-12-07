@@ -1,12 +1,23 @@
 <?php
+/**
+ * File: tests/Feature/ApplicationBootTest.php
+ * Ringkasan: File ini memastikan aplikasi Laravel dapat boot melalui HTTP kernel seperti alur public/index.php, mencegah regresi error BindingResolutionException config saat request pertama.
+ */
+
 
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Process;
 use Tests\TestCase;
 
+/**
+ * File ini memastikan aplikasi Laravel dapat boot melalui HTTP kernel seperti alur public/index.
+ */
 class ApplicationBootTest extends TestCase
 {
+    /**
+     * Kernel HTTP merespon request /login dengan status 200 mengikuti alur boot index.php.
+     */
     public function test_http_kernel_boots_the_same_way_index_php_does(): void
     {
         // Reproduksi alur public/index.php / server.php: instance aplikasi baru,

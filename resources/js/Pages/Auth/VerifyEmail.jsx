@@ -1,15 +1,24 @@
+/** resources/js/Pages/Auth/VerifyEmail.jsx
+ * Halaman verifikasi email: memberi tahu tautan verifikasi dan tombol kirim ulang.
+ */
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 import { Reveal } from '../../Components/Parallax/index.jsx';
 import { isServerMode, submitJson } from '../../lib/api';
 
+/** Halaman verifikasi email dengan tombol kirim ulang tautan.
+ * 
+ * @param {{email?: string, status?: string|null}} props
+ * @returns {JSX.Element}
+ */
 export default function VerifyEmail({ email = '', status = null }) {
     const [processing, setProcessing] = useState(false);
     const [message, setMessage] = useState(status === 'verification-link-sent' ? 'Tautan verifikasi baru sudah dikirim.' : '');
     const [error, setError] = useState('');
 
     const resend = async () => {
+    // resend(): minta server mengirim ulang tautan verifikasi; tampilkan pesan sukses/gagal.
         setError('');
         setMessage('');
 

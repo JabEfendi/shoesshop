@@ -1,3 +1,7 @@
+/**
+ * resources/js/Components/Sketch/ReelCarousel.jsx
+ * Carousel "film strip" coverflow untuk memilih model dasar; mendukung drag, roda, panah, dan peek galeri saat hover.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /*
@@ -11,6 +15,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const MAX_VISIBLE = 2;
 
+/**
+ * ReelCard — satu kartu model dalam reel. Posisi 3D/opacity dikendalikan via CSS var --offset.
+ * Saat di-hover/fokus, siklus foto galeri sebagai "peek" (hanya di perangkat pointer halus).
+ */
 function ReelCard({ model, index, offset, isActive, code, onSelect }) {
     const [peek, setPeek] = useState(0);
     const timer = useRef(0);
@@ -18,6 +26,7 @@ function ReelCard({ model, index, offset, isActive, code, onSelect }) {
 
     useEffect(() => () => window.clearInterval(timer.current), []);
 
+    /** Mulai siklus foto galeri (interval) sebagai peek; diabaikan bila bukan pointer halus. */
     const startPeek = () => {
         if (!gallery) return;
         if (typeof window !== 'undefined' && window.matchMedia && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -26,6 +35,7 @@ function ReelCard({ model, index, offset, isActive, code, onSelect }) {
             setPeek((value) => (value + 1) % gallery.length);
         }, 520);
     };
+    /** Hentikan peek dan kembalikan tampilan ke foto pertama. */
     const stopPeek = () => {
         window.clearInterval(timer.current);
         timer.current = 0;
@@ -72,6 +82,11 @@ function ReelCard({ model, index, offset, isActive, code, onSelect }) {
     );
 }
 
+/**
+ * ReelCarousel — komponen reel lengkap: stage berisi kartu model, penanganan drag (pointer),
+ * swipe roda/trackpad (dengan throttle), navigasi keyboard, dan caption model aktif.
+ * @param {object} props { models, activeIndex, onSelect, onStep, codeFor }
+ */
 export default function ReelCarousel({ models = [], activeIndex = 0, onSelect, onStep, codeFor }) {
     const drag = useRef({ active: false, startX: 0, dx: 0, moved: false });
     const suppress = useRef(false);
@@ -84,6 +99,7 @@ export default function ReelCarousel({ models = [], activeIndex = 0, onSelect, o
 
     const active = models[activeIndex] || null;
 
+    /** Lepas listener pointermove/pointerup/pointercancel global dari drag yang sedang berjalan. */
     const detach = useCallback(() => {
         if (moveRef.current) window.removeEventListener('pointermove', moveRef.current);
         if (upRef.current) {
@@ -94,6 +110,7 @@ export default function ReelCarousel({ models = [], activeIndex = 0, onSelect, o
         upRef.current = null;
     }, []);
 
+    /** Selesaikan drag: bila cukup jauh, picu langkah (onStep) ke arah yang sesuai. */
     const endDrag = useCallback(() => {
         if (!drag.current.active) return;
         const { dx, moved } = drag.current;
@@ -107,6 +124,7 @@ export default function ReelCarousel({ models = [], activeIndex = 0, onSelect, o
         }
     }, [onStep]);
 
+    /** Mulai drag dari tombol kiri; pasang listener move/up global untuk melacak geseran. */
     const handlePointerDown = useCallback((event) => {
         if (event.button !== undefined && event.button !== 0) return;
         drag.current = { active: true, startX: event.clientX, dx: 0, moved: false };
@@ -158,11 +176,13 @@ export default function ReelCarousel({ models = [], activeIndex = 0, onSelect, o
         };
     }, [onStep]);
 
+    /** Pilih kartu; diabaikan sesaat setelah drag agar tidak memicu klik tak sengaja. */
     const handleSelect = useCallback((index) => {
         if (suppress.current) return;
         onSelect?.(index);
     }, [onSelect]);
 
+    /** Navigasi reel via tombol panah kiri/kanan. */
     const handleKeyDown = useCallback((event) => {
         if (event.key === 'ArrowRight') { event.preventDefault(); onStep?.(1); }
         if (event.key === 'ArrowLeft') { event.preventDefault(); onStep?.(-1); }

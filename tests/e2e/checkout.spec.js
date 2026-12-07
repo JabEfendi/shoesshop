@@ -1,7 +1,13 @@
+/**
+ * tests/e2e/checkout.spec.js
+ * Test E2E Playwright: alur checkout lengkap dari tambah-ke-keranjang sampai bayar demo & dashboard order.
+ */
 import { expect, test } from '@playwright/test';
 
+/** Membuat email unik per-run agar tidak bentrok dengan data test sebelumnya. */
 const uniqueEmail = (prefix) => `e2e-${prefix}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}@example.test`;
 
+/** Helper: buka /register, isi form, submit, lalu tunggu sampai masuk halaman order. */
 async function register(page, email) {
     await page.goto('/register');
     await page.locator('#register-name').fill('E2E Checkout');
@@ -12,6 +18,7 @@ async function register(page, email) {
     await page.waitForURL('**/sketch/account/orders');
 }
 
+/** Skenario: checkout produk dengan pembayaran demo (DP) sampai order tampil di dashboard. */
 test('customer can checkout with demo payment', async ({ page }) => {
     const email = uniqueEmail('checkout');
     await register(page, email);

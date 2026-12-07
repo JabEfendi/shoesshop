@@ -1,8 +1,17 @@
+/** resources/js/Pages/Product/Show.jsx
+ * Halaman detail produk 3D: memuat ShoeConfigurator (React Three Fiber) untuk memutar & mengustomisasi sepatu secara real-time.
+ */
 import { lazy, Suspense } from 'react';
 const ShoeConfigurator = lazy(() => import('../../Components/ShoeConfigurator/index.jsx'));
+// Konfigurator 3D di-lazy-load agar bundle awal ringan; di-render saat komponen dibutuhkan.
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 import { Hero, Reveal } from '../../Components/Parallax/index.jsx';
 
+/** Halaman detail produk dengan konfigurator 3D interaktif.
+ * 
+ * @param {{product: Object, category_labels: Object, customization_options: Object}} props
+ * @returns {JSX.Element}
+ */
 export default function ProductShow({ product, category_labels, customization_options }) {
     return (
         <SketchLayout title={product?.name || 'Produk'} active="3D Custom"

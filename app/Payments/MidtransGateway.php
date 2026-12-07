@@ -1,18 +1,33 @@
 <?php
 
+/**
+ * app/Payments/MidtransGateway.php
+ * Gateway pembayaran Midtrans (Snap) untuk transaksi DP dan pelunasan.
+ */
+
 namespace App\Payments;
 
 use App\Models\Payment;
 use App\Payments\Contracts\PaymentGateway;
 use Illuminate\Support\Facades\Http;
 
+/**
+ * Implementasi PaymentGateway untuk Midtrans Snap.
+ * createCharge membuat transaksi Snap, status menanyakan status langsung ke API.
+ */
 class MidtransGateway implements PaymentGateway
 {
+    /** Nama gateway, selalu 'midtrans'. */
     public function name(): string
     {
         return 'midtrans';
     }
 
+    /**
+     * Buat transaksi Midtrans Snap dan kembalikan token, redirect_url,
+     * expires_at, dan raw payload. Melempar PaymentGatewayException bila
+     * server key kosong atau respons HTTP gagal / tidak berisi redirect_url.
+     */
     public function createCharge(Payment $payment, array $customer): array
     {
         $serverKey = (string) config('payment.midtrans.server_key');
@@ -65,6 +80,10 @@ class MidtransGateway implements PaymentGateway
         ];
     }
 
+    /**
+     * Ambil status transaksi langsung dari API Midtrans berdasarkan order id
+     * eksternal, untuk sinkronisasi manual/sandbox.
+     */
     public function status(string $externalId): array
     {
         $serverKey = (string) config('payment.midtrans.server_key');

@@ -1,10 +1,15 @@
+/** resources/js/Pages/Admin/Orders.jsx
+ * Halaman admin Pesanan & Pengiriman: kelola tahap produksi, pembayaran (DP/pelunasan), data pengiriman, status, dan riwayat pelacakan tiap order.
+ */
 import { useEffect, useMemo, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 
 const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(n) || 0);
+// Memformat angka ke Rupiah (IDR) tanpa desimal untuk ditampilkan di kartu order.
 
 const fmtDate = (iso) => {
+// Memformat tanggal ISO menjadi string lokal Indonesia (id-ID); balas '—' bila kosong/tak valid.
     if (!iso) return '—';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '—';
@@ -12,8 +17,10 @@ const fmtDate = (iso) => {
 };
 
 const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
+// Ambil CSRF token dari meta tag untuk header request tulis (POST).
 
 const JSON_HEADERS = () => ({
+// Header standar request JSON + CSRF untuk semua aksi admin di halaman ini.
     Accept: 'application/json',
     'Content-Type': 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
@@ -21,6 +28,7 @@ const JSON_HEADERS = () => ({
 });
 
 const STAGE_STYLE = {
+// Peta warna badge tiap tahap pengiriman; tahap tak dikenal memakai DEFAULT_STAGE.
     delivered: { bg: 'rgba(74,124,89,.14)', border: 'rgba(74,124,89,.4)', color: '#3d6b4b' },
     returned: { bg: 'rgba(183,65,14,.12)', border: 'rgba(183,65,14,.35)', color: '#b7410e' },
     shipped: { bg: 'rgba(56,89,138,.12)', border: 'rgba(56,89,138,.35)', color: '#38598a' },
@@ -28,6 +36,11 @@ const STAGE_STYLE = {
 };
 const DEFAULT_STAGE = { bg: 'rgba(91,71,68,.12)', border: 'rgba(91,71,68,.3)', color: '#5b4744' };
 
+/** Tag badge berwarna untuk satu tahap pengiriman order.
+ * 
+ * @param {{stage: string, label: string}} props - Kode tahap & teks label.
+ * @returns {JSX.Element}
+ */
 function StageTag({ stage, label }) {
     const style = STAGE_STYLE[stage] || DEFAULT_STAGE;
     return (
@@ -37,6 +50,11 @@ function StageTag({ stage, label }) {
     );
 }
 
+/** Panel notifikasi ringkas (sukses/gagal).
+ * 
+ * @param {{type?: 'ok'|'error', children: any}} props - Tipe notifikasi & isi pesan.
+ * @returns {JSX.Element|null} Null bila tidak ada pesan.
+ */
 function Notice({ type = 'ok', children }) {
     if (!children) return null;
     const danger = type === 'error';
@@ -58,6 +76,11 @@ function Notice({ type = 'ok', children }) {
     );
 }
 
+/** Wrapper field form: label + kontrol + pesan error validasi.
+ * 
+ * @param {{id: string, label: string, children: any, error?: string}} props
+ * @returns {JSX.Element}
+ */
 function Field({ id, label, children, error }) {
     return (
         <div className="form-group mb-2">
@@ -71,12 +94,19 @@ function Field({ id, label, children, error }) {
 }
 
 /** Submit JSON ke endpoint admin; error validasi 422 dipetakan ke field. */
+/** Custom hook untuk submit JSON ke endpoint admin.
+ * Mengelola status processing, error global, dan error validasi per field.
+ * 
+ * @param {Function} onSaved - Dipanggil saat request sukses, membawa pesan.
+ * @returns {{submit: Function, processing: boolean, errors: Object, error: string}}
+ */
 function useSubmit(onSaved) {
     const [processing, setProcessing] = useState(false);
     const [errors, setErrors] = useState({});
     const [error, setError] = useState('');
 
     const submit = async (url, payload) => {
+    // submit(url, payload): kirim POST JSON; respons 422 dipetakan ke `errors`, lainnya ke `error`.
         setProcessing(true);
         setErrors({});
         setError('');
@@ -109,6 +139,11 @@ function useSubmit(onSaved) {
     return { submit, processing, errors, error };
 }
 
+/** Form data pengiriman: pilih kurir, layanan, nomor resi, dan biaya kirim.
+ * 
+ * @param {{order: Object, couriers: Array, onSaved: Function}} props
+ * @returns {JSX.Element}
+ */
 function ShipmentForm({ order, couriers, onSaved }) {
     const shipment = order.shipment;
     const [values, setValues] = useState({
@@ -121,6 +156,7 @@ function ShipmentForm({ order, couriers, onSaved }) {
     const set = (key, value) => setValues((current) => ({ ...current, [key]: value }));
 
     const onSubmit = async (e) => {
+    // Kirim data pengiriman; bersihkan kolom biaya kirim bila berhasil disimpan.
         e.preventDefault();
         const ok = await submit(`/admin/orders/${order.id}/shipment`, values);
         if (ok) set('shipping_cost', '');
@@ -163,6 +199,12 @@ function ShipmentForm({ order, couriers, onSaved }) {
     );
 }
 
+/** Form pencatatan status & riwayat pelacakan sebuah pengiriman.
+ * Nonaktif sampai data pengiriman (kurir & resi) tersimpan.
+ * 
+ * @param {{order: Object, statuses: Array, onSaved: Function}} props
+ * @returns {JSX.Element}
+ */
 function StatusForm({ order, statuses, onSaved }) {
     const [values, setValues] = useState({ status: order.shipment?.status || 'picked_up', note: '', location: '' });
     const { submit, processing, errors, error } = useSubmit(onSaved);
@@ -170,6 +212,7 @@ function StatusForm({ order, statuses, onSaved }) {
     const set = (key, value) => setValues((current) => ({ ...current, [key]: value }));
 
     const onSubmit = async (e) => {
+    // Simpan status; kosongkan catatan & lokasi setelah berhasil.
         e.preventDefault();
         const ok = await submit(`/admin/orders/${order.id}/status`, values);
         if (ok) setValues((current) => ({ ...current, note: '', location: '' }));
@@ -214,11 +257,17 @@ function StatusForm({ order, statuses, onSaved }) {
     );
 }
 
+/** Form update tahap produksi order.
+ * 
+ * @param {{order: Object, stages: Array, onSaved: Function}} props
+ * @returns {JSX.Element}
+ */
 function StageForm({ order, stages, onSaved }) {
     const [stage, setStage] = useState(order.stage);
     const { submit, processing, errors, error } = useSubmit(onSaved);
 
     const onSubmit = async (e) => {
+    // Kirim tahap produksi terpilih ke endpoint stage.
         e.preventDefault();
         await submit(`/admin/orders/${order.id}/stage`, { stage });
     };
@@ -244,6 +293,11 @@ function StageForm({ order, stages, onSaved }) {
     );
 }
 
+/** Panel pembayaran: tampilkan DP, sisa, dan tombol tandai lunas (DP/pelunasan).
+ * 
+ * @param {{order: Object, onSaved: Function}} props
+ * @returns {JSX.Element}
+ */
 function PaymentPanel({ order, onSaved }) {
     const { submit, processing, error } = useSubmit(onSaved);
     const [note, setNote] = useState('');
@@ -253,6 +307,7 @@ function PaymentPanel({ order, onSaved }) {
     const label = paid ? 'Lunas' : dpPaid ? 'DP dibayar' : 'Menunggu DP';
 
     const mark = async (type) => {
+    // mark(type): konfirmasi nominal lalu tandai DP atau pelunasan sebagai lunas.
         const amount = type === 'dp' ? Number(order.dp_amount || 0) : settlement;
         if (!window.confirm(`Tandai ${type === 'dp' ? 'DP' : 'pelunasan'} ${fmtRp(amount)} sebagai lunas?`)) return;
         await submit(`/admin/orders/${order.id}/payments/mark-paid`, { type, note });
@@ -291,6 +346,12 @@ function PaymentPanel({ order, onSaved }) {
     );
 }
 
+/** Kartu ringkas satu order yang bisa dibentangkan untuk dikelola.
+ * Menampilkan tahap, status bayar, resi, data fit/foto kaki, serta seluruh form kelola.
+ * 
+ * @param {{order: Object, options: Object, onSaved: Function}} props
+ * @returns {JSX.Element}
+ */
 function OrderCard({ order, options, onSaved }) {
     const [open, setOpen] = useState(false);
     const shipment = order.shipment;
@@ -394,6 +455,12 @@ function OrderCard({ order, options, onSaved }) {
     );
 }
 
+/** Halaman admin Pesanan & Pengiriman.
+ * Memuat daftar order, filter pencarian/tahap, paginasi, dan statistik ringkas.
+ * 
+ * @param {Object} [props] - `orders`, `options`, `tracking_meta`, `me`, `flash` bila tersedia dari server.
+ * @returns {JSX.Element}
+ */
 export default function AdminOrders(props = {}) {
     const pageProps = usePage().props || {};
     const hasProps = Array.isArray(props.orders);
@@ -412,6 +479,7 @@ export default function AdminOrders(props = {}) {
     const [page, setPage] = useState(1);
 
     const load = async (overrides = {}) => {
+    // load(): ambil daftar order dari API dengan parameter pencarian, filter tahap, dan halaman.
         setLoading(true);
         setLoadError('');
 
@@ -452,6 +520,7 @@ export default function AdminOrders(props = {}) {
     };
 
     useEffect(() => {
+    // Muat data saat mount bila tanpa props server; bila ada props, debounce reload 350ms saat filter berubah.
         if (!hasProps) {
             load();
             return undefined;
@@ -462,11 +531,13 @@ export default function AdminOrders(props = {}) {
     }, [hasProps, query, stageFilter, page]);
 
     const onSaved = (message) => {
+    // onSaved(): tampilkan notifikasi sukses lalu segarkan daftar order.
         setNotice({ type: 'ok', text: message });
         load();
     };
 
     const logout = async () => {
+    // logout(): POST /logout lalu arahkan ke beranda toko.
         try {
             await fetch('/logout', { method: 'POST', credentials: 'same-origin', headers: JSON_HEADERS() });
         } finally {
@@ -478,6 +549,7 @@ export default function AdminOrders(props = {}) {
     const options = data?.options || { stages: [], couriers: [], statuses: [] };
 
     const visible = useMemo(() => {
+    // Filter sisi klien: cocokkan tahap terpilih dan kata kunci pada nomor invoice, nama, atau resi.
         const q = query.trim().toLowerCase();
         return orders.filter((order) => {
             const matchStage = stageFilter === 'all' || order.stage === stageFilter;
@@ -490,6 +562,7 @@ export default function AdminOrders(props = {}) {
     }, [orders, query, stageFilter]);
 
     const stats = data?.stats ? [
+    // Statistik ringkas: total order serta hitungan per tahap utama.
         ['Total order', data.stats.total, '#2e2f24'],
         ['Siap kirim', data.stats.ready_to_ship, '#8a6a1f'],
         ['Dikirim', data.stats.shipped, '#38598a'],

@@ -1,5 +1,10 @@
 <?php
+/**
+ * scripts/tools/check_seed.php
+ * Verifikator data seed SQLite: produk dan opsi kustomisasi.
+ */
 // tools/check_seed.php — standalone data verifier
+// Koneksi langsung ke database SQLite tanpa bootstrap Laravel.
 $dbPath = __DIR__ . '/../database/database.sqlite';
 $pdo = new PDO('sqlite:' . $dbPath);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -7,6 +12,7 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 echo "=== 3D SHOE CONFIGURATOR DATA VERIFIER ===\n\n";
 echo "✅ SQLite terkoneksi: $dbPath\n";
 
+// Tampilkan semua produk beserta ringkasan opsi kustomisasi per kategori.
 $products = $pdo->query("SELECT id, slug, name, base_price, glb_model_path, created_at FROM products ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
 echo "\n📦 TABEL products: " . count($products) . " records\n";
 echo str_repeat('─', 90) . "\n";

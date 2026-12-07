@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Feature/InvoiceTest.php
+ * Ringkasan: File ini menguji akses invoice order: pemilik dapat membuka, customer lain ditolak, admin dapat membuka invoice mana pun, dan tamu diarahkan ke login.
+ */
+
 
 namespace Tests\Feature;
 
@@ -7,10 +12,16 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * File ini menguji akses invoice order: pemilik dapat membuka, customer lain ditolak, admin dapat membuka invoice mana pun, dan tamu diarahkan ke login.
+ */
 class InvoiceTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Pemilik order dapat membuka invoice dan melihat nomor order serta tombol cetak PDF.
+     */
     public function test_owner_can_open_invoice(): void
     {
         $order = $this->makeOrder();
@@ -22,6 +33,9 @@ class InvoiceTest extends TestCase
             ->assertSee('Cetak / Simpan PDF');
     }
 
+    /**
+     * Customer lain tidak boleh membuka invoice order milik orang lain.
+     */
     public function test_other_customer_cannot_open_invoice(): void
     {
         $order = $this->makeOrder();
@@ -32,6 +46,9 @@ class InvoiceTest extends TestCase
             ->assertForbidden();
     }
 
+    /**
+     * Admin dapat membuka invoice order mana pun.
+     */
     public function test_admin_can_open_any_invoice(): void
     {
         $order = $this->makeOrder();
@@ -43,6 +60,9 @@ class InvoiceTest extends TestCase
             ->assertOk();
     }
 
+    /**
+     * Tamu diarahkan ke halaman login saat membuka invoice.
+     */
     public function test_guest_is_redirected_to_login(): void
     {
         $order = $this->makeOrder();

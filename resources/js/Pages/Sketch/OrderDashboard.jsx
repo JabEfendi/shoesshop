@@ -1,3 +1,6 @@
+/** resources/js/Pages/Sketch/OrderDashboard.jsx
+ * Dashboard pesanan pelanggan: timeline produksi, status pengiriman, tagihan & pelunasan, serta aksi bayar/batal/simulasi demo.
+ */
 import { useEffect, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import SketchLayout, { fmt } from '../../Components/Sketch/SketchLayout';
@@ -5,6 +8,11 @@ import { Hero, Reveal } from '../../Components/Parallax/index.jsx';
 import { isServerMode, submitJson } from '../../lib/api';
 import { paymentStatusLabel } from '../../lib/labels';
 
+/** Badge status satu langkah timeline (selesai / aktif / menunggu).
+ * 
+ * @param {{s: 'done'|'active'|string}} props
+ * @returns {JSX.Element}
+ */
 function StatusBadge({ s }) {
     if (s === 'done') return <span className="hm-tag" style={{ background: 'rgba(74,124,89,.14)', borderColor: 'rgba(74,124,89,.4)', color: '#3d6b4b' }}><i className="fas fa-check" /> Selesai</span>;
     if (s === 'active') return <span className="hm-tag" style={{ background: 'rgba(91,71,68,.18)', borderColor: 'rgba(91,71,68,.5)', color: '#8a6a1f' }}><i className="fas fa-circle-dot" /> Tahap saat ini</span>;
@@ -12,6 +20,7 @@ function StatusBadge({ s }) {
 }
 
 const fmtDate = (iso) => {
+// Memformat tanggal ISO ke string lokal Indonesia; balas string kosong bila tidak valid.
     if (!iso) return '';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
@@ -19,6 +28,11 @@ const fmtDate = (iso) => {
 };
 
 /** Timeline pengiriman dari event provider / input manual. */
+/** Panel pengiriman: ekspedisi, resi, tautan lacak, dan riwayat perjalanan.
+ * 
+ * @param {{shipment: Object|null}} props
+ * @returns {JSX.Element}
+ */
 function ShipmentPanel({ shipment }) {
     if (!shipment) {
         return (
@@ -87,6 +101,11 @@ function ShipmentPanel({ shipment }) {
     );
 }
 
+/** Dashboard pesanan pelanggan.
+ * 
+ * @param {{orders?: Array, tracking_meta?: Object}} props
+ * @returns {JSX.Element}
+ */
 export default function OrderDashboard({ orders = [], tracking_meta }) {
     const [filter, setFilter] = useState('all');
     const [serverData, setServerData] = useState(null);
@@ -97,6 +116,7 @@ export default function OrderDashboard({ orders = [], tracking_meta }) {
     const [cancelling, setCancelling] = useState('');
 
     const startPayment = async (order, type) => {
+    // startPayment(): mulai pembayaran DP/pelunasan dan arahkan ke halaman pembayaran.
         setPayError('');
 
         if (!isServerMode() || !order.order_id) {
@@ -117,6 +137,7 @@ export default function OrderDashboard({ orders = [], tracking_meta }) {
     };
 
     const cancelOrder = async (order) => {
+    // cancelOrder(): konfirmasi lalu batalkan pesanan yang belum masuk produksi.
         setPayError('');
 
         if (!isServerMode() || !order.order_id) {
@@ -141,6 +162,7 @@ export default function OrderDashboard({ orders = [], tracking_meta }) {
     };
 
     const advanceDemo = async (order) => {
+    // advanceDemo(): jalankan langkah simulasi demo (khusus presentasi, bukan transaksi nyata).
         if (!order.demo?.advance_url) return;
 
         setPayError('');
@@ -159,6 +181,7 @@ export default function OrderDashboard({ orders = [], tracking_meta }) {
     // Jalur SPA statis: ambil data nyata dari DB bila user sudah login.
     // Kalau belum login (401) / server mati, tetap pakai data lokal.
     useEffect(() => {
+    // Ambil pesanan nyata dari server bila login; jika 401/server mati, tetap pakai data lokal.
         let alive = true;
 
         fetch('/sketch/account/orders', {
@@ -181,9 +204,11 @@ export default function OrderDashboard({ orders = [], tracking_meta }) {
     }, []);
 
     const liveOrders = serverData?.orders ?? orders;
+    // Pilih sumber data live (server) atau fallback props/lokal, lalu hitung filter & statistik.
     const liveMeta = serverData?.tracking_meta ?? tracking_meta;
 
     const visibleOrders = liveOrders.filter(o => filter === 'all' || (filter === 'pending' ? o.payment_status === 'pending' : o.status === 'completed'));
+    // Filter pesanan: semua / menunggu DP / selesai.
     const activeOrders = liveOrders.filter(o => o.status !== 'completed');
     const stats = [
         ['Total Order', liveOrders.length, '#2e2f24'],

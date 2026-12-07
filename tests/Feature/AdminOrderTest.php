@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Feature/AdminOrderTest.php
+ * Ringkasan: File ini menguji endpoint admin untuk manajemen order: proteksi akses, daftar order, pencarian, penugasan shipment, pembaruan status/stage produksi, serta pemakaian endpoint JSON untuk SPA statis.
+ */
+
 
 namespace Tests\Feature;
 
@@ -10,6 +15,9 @@ use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * File ini menguji endpoint admin untuk manajemen order: proteksi akses, daftar order, pencarian, penugasan shipment, pembaruan status/stage produksi, serta pemakaian endpoint JSON untuk SPA statis.
+ */
 class AdminOrderTest extends TestCase
 {
     use RefreshDatabase;
@@ -53,6 +61,9 @@ class AdminOrderTest extends TestCase
         ]);
     }
 
+    /**
+     * Tamu diarahkan ke /login dan customer biasa mendapat 403 saat membuka halaman admin order.
+     */
     public function test_guests_are_redirected_and_customers_get_forbidden(): void
     {
         $this->get('/admin/orders')->assertRedirect('/login');
@@ -60,6 +71,9 @@ class AdminOrderTest extends TestCase
         $this->actingAs($this->user('customer@example.test'))->get('/admin/orders')->assertForbidden();
     }
 
+    /**
+     * Admin dapat membuka halaman daftar order lengkap dengan opsi kurir, stage, dan status.
+     */
     public function test_admin_can_open_orders_page(): void
     {
         $admin = $this->user('admin@example.test', true);
@@ -77,6 +91,9 @@ class AdminOrderTest extends TestCase
             );
     }
 
+    /**
+     * Endpoint order admin mendukung pencarian nomor order dan mengembalikan meta pagination serta statistik.
+     */
     public function test_admin_orders_support_search_and_pagination_meta(): void
     {
         $admin = $this->user('admin-search@example.test', true);
@@ -94,6 +111,9 @@ class AdminOrderTest extends TestCase
             ->assertJsonPath('stats.total', 2);
     }
 
+    /**
+     * Admin dapat menetapkan shipment dan memperbarui status pengiriman, lalu stage produksi ikut maju.
+     */
     public function test_admin_can_assign_shipment_and_update_status(): void
     {
         $admin = $this->user('admin2@example.test', true);
@@ -129,6 +149,9 @@ class AdminOrderTest extends TestCase
         ]);
     }
 
+    /**
+     * Admin dapat mengubah stage produksi; nomor resi yang tidak valid ditolak validasi.
+     */
     public function test_admin_can_update_stage_and_resi_is_validated(): void
     {
         $admin = $this->user('admin3@example.test', true);
@@ -148,6 +171,9 @@ class AdminOrderTest extends TestCase
             ->assertSessionHasErrors('tracking_number');
     }
 
+    /**
+     * Customer biasa tidak boleh memanggil aksi admin dan stage order tetap tidak berubah.
+     */
     public function test_customers_cannot_call_admin_actions(): void    {
         $order = $this->order($this->user('buyer4@example.test'));
 
@@ -158,6 +184,9 @@ class AdminOrderTest extends TestCase
         $this->assertSame(ProductionStage::Queued, $order->fresh()->production_stage);
     }
 
+    /**
+     * Endpoint JSON admin dipakai SPA statis untuk melihat, menugaskan shipment, validasi 422, dan membaca resi.
+     */
     public function test_static_spa_can_use_json_admin_endpoints(): void
     {
         $admin = $this->user('admin5@example.test', true);

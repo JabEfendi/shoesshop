@@ -1,3 +1,7 @@
+/**
+ * resources/js/Components/ShoeConfigurator/ShoeModel.jsx
+ * Canvas konfigurator 3D (R3F): memuat GLB, memilih strategi pewarnaan per-mesh atau heuristic clipping, dan menampilkan scene studio interaktif.
+ */
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import {
@@ -32,6 +36,14 @@ import resolveStaticAssetViteDevUrl from './resolveAssetUrl';
  *   Ini TANPA PERLU pisah mesh di Blender!
  * ================================================================ */
 
+/**
+ * Tentukan daftar clipping plane (THREE.Plane) untuk membatasi region kategori dalam bounding box model.
+ * Beberapa kategori (mis. hardware) mengembalikan beberapa set plane (multi chunk).
+ * @param {THREE.Box3} box bounding box dunia model
+ * @param {string} category kategori kustomisasi
+ * @param {string} model slug model (leather-boot / chelsea-boot)
+ * @returns {Array<THREE.Plane>|{multi:boolean, chunks:Array}}
+ */
 function regionPlanesFor(box, category, model = 'leather-boot') {
     /*
      * Tentukan region (3D box) berdasarkan persentase bounding box.
@@ -103,6 +115,12 @@ function regionPlanesFor(box, category, model = 'leather-boot') {
     }
 }
 
+/**
+ * Terapkan warna/roughness/metalness opsi ke material (dengan snapshot warna dasar agar bisa kembali).
+ * @param {THREE.Material} mat material target
+ * @param {object} option opsi terpilih (hex_color, roughness, metalness)
+ * @param {object} snap snapshot properti dasar material
+ */
 function applyColorToMaterial(mat, option, snap) {
     if (!mat) return;
     if (snap) {
@@ -129,6 +147,11 @@ function applyColorToMaterial(mat, option, snap) {
 }
 
 /* -------- STRATEGI A: Per-Mesh (presisi) -------- */
+/**
+ * Strategi A — pewarnaan presisi per-mesh. Menormalkan nama mesh (mesh_upper, sole(region), dst),
+ * menyimpan snapshot material dasar, melaporkan daftar mesh ke parent, dan menerapkan warna setiap
+ * pilihan store berubah.
+ */
 function ShoeModelMeshStrategy({ scene, meshRefs, baseDefaultsReported, onMeshReport }) {
     const selected = useShoeStore(s => s.selected);
     const allMeshes = useMemo(() => {
@@ -266,6 +289,10 @@ function ShoeModelMeshStrategy({ scene, meshRefs, baseDefaultsReported, onMeshRe
 }
 
 /* -------- STRATEGI B: Clipping-Plane Heuristic (1 mesh bisa multi-warna) -------- */
+/**
+ * ClippedRegion — render satu region model dengan clipping plane + warna opsi kategori (Strategi B).
+ * Meng-clone scene per region, mewarnai material, dan menampilkan dengan polygon offset agar berada di permukaan.
+ */
 function ClippedRegion({ sourceScene, category, option, regionBox, model }) {
     const appliedScene = useMemo(() => {
         const clone = sourceScene.clone(true);
@@ -328,6 +355,10 @@ function ClippedRegion({ sourceScene, category, option, regionBox, model }) {
     return <>{chunks}</>;
 }
 
+/**
+ * ClippedGroup — bungkus children dalam <group> dan set clippingPlanes + opacity pada seluruh
+ * material mesh di dalamnya.
+ */
 function ClippedGroup({ planes, opacity, children }) {
     /*
      * Render children dengan clipping planes. Kita bungkus <group> + pakai
@@ -353,6 +384,10 @@ function ClippedGroup({ planes, opacity, children }) {
     return <group ref={group}>{children}</group>;
 }
 
+/**
+ * Strategi B — heuristic clipping untuk GLB dengan 1-2 mesh gabungan. Menyiapkan scene + bounding box
+ * lalu merender satu ClippedRegion per kategori (sole/insole/upper/laces/hardware/stitching) sesuai order z.
+ */
 function ShoeModelHeuristicStrategy({ scene, meshRefs, baseDefaultsReported, onMeshReport, model, worldScale = 1, worldOffsetY = 0 }) {
     const selected = useShoeStore(s => s.selected);
     const prepared = useMemo(() => {
@@ -459,6 +494,7 @@ function ShoeModelHeuristicStrategy({ scene, meshRefs, baseDefaultsReported, onM
 }
 
 /* -------- Full unclipped model (lihat seluruh isi GLB) -------- */
+/** FullShoeModel — render seluruh model utuh tanpa kliping/warna (mode "model utuh"). */
 function FullShoeModel({ scene }) {
     const fullScene = useMemo(() => {
         const clone = scene.clone(true);
@@ -476,6 +512,11 @@ function FullShoeModel({ scene }) {
 }
 
 /* -------- ShoeModel wrapper + strategy selector -------- */
+/**
+ * ShoeModelRaw — clone scene GLB, hitung ukuran bounding box & skala auto-fit, lalu pilih strategi
+ * (per-mesh bila mesh bernama banyak / heuristic untuk mesh gabungan ringan) dan tempatkan di lantai.
+ * @param {object} props { glbPath, scale, onMeshReport, model, showFull }
+ */
 function ShoeModelRaw({ glbPath, scale = 1, onMeshReport, model = 'leather-boot', showFull = false }) {
     const meshRefs = useRef({});
     const baseDefaultsReported = useRef(false);
@@ -555,6 +596,9 @@ function ShoeModelRaw({ glbPath, scale = 1, onMeshReport, model = 'leather-boot'
     );
 }
 
+/**
+ * ShoeModel — bungkus ShoeModelRaw dalam <Suspense> dengan fallback teks "Memuat aset..." di canvas.
+ */
 function ShoeModel(props) {
     return (
         <Suspense fallback={<Html center><div className="text-center text-industrial-600"><i className="fas fa-spin fa-sync-alt"></i>&nbsp; Memuat aset...</div></Html>}>
@@ -566,6 +610,7 @@ function ShoeModel(props) {
 /* ============================================================
  * Loading overlay (top progress bar inside Canvas area)
  * ============================================================ */
+/** LoaderBar — menyinkronkan progress useProgress ke lebar .loading-bar dan class loading pada container. */
 function LoaderBar({ containerRef }) {
     const { progress, active } = useProgress();
     useEffect(() => {
@@ -584,6 +629,10 @@ function LoaderBar({ containerRef }) {
 /* ============================================================
  * Rotating auto-demo: subtle idle auto rotation till user interacts
  * ============================================================ */
+/**
+ * AutoRotateIdle — memutar kamera perlahan setelah 3,5 dtk tanpa interaksi (pointerdown/wheel/keydown)
+ * agar model tampak hidup, lalu berhenti begitu user berinteraksi.
+ */
 function AutoRotateIdle({ enabled = true }) {
     const { camera } = useThree();
     const ref = useRef({ angle: 0, lastInteract: Date.now() });
@@ -617,6 +666,12 @@ function AutoRotateIdle({ enabled = true }) {
 /* ============================================================
  * Public exports
  * ============================================================ */
+/**
+ * ShoeConfiguratorCanvas — Canvas utama konfigurator 3D: pencahayaan studio, model (ShoeModel),
+ * bayangan akumulatif + kontak, kontrol orbit (presentation + orbit), environment, auto-rotate idle,
+ * dan loader bar. Mengaktifkan localClippingEnabled agar Strategi B berfungsi.
+ * @param {object} props { glbPath, scale, onMeshReport, containerRef, model, showFull, children }
+ */
 export function ShoeConfiguratorCanvas({
     glbPath,
     scale = 1.0,

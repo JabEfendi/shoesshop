@@ -1,17 +1,26 @@
+/** resources/js/Pages/Auth/Login.jsx
+ * Halaman masuk akun: form email & kata sandi, opsi 'ingat saya', lalu redirect setelah login sukses.
+ */
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 import { Reveal, ParallaxImage } from '../../Components/Parallax/index.jsx';
 import { isServerMode, submitJson, toFieldErrors } from '../../lib/api';
 
+/** Halaman masuk akun.
+ * 
+ * @returns {JSX.Element}
+ */
 export default function Login() {
     const [data, setData] = useState({ email: '', password: '', remember: false });
     const [processing, setProcessing] = useState(false);
     const [errors, setErrors] = useState({});
 
     const setField = (key, value) => setData((current) => ({ ...current, [key]: value }));
+    // setField(): perbarui satu kolom state form login.
 
     const submit = async (e) => {
+    // submit(): kirim kredensial ke server, redirect saat sukses, petakan error validasi saat gagal.
         e.preventDefault();
         setErrors({});
 

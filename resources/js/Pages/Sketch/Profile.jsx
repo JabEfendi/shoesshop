@@ -1,9 +1,13 @@
+/** resources/js/Pages/Sketch/Profile.jsx
+ * Halaman pengaturan akun: kelola foto profil, biodata, ukuran kaki, kata sandi, dan alamat pengiriman (tambah/edit/hapus/utama).
+ */
 import { useEffect, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 import { fetchJson, isServerMode, submitForm, submitJson, toFieldErrors } from '../../lib/api';
 
 const EMPTY_ADDRESS = {
+// Template kosong form alamat pengiriman.
     label: '',
     recipient_name: '',
     phone: '',
@@ -14,6 +18,7 @@ const EMPTY_ADDRESS = {
 };
 
 const TABS = [
+// Daftar tab pengaturan akun.
     { id: 'profil', label: 'Profil' },
     { id: 'ukuran', label: 'Ukuran kaki' },
     { id: 'keamanan', label: 'Keamanan' },
@@ -21,6 +26,7 @@ const TABS = [
 ];
 
 const GENDER_OPTIONS = [
+// Opsi jenis kelamin & bentuk lengkung kaki untuk form ukuran.
     ['', 'Pilih'],
     ['male', 'Laki-laki'],
     ['female', 'Perempuan'],
@@ -35,6 +41,7 @@ const ARCH_OPTIONS = [
 ];
 
 const pickMeasurements = (u) => ({
+// Ambil field pengukuran kaki/biodata dari objek user dengan nilai fallback kosong.
     birth_date: u?.birth_date || '',
     gender: u?.gender || '',
     height_cm: u?.height_cm ?? '',
@@ -48,6 +55,13 @@ const pickMeasurements = (u) => ({
     foot_notes: u?.foot_notes || '',
 });
 
+/** Factory pembuat komponen field form (input/select/textarea) dengan label & error.
+ * 
+ * @param {Object} values - Nilai form saat ini.
+ * @param {Function} setKey - Setter satu kolom.
+ * @param {Object} errs - Peta error per field.
+ * @returns {Function} Komponen Field(label, id, key, opts).
+ */
 function makeField(values, setKey, errs) {
     return function Field(label, id, key, opts = {}) {
         const { as = 'input', type = 'text', options = [], full = false, ...rest } = opts;
@@ -75,6 +89,11 @@ function makeField(values, setKey, errs) {
     };
 }
 
+/** Header panel: judul, subjudul, dan aksi opsional.
+ * 
+ * @param {{title: string, sub?: string, action?: any}} props
+ * @returns {JSX.Element}
+ */
 function PanelHead({ title, sub, action }) {
     return (
         <div className="acct-panel-head">
@@ -87,6 +106,11 @@ function PanelHead({ title, sub, action }) {
     );
 }
 
+/** Halaman pengaturan akun dengan tab Profil/Ukuran/Keamanan/Alamat.
+ * 
+ * @param {{user?: Object|null, addresses?: Array, verification_required?: boolean}} props
+ * @returns {JSX.Element}
+ */
 export default function Profile({ user: initialUser = null, addresses: initialAddresses = [], verification_required = false }) {
     const [user, setUser] = useState(initialUser);
     const [addresses, setAddresses] = useState(initialAddresses);
@@ -105,6 +129,7 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
     const [busy, setBusy] = useState('');
 
     const load = async () => {
+    // load(): ambil data user & alamat terbaru dari server dan sinkronkan state form.
         if (!isServerMode()) return;
 
         const result = await fetchJson('/sketch/account/profile');
@@ -118,10 +143,12 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
     };
 
     useEffect(() => {
+    // Muat data saat mount bila server tidak mengirim user awal.
         if (!initialUser) load();
     }, []);
 
     const setField = (key, value) => setProfile((current) => ({ ...current, [key]: value }));
+    // Setter per-field untuk form profil, ukuran, dan alamat.
     const setMeasurementField = (key, value) => setMeasurements((current) => ({ ...current, [key]: value }));
     const setAddressField = (key, value) => setAddressForm((current) => ({ ...current, [key]: value }));
 
@@ -133,6 +160,7 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
     const initial = ((displayName === 'Profil' ? (user?.email || 'U') : displayName).trim().charAt(0) || 'U').toUpperCase();
 
     const onAvatarChange = async (event) => {
+    // onAvatarChange(): unggah foto profil dengan pratinjau instan, lalu simpan URL dari server.
         const file = event.target.files?.[0];
         event.target.value = '';
         if (!file) return;
@@ -163,6 +191,7 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
     };
 
     const removeAvatar = async () => {
+    // removeAvatar(): hapus foto profil via DELETE.
         setAvatarError('');
         setAvatarBusy(true);
         const result = await submitJson('/account/avatar', {}, 'DELETE');
@@ -177,6 +206,7 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
     };
 
     const saveProfile = async (event) => {
+    // saveProfile(): simpan nama/email/telepon lalu muat ulang data.
         event.preventDefault();
         setErrors({});
         setMessage('');
@@ -199,6 +229,7 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
     };
 
     const saveMeasurements = async (event) => {
+    // saveMeasurements(): simpan biodata & ukuran kaki.
         event.preventDefault();
         setMeasurementErrors({});
         setMessage('');
@@ -221,6 +252,7 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
     };
 
     const savePassword = async (event) => {
+    // savePassword(): ganti kata sandi (butuh kata sandi saat ini).
         event.preventDefault();
         setPasswordErrors({});
         setMessage('');
@@ -243,11 +275,13 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
     };
 
     const startAddress = (address = null) => {
+    // startAddress(): buka form alamat baru atau edit alamat yang ada.
         setErrors({});
         setAddressForm(address ? { ...EMPTY_ADDRESS, ...address } : { ...EMPTY_ADDRESS });
     };
 
     const saveAddress = async (event) => {
+    // saveAddress(): simpan alamat (POST baru / PUT edit) lalu segarkan daftar.
         event.preventDefault();
         setErrors({});
         setMessage('');
@@ -276,6 +310,7 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
     };
 
     const deleteAddress = async (address) => {
+    // deleteAddress(): konfirmasi lalu hapus alamat.
         if (!window.confirm('Hapus alamat ini?')) return;
 
         setBusy(`delete-${address.id}`);
@@ -291,6 +326,7 @@ export default function Profile({ user: initialUser = null, addresses: initialAd
     };
 
     const makeDefault = async (address) => {
+    // makeDefault(): jadikan alamat ini sebagai alamat utama.
         setBusy(`default-${address.id}`);
         const result = await submitJson(`/account/addresses/${address.id}/default`, {});
         setBusy('');

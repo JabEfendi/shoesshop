@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * app/Http/Controllers/OrderController.php
+ *
+ * Menampilkan dashboard pesanan milik pengguna beserta pelacakan, status
+ * pembayaran, dan opsi pembatalan pesanan yang masih menunggu pembayaran.
+ */
+
 namespace App\Http\Controllers;
 
 use App\Enums\ProductionStage;
@@ -14,8 +21,20 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Menyajikan daftar pesanan pengguna dan penanganan pembatalannya.
+ */
 class OrderController extends Controller
 {
+    /**
+     * Menampilkan seluruh pesanan milik pengguna lengkap dengan ringkasan
+     * item, tagihan, status pembayaran (DP/pelunasan), dan pelacakan pengiriman.
+     * Mendukung respons JSON untuk SPA statis maupun render Inertia.
+     *
+     * @param  Request  $request  Permintaan dari pengguna terautentikasi.
+     * @param  ShipmentTracker  $tracker  Pelacak status produksi dan pengiriman.
+     * @return Response|JsonResponse
+     */
     public function index(Request $request, ShipmentTracker $tracker): Response|JsonResponse
     {
         $demoEnabled = DemoMode::enabled();
@@ -100,6 +119,14 @@ class OrderController extends Controller
         return Inertia::render('Sketch/OrderDashboard', $payload);
     }
 
+    /**
+     * Membatalkan pesanan milik pengguna selama masih menunggu pembayaran.
+     * Menandai order cancelled dan menggugurkan seluruh payment pending.
+     *
+     * @param  Request  $request  Berisi alasan pembatalan opsional.
+     * @param  Order  $order  Pesanan yang dibatalkan.
+     * @return JsonResponse|RedirectResponse
+     */
     public function cancel(Request $request, Order $order): JsonResponse|RedirectResponse
     {
         abort_unless((int) $order->user_id === (int) $request->user()?->id, 403);
@@ -131,6 +158,15 @@ class OrderController extends Controller
         return $this->cancelResponse($request, true, 'Pesanan dibatalkan.');
     }
 
+    /**
+     * Mengemas respons hasil pembatalan dalam bentuk JSON atau redirect
+     * dengan pesan sukses/error.
+     *
+     * @param  Request  $request  Permintaan asal.
+     * @param  bool  $ok  Status berhasil atau gagal.
+     * @param  string  $message  Pesan yang ditampilkan.
+     * @return JsonResponse|RedirectResponse
+     */
     private function cancelResponse(Request $request, bool $ok, string $message): JsonResponse|RedirectResponse
     {
         if ($request->wantsJson()) {

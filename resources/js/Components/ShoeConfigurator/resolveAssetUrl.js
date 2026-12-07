@@ -1,3 +1,14 @@
+/**
+ * resources/js/Components/ShoeConfigurator/resolveAssetUrl.js
+ * Resolusi URL aset statis (GLB, tekstur) agar tetap di-serve lewat server Laravel (range request) di dev & prod.
+ */
+/**
+ * Kembalikan URL aset apa adanya (relatif terhadap origin APP_URL). File statis besar
+ * (GLB, tekstur HD) dilayani router PHP kustom yang mendukung HTTP Range 206 untuk
+ * GLTFLoader, sehingga tidak perlu melewati serving statis Vite.
+ * @param {string} url path aset
+ * @returns {string} url tak berubah
+ */
 export function resolveStaticAssetViteDevUrl(url) {
     if (!url || typeof url !== 'string') return url;
     // NOTE: Sejak server.php custom Laravel router (root proyek) support HTTP RANGE 206 Partial Content,
@@ -11,6 +22,7 @@ export function resolveStaticAssetViteDevUrl(url) {
     return url;
 }
 
+/** Alias resolusi URL untuk request HEAD (cek ketersediaan GLB); perilakunya identik. */
 export function resolveHeadRequestViteDevUrl(url) {
     return resolveStaticAssetViteDevUrl(url);
 }

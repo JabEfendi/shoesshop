@@ -1,8 +1,16 @@
+/** resources/js/Pages/Product/Index.jsx
+ * Halaman katalog produk: grid model sepatu dengan pencarian nama dan tautan ke detail/kustomisasi.
+ */
 import { Link } from '@inertiajs/react';
 import SketchLayout, { fmt } from '../../Components/Sketch/SketchLayout';
 import { Hero, Reveal, SectionHeading } from '../../Components/Parallax/index.jsx';
 import { useQueryState } from '../../lib/useQueryState';
 
+/** Halaman katalog produk dengan pencarian nama model.
+ * 
+ * @param {{products?: Array}} props
+ * @returns {JSX.Element}
+ */
 export default function ProductIndex({ products = [] }) {
     const [query, setQuery] = useQueryState('q', '');
     const visible = products.filter(p => p.name.toLowerCase().includes(query.trim().toLowerCase()));

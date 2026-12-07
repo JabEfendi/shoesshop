@@ -1,14 +1,25 @@
 <?php
+/**
+ * File: tests/Feature/SeoRoutesTest.php
+ * Ringkasan: File ini menguji route SEO: robots.txt menunjuk ke sitemap dan sitemap.xml memuat URL storefront serta produk.
+ */
+
 
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * File ini menguji route SEO: robots.
+ */
 class SeoRoutesTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * robots.txt menunjuk ke sitemap.xml dan melarang perayapan /admin.
+     */
     public function test_robots_txt_points_to_sitemap(): void
     {
         $response = $this->get('/robots.txt');
@@ -19,6 +30,9 @@ class SeoRoutesTest extends TestCase
         $response->assertSee('Disallow: /admin');
     }
 
+    /**
+     * sitemap.xml memuat URL halaman sketch dan produk.
+     */
     public function test_sitemap_lists_sketch_and_product_urls(): void
     {
         $response = $this->get('/sitemap.xml');

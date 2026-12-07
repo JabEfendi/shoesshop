@@ -1,8 +1,13 @@
+/**
+ * resources/js/lib/i18n.jsx
+ * Sistem i18n ringan: kamus terjemahan id/en, penyimpanan bahasa di localStorage, dan hook useLanguage.
+ */
 import { useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'shoeshop-language';
 const listeners = new Set();
 
+/** Kamus terjemahan UI untuk bahasa Indonesia dan Inggris. */
 export const translations = {
     id: {
         nav: { home: 'Beranda', collection: 'Koleksi', custom: '3D Custom', craft: 'Craft', sizing: 'Panduan Ukuran', cart: 'Keranjang', build: 'Buat punyamu' },
@@ -18,16 +23,22 @@ export const translations = {
     },
 };
 
+/** Baca bahasa tersimpan (localStorage); default 'id', SSR → 'id'. */
 export function getLanguage() {
     if (typeof window === 'undefined') return 'id';
     return window.localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'id';
 }
 
+/** Simpan bahasa (localStorage) lalu beri tahu semua subscriber useLanguage. */
 export function setLanguage(language) {
     if (typeof window !== 'undefined') window.localStorage.setItem(STORAGE_KEY, language === 'en' ? 'en' : 'id');
     listeners.forEach((listener) => listener());
 }
 
+/**
+ * useLanguage — hook bahasa aktif. Berlangganan perubahan global agar semua komponen
+ * ikut ber-render saat bahasa diganti. @returns {{language:string, t:object, setLanguage:Function}}
+ */
 export function useLanguage() {
     const [language, setCurrent] = useState(getLanguage);
     useEffect(() => {
@@ -38,6 +49,7 @@ export function useLanguage() {
     return { language, t: translations[language], setLanguage };
 }
 
+/** Ubah teks multi-baris menjadi array <span> dengan <br> tiap baris baru. */
 export function text(value) {
     return String(value || '').split('\n').map((line, index) => <span key={`${line}-${index}`}>{index > 0 && <br />}{line}</span>);
 }

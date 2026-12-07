@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * app/Http/Controllers/ProfileController.php
+ *
+ * Mengelola profil pengguna: data akun, kata sandi, foto profil, ukuran kaki,
+ * serta daftar alamat pengiriman (tambah, ubah, hapus, dan atur alamat utama).
+ */
+
 namespace App\Http\Controllers;
 
 use App\Models\Address;
@@ -12,8 +19,17 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Mengelola data profil, keamanan akun, ukuran kaki, dan alamat pengguna.
+ */
 class ProfileController extends Controller
 {
+    /**
+     * Menampilkan halaman profil berisi data user, daftar alamat, dan status verifikasi.
+     *
+     * @param  Request  $request  Permintaan dari pengguna terautentikasi.
+     * @return Response|JsonResponse
+     */
     public function show(Request $request): Response|JsonResponse
     {
         $user = $request->user();
@@ -33,6 +49,14 @@ class ProfileController extends Controller
         return Inertia::render('Sketch/Profile', $payload);
     }
 
+    /**
+     * Memperbarui data profil (nama, email, telepon).
+     * Bila email berubah dan verifikasi diwajibkan, status verifikasi direset
+     * dan email verifikasi baru dikirim.
+     *
+     * @param  Request  $request  Data profil baru.
+     * @return JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function update(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $user = $request->user();
@@ -68,6 +92,12 @@ class ProfileController extends Controller
         return back()->with('success', $message);
     }
 
+    /**
+     * Mengganti kata sandi setelah memverifikasi kata sandi saat ini.
+     *
+     * @param  Request  $request  Berisi current_password dan password baru.
+     * @return JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function updatePassword(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $data = $request->validate([
@@ -86,6 +116,12 @@ class ProfileController extends Controller
         return back()->with('success', 'Kata sandi berhasil diganti.');
     }
 
+    /**
+     * Menayangkan file foto profil pengguna dari disk public dengan cache privat.
+     *
+     * @param  Request  $request  Permintaan pengguna terautentikasi.
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse Respons gambar.
+     */
     public function avatar(Request $request)
     {
         $user = $request->user();
@@ -99,6 +135,12 @@ class ProfileController extends Controller
         ]);
     }
 
+    /**
+     * Mengunggah foto profil baru (maks 2MB) dan menghapus foto lama.
+     *
+     * @param  Request  $request  Berisi file avatar.
+     * @return JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function updateAvatar(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $request->validate([
@@ -126,6 +168,12 @@ class ProfileController extends Controller
         return back()->with('success', $message);
     }
 
+    /**
+     * Menghapus foto profil pengguna dari disk dan mengosongkan path-nya.
+     *
+     * @param  Request  $request  Permintaan pengguna terautentikasi.
+     * @return JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function destroyAvatar(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $user = $request->user();
@@ -142,6 +190,12 @@ class ProfileController extends Controller
         return back()->with('success', 'Foto profil dihapus.');
     }
 
+    /**
+     * Menyimpan biodata dan ukuran kaki pengguna untuk acuan pembuatan sepatu.
+     *
+     * @param  Request  $request  Data ukuran tubuh dan kaki.
+     * @return JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function updateMeasurements(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $data = $request->validate([
@@ -172,6 +226,13 @@ class ProfileController extends Controller
         return back()->with('success', $message);
     }
 
+    /**
+     * Menambahkan alamat pengiriman baru; menjadi alamat utama bila diminta
+     * atau bila belum ada alamat lain.
+     *
+     * @param  Request  $request  Data alamat baru.
+     * @return JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function storeAddress(Request $request): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $data = $this->validateAddress($request);
@@ -187,6 +248,13 @@ class ProfileController extends Controller
         return $this->addressResponse($request, 'Alamat berhasil disimpan.', $address);
     }
 
+    /**
+     * Memperbarui alamat milik pengguna; set default bila diminta.
+     *
+     * @param  Request  $request  Data alamat baru.
+     * @param  Address  $address  Alamat yang diperbarui.
+     * @return JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function updateAddress(Request $request, Address $address): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $this->authorizeAddress($request, $address);
@@ -203,6 +271,14 @@ class ProfileController extends Controller
         return $this->addressResponse($request, 'Alamat berhasil diperbarui.', $address);
     }
 
+    /**
+     * Menghapus alamat milik pengguna; bila alamat utama terhapus, alamat
+     * terbaru lainnya dijadikan alamat utama.
+     *
+     * @param  Request  $request  Permintaan pengguna terautentikasi.
+     * @param  Address  $address  Alamat yang dihapus.
+     * @return JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function destroyAddress(Request $request, Address $address): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $this->authorizeAddress($request, $address);
@@ -222,6 +298,13 @@ class ProfileController extends Controller
         return back()->with('success', 'Alamat dihapus.');
     }
 
+    /**
+     * Menetapkan alamat tertentu sebagai alamat utama pengguna.
+     *
+     * @param  Request  $request  Permintaan pengguna terautentikasi.
+     * @param  Address  $address  Alamat yang dijadikan utama.
+     * @return JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function defaultAddress(Request $request, Address $address): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         $this->authorizeAddress($request, $address);
@@ -236,6 +319,12 @@ class ProfileController extends Controller
         return back()->with('success', 'Alamat utama diperbarui.');
     }
 
+    /**
+     * Menyusun array ringkasan data user untuk payload Inertia/JSON.
+     *
+     * @param  \App\Models\User  $user  Pengguna yang datanya diambil.
+     * @return array Data profil ringkas.
+     */
     private function userPayload(\App\Models\User $user): array
     {
         return [
@@ -259,6 +348,12 @@ class ProfileController extends Controller
         ];
     }
 
+    /**
+     * Memvalidasi data alamat yang dikirim pengguna.
+     *
+     * @param  Request  $request  Permintaan berisi field alamat.
+     * @return array Data alamat tervalidasi.
+     */
     private function validateAddress(Request $request): array
     {
         return $request->validate([
@@ -271,11 +366,23 @@ class ProfileController extends Controller
         ]);
     }
 
+    /**
+     * Memastikan alamat hanya bisa diubah oleh pemiliknya (403 bila bukan).
+     *
+     * @param  Request  $request  Permintaan pembawa user.
+     * @param  Address  $address  Alamat yang diperiksa.
+     */
     private function authorizeAddress(Request $request, Address $address): void
     {
         abort_unless($address->user_id === $request->user()->id, 403);
     }
 
+    /**
+     * Menghapus status alamat utama dari seluruh alamat lain milik user.
+     *
+     * @param  int  $userId  ID pemilik alamat.
+     * @param  int  $addressId  ID alamat yang dipertahankan sebagai default.
+     */
     private function clearOtherDefaults(int $userId, int $addressId): void
     {
         Address::query()
@@ -284,6 +391,15 @@ class ProfileController extends Controller
             ->update(['is_default' => false]);
     }
 
+    /**
+     * Mengemas respons operasi alamat dalam bentuk JSON atau redirect
+     * dengan alamat terbaru.
+     *
+     * @param  Request  $request  Permintaan asal.
+     * @param  string  $message  Pesan yang ditampilkan.
+     * @param  Address  $address  Alamat terkait operasi.
+     * @return JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     private function addressResponse(Request $request, string $message, Address $address): JsonResponse|\Illuminate\Http\RedirectResponse
     {
         if ($request->wantsJson()) {

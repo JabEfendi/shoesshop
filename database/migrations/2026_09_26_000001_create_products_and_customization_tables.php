@@ -1,11 +1,22 @@
 <?php
 
+/**
+ * database/migrations/2026_09_26_000001_create_products_and_customization_tables.php
+ * Membuat tabel products (katalog sepatu) dan customization_options (opsi kustomisasi per produk).
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi pembuatan tabel katalog produk dan opsi kustomisasinya.
+ */
 return new class extends Migration
 {
+    /**
+     * Membuat tabel products dan customization_options beserta index-nya.
+     */
     public function up(): void
     {
         Schema::create('products', function (Blueprint $table) {
@@ -41,6 +52,9 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Menghapus tabel customization_options lalu products.
+     */
     public function down(): void
     {
         Schema::dropIfExists('customization_options');

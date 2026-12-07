@@ -1,5 +1,25 @@
 # AGENTS.md
 
+## Peta Kode: `GOD_FILE.md` (WAJIB — Baca Sebelum Revisi/Build)
+
+`GOD_FILE.md` (di root project) adalah **peta komentar seluruh kode first-party** (188 file, 7 area). Isinya: per file ada **RINGKASAN** (file itu isinya apa) + daftar **KOMENTAR** (nama fungsi/method/komponen/seksi + tujuannya).
+
+**Sebelum me-revisi atau membangun sesuatu, agent WAJIB membaca `GOD_FILE.md` terlebih dahulu** untuk mengetahui file apa yang benar-benar perlu disentuh.
+
+### Aturan
+
+1. **Cari dulu di `GOD_FILE.md`.** Cari fitur/file yang diminta user, baca `RINGKASAN`-nya, lalu tentukan file target yang tepat.
+2. **Tetap di dalam scope.** Hanya edit file yang relevan dengan task. Jangan menyentuh file lain hanya karena letaknya berdekatan atau mirip namanya.
+3. **Jangan cross-over antar area.** Fitur backend jangan sampai mengubah file frontend (dan sebaliknya) kecuali memang diperlukan dan dijelaskan alasannya. Batas antar modul:
+   - Backend: `app/` (Http, Models, Services, Payments, Shipping, dsb), `routes/`, `config/`, `database/`.
+   - Frontend: `resources/js/` (Pages, Components, lib, static), `resources/css/`.
+   - Presentasi/template: `resources/views/` (Blade).
+   - Test: `tests/` (PHPUnit & E2E Playwright).
+4. **Kerjakan per-bagian.** Selesaikan satu file/area dulu, baru lanjut. Jangan edit banyak file lintas-area sekaligus tanpa perencanaan.
+5. **Setelah selesai, verifikasi.** Backend PHP: `php -l <file>`. Frontend/JS: `npm run build`. Pastikan tidak merusak sintaks.
+
+Tujuan aturan ini: agar revisi/build **tidak salah sasaran** dan **tidak menyentuh file yang tidak perlu**, sehingga perubahan tetap terkontrol.
+
 ## Development Server (WAJIB — Manual)
 
 Server development hanya boleh dihidupkan **secara manual oleh user**. Agent dilarang keras menjalankan atau mematikan server berikut:

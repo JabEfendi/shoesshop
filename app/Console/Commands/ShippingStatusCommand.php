@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * app/Console/Commands/ShippingStatusCommand.php
+ * Command `shipping:status` untuk mengubah status pengiriman sebuah order
+ * secara manual dan mencatatnya ke timeline tracking.
+ */
+
 namespace App\Console\Commands;
 
 use App\Enums\ShipmentStatus;
@@ -7,6 +13,9 @@ use App\Models\Order;
 use App\Shipping\ShipmentTracker;
 use Illuminate\Console\Command;
 
+/**
+ * Command pengubah status pengiriman manual (tanpa provider otomatis).
+ */
 class ShippingStatusCommand extends Command
 {
     protected $signature = 'shipping:status
@@ -17,6 +26,10 @@ class ShippingStatusCommand extends Command
 
     protected $description = 'Ubah status pengiriman sebuah order dan catat ke timeline';
 
+    /**
+     * Pastikan order sudah punya shipment, lalu ubah status lewat tracker dan
+     * simpan lokasi kejadian bila diberikan.
+     */
     public function handle(ShipmentTracker $tracker): int
     {
         $order = Order::query()->where('number', $this->argument('order'))->with('shipment')->first();

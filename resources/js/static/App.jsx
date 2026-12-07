@@ -1,3 +1,7 @@
+/**
+ * resources/js/static/App.jsx
+ * Root SPA statis: memetakan path URL → komponen halaman (lazy), merender via StaticRouter, dan re-render saat navigasi.
+ */
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { StaticRouter } from './inertia';
 import { ELEMENTS, findModel, getConfiguratorData, getProduct, MODELS, MODEL_ELEMENTS, PRESETS, SIZE_CHART } from './catalog';
@@ -27,6 +31,7 @@ const VerifyEmail = lazy(() => import('../Pages/Auth/VerifyEmail'));
 const AdminOrders = lazy(() => import('../Pages/Admin/Orders'));
 const AdminProducts = lazy(() => import('../Pages/Admin/Products'));
 
+/** Daftar opsi ekspedisi statis untuk halaman checkout demo. */
 const expedisi = [
     { id: 'jne-regular', name: 'JNE Reguler', etd: '3-4 hari', price: 18000 },
     { id: 'anteraja-regular', name: 'AnterAja Reguler', etd: '2-3 hari', price: 16000 },
@@ -42,6 +47,7 @@ const catalogProducts = PRESETS.map((product) => ({
     thumbnail: product.image,
 }));
 
+/** Fallback Suspense: layar loader brand saat chunk halaman dimuat. */
 function PageLoader() {
     return <div className="hm-page-loader">
         <div className="hm-page-loader__brand">
@@ -51,10 +57,17 @@ function PageLoader() {
     </div>;
 }
 
+/** Halaman 404 sederhana untuk path yang tidak dikenal. */
 function NotFound() {
     return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: '#f3eee1', color: '#2e2f24', fontFamily: 'Inter, sans-serif' }}><div><p style={{ letterSpacing: '.12em', fontSize: 12 }}>404</p><h1>Halaman tidak ditemukan.</h1><a href="/sketch/home">Kembali ke home</a></div></div>;
 }
 
+/**
+ * resolvePage — ubah pathname menjadi [nama komponen, elemen halaman]. Menangani route statis,
+ * pola dinamis (custom preview, detail produk), dan mengambil data dari catalog/store lokal.
+ * @param {string} pathname path URL aktif
+ * @returns {[string, JSX.Element]} pasangan nama komponen & elemen
+ */
 function resolvePage(pathname) {
     if (pathname === '/' || pathname === '/sketch' || pathname === '/sketch/' || pathname === '/sketch/home') return ['Sketch/Home', <Home models={MODELS} />];
     if (pathname === '/sketch/home-v2') return ['Sketch/HomeV2', <HomeV2 models={MODELS} />];
@@ -103,6 +116,10 @@ function resolvePage(pathname) {
     return ['NotFound', <NotFound />];
 }
 
+/**
+ * App — komponen akar SPA. Menyimpan lokasi aktif, berlangganan popstate & event
+ * `shoesshop:change` untuk re-render, lalu merender halaman hasil resolvePage di dalam StaticRouter.
+ */
 export default function App() {
     const [, refresh] = useState(0);
     const [location, setLocation] = useState(() => window.location.pathname);

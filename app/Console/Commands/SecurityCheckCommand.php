@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * app/Console/Commands/SecurityCheckCommand.php
+ * Command `security:check` untuk mengaudit setting keamanan penting
+ * sebelum go-live tanpa mengubah konfigurasi apa pun.
+ */
+
 namespace App\Console\Commands;
 
 use App\Support\DemoMode;
@@ -15,6 +21,10 @@ class SecurityCheckCommand extends Command
 
     protected $description = 'Periksa setting keamanan penting sebelum deploy.';
 
+    /**
+     * Susun tabel audit setting kritis dan soroti item berbahaya yang
+     * masih aktif di production.
+     */
     public function handle(): int
     {
         $production = app()->environment('production');
@@ -54,6 +64,9 @@ class SecurityCheckCommand extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * Peta kode status ke label berwarna untuk kolom Status di tabel.
+     */
     private function badge(string $status): string
     {
         return match ($status) {

@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Feature/SecurityHardeningTest.php
+ * Ringkasan: File ini menguji penguatan keamanan aplikasi: perlindungan enumerasi email, rate limit per IP, keamanan unggahan, kuota produksi, header keamanan, ekspor CSV, dan proteksi order batal.
+ */
+
 
 namespace Tests\Feature;
 
@@ -10,10 +15,16 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
+/**
+ * File ini menguji penguatan keamanan aplikasi: perlindungan enumerasi email, rate limit per IP, keamanan unggahan, kuota produksi, header keamanan, ekspor CSV, dan proteksi order batal.
+ */
 class SecurityHardeningTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Lupa password tidak membocorkan apakah email terdaftar atau tidak.
+     */
     public function test_forgot_password_does_not_reveal_missing_email(): void
     {
         $this->postJson('/forgot-password', ['email' => 'tidak-ada@example.test'])
@@ -22,6 +33,9 @@ class SecurityHardeningTest extends TestCase
             ->assertJsonPath('message', 'Jika email terdaftar, tautan reset kata sandi sudah dikirim.');
     }
 
+    /**
+     * Rate limit login berlaku per IP meskipun mencoba banyak email berbeda.
+     */
     public function test_auth_is_limited_per_ip_across_many_emails(): void
     {
         for ($i = 0; $i < 20; $i++) {
@@ -33,6 +47,9 @@ class SecurityHardeningTest extends TestCase
             ->assertTooManyRequests();
     }
 
+    /**
+     * Tamu tidak bisa mengunggah foto kaki melalui endpoint cart.
+     */
     public function test_guest_cannot_upload_foot_photo(): void
     {
         Storage::fake('local');
@@ -51,6 +68,9 @@ class SecurityHardeningTest extends TestCase
         $this->assertCount(0, Storage::disk('local')->allFiles('foot-measurements'));
     }
 
+    /**
+     * Path foto kaki dari client diabaikan untuk mencegah path traversal.
+     */
     public function test_client_supplied_foot_photo_path_is_ignored(): void
     {
         $user = User::create(['name' => 'Foto Test', 'email' => 'foto@example.test', 'password' => 'password123']);
@@ -71,6 +91,9 @@ class SecurityHardeningTest extends TestCase
         $this->assertSame('agak sempit', $fit['notes']);
     }
 
+    /**
+     * Order yang belum dibayar tidak memakan kuota produksi harian.
+     */
     public function test_unpaid_orders_do_not_consume_daily_capacity(): void
     {
         config()->set('shop.max_active_orders_per_user', 0);
@@ -90,6 +113,9 @@ class SecurityHardeningTest extends TestCase
             ->assertOk();
     }
 
+    /**
+     * Order yang sudah dibayar memakan kuota produksi dan menolak checkout baru.
+     */
     public function test_paid_orders_consume_daily_capacity(): void
     {
         config()->set('shop.max_active_orders_per_user', 0);
@@ -110,6 +136,9 @@ class SecurityHardeningTest extends TestCase
             ->assertJsonPath('errors.checkout.0', fn ($message) => str_contains($message, 'Kuota produksi'));
     }
 
+    /**
+     * Invoice mengirim header noindex dan Cache-Control no-store/private.
+     */
     public function test_invoice_is_not_cacheable(): void
     {
         $user = User::create(['name' => 'Cache Test', 'email' => 'cache@example.test', 'password' => 'password123']);
@@ -122,6 +151,9 @@ class SecurityHardeningTest extends TestCase
             ->assertHeader('Cache-Control', 'no-store, private');
     }
 
+    /**
+     * Registrasi memberi respons identik untuk email baru maupun yang sudah terdaftar.
+     */
     public function test_registration_does_not_reveal_existing_email(): void
     {
         User::create(['name' => 'Sudah Ada', 'email' => 'ada@example.test', 'password' => 'password123']);
@@ -147,6 +179,9 @@ class SecurityHardeningTest extends TestCase
         $this->assertSame($first->json('redirect'), $second->json('redirect'));
     }
 
+    /**
+     * Header keamanan standar (nosniff, frame-options, referrer-policy) tersedia.
+     */
     public function test_security_headers_are_present(): void
     {
         $response = $this->get('/sketch/home');
@@ -157,6 +192,9 @@ class SecurityHardeningTest extends TestCase
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
 
+    /**
+     * Ekspor CSV menetralkan sel yang berisi formula spreadsheet.
+     */
     public function test_newsletter_export_neutralises_formula_cells(): void
     {
         NewsletterSubscriber::create([
@@ -174,6 +212,9 @@ class SecurityHardeningTest extends TestCase
         $this->assertStringNotContainsString(',=1+1@example.test', $csv);
     }
 
+    /**
+     * Order yang dibatalkan tidak bisa diaktifkan ulang melalui pembaruan stage.
+     */
     public function test_cancelled_order_cannot_be_reactivated_by_stage_update(): void
     {
         $admin = User::create(['name' => 'Admin Stage', 'email' => 'admin-stage@example.test', 'password' => 'password123']);

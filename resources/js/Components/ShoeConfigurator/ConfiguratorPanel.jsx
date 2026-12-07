@@ -1,6 +1,11 @@
+/**
+ * resources/js/Components/ShoeConfigurator/ConfiguratorPanel.jsx
+ * Panel kanan configurator: pilihan warna per kategori, rincian harga, dan tombol aksi (keranjang/share/reset).
+ */
 import { Fragment, useMemo } from 'react';
 import { useShoeStore, formatRupiah } from './useShoeStore';
 
+/** Ikon FontAwesome per kategori kustomisasi (upper, sole, laces, dst). */
 const ICONS = {
     material_upper: 'fa-tshirt',
     sole:           'fa-shoe-prints',
@@ -10,6 +15,11 @@ const ICONS = {
     stitching:      'fa-wand-magic-sparkles',
 };
 
+/**
+ * SwatchColor — satu kartu pilihan warna. Menampilkan kotak gradien (atau pola papan
+ * catur bila tanpa warna), label, dan label tambahan (harga/ke glossy). Klik memicu onSelect.
+ * @param {object} props { color, label, active, onClick, extraLabel }
+ */
 function SwatchColor({ color, label, active, onClick, extraLabel }) {
     return (
         <div
@@ -44,6 +54,12 @@ function SwatchColor({ color, label, active, onClick, extraLabel }) {
     );
 }
 
+/**
+ * Terangkan/gelapkan warna hex sebesar pct (negatif = lebih gelap) untuk efek gradien swatch.
+ * @param {string} hex warna awal #rrggbb
+ * @param {number} pct persen penyesuaian
+ * @returns {string} hex baru
+ */
 function shade(hex, pct) {
     const c = hex.replace('#', '');
     const n = parseInt(c, 16);
@@ -53,6 +69,11 @@ function shade(hex, pct) {
     return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
 }
 
+/**
+ * CategoryGroup — satu kelompok opsi untuk sebuah kategori (mis. "Kulit Upper").
+ * Menampilkan ikon + label + tambahan harga opsi terpilih, lalu deretan SwatchColor.
+ * Tidak merender apa pun bila kategori tidak punya opsi.
+ */
 function CategoryGroup({ category, label, options, selected, onSelect }) {
     if (!options || options.length === 0) return null;
     return (
@@ -89,6 +110,10 @@ function CategoryGroup({ category, label, options, selected, onSelect }) {
     );
 }
 
+/**
+ * PriceBreakdown — ringkasan harga: harga dasar, daftar biaya tambahan per opsi terpilih,
+ * dan total akhir (dihitung dari store).
+ */
 function PriceBreakdown() {
     const { basePrice, selected, fmt } = useShoeStore();
     const extras = useMemo(() => {
@@ -135,6 +160,10 @@ function PriceBreakdown() {
     );
 }
 
+/**
+ * Buttons — tombol aksi panel: tambah ke keranjang (demo alert), share desain (demo),
+ * dan reset pilihan. Total diambil reaktif dari store.
+ */
 function Buttons() {
     const total = useShoeStore(s => s.totalPrice());
     const fmt = useShoeStore(s => s.fmt);
@@ -175,6 +204,11 @@ function Buttons() {
     );
 }
 
+/**
+ * ConfiguratorPanel — kartu panel kustomisasi lengkap. Merender header (jumlah mesh siap),
+ * daftar kategori (atau peringatan seed bila kosong), lalu PriceBreakdown dan Buttons.
+ * @param {object} props { categoryLabels, customizationOptions, meshesDetected }
+ */
 export function ConfiguratorPanel({ categoryLabels, customizationOptions, meshesDetected = [] }) {
     const selected = useShoeStore(s => s.selected);
     const setOption = useShoeStore(s => s.setOption);

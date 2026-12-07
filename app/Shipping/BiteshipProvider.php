@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * app/Shipping/BiteshipProvider.php
+ * Provider tracking pengiriman via API Biteship (stub siap dikonfigurasi).
+ */
+
 namespace App\Shipping;
 
 use App\Models\OrderShipment;
@@ -20,16 +25,22 @@ use Illuminate\Support\Facades\Log;
  */
 class BiteshipProvider implements TrackingProvider
 {
+    /** Nama provider, selalu 'biteship'. */
     public function name(): string
     {
         return 'biteship';
     }
 
+    /** True bila BITESHIP_API_KEY tersedia di config. */
     public function isConfigured(): bool
     {
         return filled(config('shipping.providers.biteship.api_key'));
     }
 
+    /**
+     * Ambil riwayat pelacakan dari API Biteship. Tidak melempar exception untuk
+     * kegagalan jaringan; mengembalikan TrackingResult::failed/unavailable.
+     */
     public function track(OrderShipment $shipment): TrackingResult
     {
         if (! $this->isConfigured() || ! $shipment->hasTrackingNumber()) {
@@ -91,12 +102,14 @@ class BiteshipProvider implements TrackingProvider
         );
     }
 
+    /** Buat order di Biteship (belum diimplementasi, selalu return null). */
     public function createShipment(OrderShipment $shipment, array $payload = []): ?string
     {
         // TODO: POST /v1/orders lalu ambil `courier.waybill_id`.
         return null;
     }
 
+    /** URL pelacakan publik kurir dari config (deep link). */
     public function trackingUrl(OrderShipment $shipment): ?string
     {
         return ShippingConfig::deepLink($shipment->courier, $shipment->tracking_number);

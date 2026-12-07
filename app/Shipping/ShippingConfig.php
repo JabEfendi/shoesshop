@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * app/Shipping/ShippingConfig.php
+ * Helper pembacaan config kurir: nama, deep link, dan normalisasi status.
+ */
+
 namespace App\Shipping;
 
 use App\Enums\ShipmentStatus;
@@ -9,11 +14,13 @@ use App\Enums\ShipmentStatus;
  */
 class ShippingConfig
 {
+    /** Ambil konfigurasi satu kurir (null bila tidak terdaftar). */
     public static function courier(string $courier): ?array
     {
         return config("shipping.couriers.{$courier}");
     }
 
+    /** Nama tampilan kurir, fallback ke kode uppercase. */
     public static function courierName(string $courier): string
     {
         return self::courier($courier)['name'] ?? strtoupper($courier);
@@ -66,6 +73,7 @@ class ShippingConfig
     }
 
     /** Daftar kurir untuk dropdown admin / select di form. */
+    /** Daftar kurir (value+label) untuk dropdown admin / form. */
     public static function courierOptions(): array
     {
         return collect(config('shipping.couriers', []))

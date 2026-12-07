@@ -1,3 +1,4 @@
+{{-- resources/views/invoices/order.blade.php: template invoice pesanan (HTML siap cetak/PDF) - data penagihan, pengiriman, rincian item, total, dan riwayat pembayaran. --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -85,6 +86,7 @@
         };
     @endphp
 
+    {{-- Tombol aksi: kembali ke daftar pesanan dan cetak/simpan sebagai PDF. --}}
     <div class="actions">
         <a href="{{ url('/sketch/account/orders') }}" class="button ghost">Kembali ke pesanan</a>
         <button type="button" class="button primary" onclick="window.print()">Cetak / Simpan PDF</button>
@@ -126,6 +128,7 @@
             </div>
         </div>
 
+        {{-- Daftar item pesanan: nama, ukuran, kuantitas, harga satuan, dan subtotal. --}}
         <table>
             <thead>
                 <tr>
@@ -154,6 +157,7 @@
             </tbody>
         </table>
 
+        {{-- Ringkasan total: subtotal, ongkir, total, DP, terbayar, dan sisa tagihan. --}}
         <div class="totals">
             <div><span class="muted">Subtotal</span><span>Rp {{ number_format((int) $order->subtotal, 0, ',', '.') }}</span></div>
             <div><span class="muted">Pengiriman</span><span>Rp {{ number_format((int) $order->shipping_price, 0, ',', '.') }}</span></div>
@@ -163,6 +167,7 @@
             <div><span>Sisa tagihan</span><span class="{{ $remaining > 0 ? 'due' : 'paid' }}">Rp {{ number_format($remaining, 0, ',', '.') }}</span></div>
         </div>
 
+        {{-- Riwayat pembayaran (DP/pelunasan) bila ada. --}}
         @if($order->payments->isNotEmpty())
             <div style="margin-top: 28px;">
                 <div class="label">Riwayat pembayaran</div>
@@ -184,6 +189,7 @@
             </div>
         @endif
 
+        {{-- Catatan tambahan dari pesanan (bila ada). --}}
         @if($order->notes)
             <div class="note"><b>Catatan:</b> {{ $order->notes }}</div>
         @endif

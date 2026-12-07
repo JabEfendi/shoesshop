@@ -1,3 +1,6 @@
+/** resources/js/Pages/Sketch/ChooseModel.jsx
+ * Halaman pemilihan base model (langkah 1 dari 6): reel sinematik + filter gaya untuk memilih siluet yang akan dikustomisasi.
+ */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import SketchLayout, { fmt } from '../../Components/Sketch/SketchLayout';
@@ -9,17 +12,21 @@ import '../../../css/custom-reel.css';
 const ReelStage = lazy(() => import('../../Components/Sketch/ReelStage'));
 
 const FILTERS = [
+// Filter gaya yang tersedia untuk menyaring daftar model.
     ['all', 'Semua model'],
     ['casual', 'Daily casual'],
     ['formal', 'Smart & formal'],
 ];
 
 const GHOST_BY_STYLE = { all: 'Siluet', casual: 'Kasual', formal: 'Formal' };
+// Label 'ghost' dekoratif di hero sesuai gaya terpilih.
 
 const modelCode = (index) => `Model ${String(index + 1).padStart(2, '0')}`;
+// Format kode model (mis. 'Model 01') dan label tipe casual/formal.
 const typeLabel = (type) => (type === 'formal' ? 'Formal' : 'Casual');
 
 const HOOK_BY_TYPE = {
+// Teks hook & cerita singkat per tipe model untuk dipamerkan di detail.
     casual: 'Untuk hari yang tidak butuh alasan.',
     formal: 'Untuk ruang yang menuntut kerapian.',
 };
@@ -28,7 +35,12 @@ const STORY_BY_TYPE = {
     formal: 'Siluet yang berdiri rapi di ruang kerja dan acara resmi, tanpa terasa kaku saat dipakai seharian. Semua detail bisa kamu sesuaikan.',
 };
 const LEAD_NOTE = 'Produksi dibuka setelah DP · +/- 7 hari kerja';
+// Catatan lead time produksi yang ditampilkan di bawah aksi.
 
+/** Definisi filter SVG 'gooey' untuk efek judul cair (dekoratif).
+ * 
+ * @returns {JSX.Element}
+ */
 function GooDefs() {
     return (
         <svg className="reel-goo-defs" aria-hidden="true" focusable="false">
@@ -48,6 +60,12 @@ function GooDefs() {
     );
 }
 
+/** Halaman pilih model (langkah 1 dari 6).
+ * Reel carousel + filter gaya; memilih siluet untuk masuk ke studio kustomisasi.
+ * 
+ * @param {{models?: Array}} props
+ * @returns {JSX.Element}
+ */
 export default function ChooseModel({ models = [] }) {
     const pageRef = useRef(null);
     const heroRef = useRef(null);
@@ -63,19 +81,23 @@ export default function ChooseModel({ models = [] }) {
     );
 
     useEffect(() => {
+    // Reset pilihan ke model pertama saat filter gaya berubah.
         setSelected(0);
     }, [style]);
 
     useEffect(() => {
+    // Jaga indeks terpilih tetap valid saat jumlah model terlihat berubah.
         setSelected((current) => (visible.length ? Math.min(current, visible.length - 1) : 0));
     }, [visible.length]);
 
     useEffect(() => {
+    // Tandai halaman 'siap' di frame berikutnya untuk memicu animasi masuk.
         const id = window.requestAnimationFrame(() => setLit(true));
         return () => window.cancelAnimationFrame(id);
     }, []);
 
     useEffect(() => {
+    // Aktifkan/nonaktifkan stage 3D berdasarkan visibilitas hero (IntersectionObserver).
         const wrap = heroRef.current;
         if (!wrap || typeof IntersectionObserver === 'undefined') return undefined;
         const io = new IntersectionObserver(([entry]) => setStageOn(entry.isIntersecting), {
@@ -93,17 +115,20 @@ export default function ChooseModel({ models = [] }) {
     const ghostLabel = GHOST_BY_STYLE[style] || 'Siluet';
 
     const select = useCallback((index) => setSelected(index), []);
+    // select/step: pilih model per indeks atau geser melingkar (prev/next) di reel.
     const step = useCallback((delta) => {
         if (!visible.length) return;
         setSelected((value) => (value + delta + visible.length) % visible.length);
     }, [visible.length]);
 
     const codeFor = useCallback(
+    // codeFor(): ambil kode model berdasarkan slug dari daftar model asli.
         (model) => modelCode(models.findIndex((item) => item.slug === model.slug)),
         [models]
     );
 
     const ghostRef = useParallax(0.05, { max: 60 });
+    // Ref parallax untuk lapisan dekoratif (ghost, word, dan dua layer gambar).
     const wordRef = useParallax(0.18, { max: 120, axis: 'x' });
     const layerARef = useParallax(0.22, { max: 110 });
     const layerBRef = useParallax(-0.16, { max: 90 });

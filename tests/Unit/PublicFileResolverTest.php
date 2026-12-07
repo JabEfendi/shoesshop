@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Unit/PublicFileResolverTest.php
+ * Ringkasan: File ini menguji resolver file statis di server.php untuk memblokir path traversal, file source PHP, dan file tersembunyi, sambil tetap melayani aset publik yang valid.
+ */
+
 
 namespace Tests\Unit;
 
@@ -41,6 +46,9 @@ class PublicFileResolverTest extends TestCase
         parent::tearDown();
     }
 
+    /**
+     * Resolver melayani file statis publik yang valid seperti aset JS dan robots.txt.
+     */
     public function test_serves_real_public_files(): void
     {
         $resolver = $this->resolve;
@@ -56,6 +64,9 @@ class PublicFileResolverTest extends TestCase
         );
     }
 
+    /**
+     * Resolver memblokir berbagai varian path traversal termasuk encoded dan null byte.
+     */
     public function test_blocks_path_traversal_variants(): void
     {
         $resolver = $this->resolve;
@@ -77,6 +88,9 @@ class PublicFileResolverTest extends TestCase
         }
     }
 
+    /**
+     * Resolver memblokir source PHP dan file tersembunyi seperti .htaccess.
+     */
     public function test_blocks_php_source_and_hidden_files(): void
     {
         $resolver = $this->resolve;
@@ -89,6 +103,9 @@ class PublicFileResolverTest extends TestCase
         $this->assertNull($resolver($public, '/.htaccess'));
     }
 
+    /**
+     * Resolver memblokir URI root dan string kosong.
+     */
     public function test_blocks_root_and_empty_uri(): void
     {
         $resolver = $this->resolve;

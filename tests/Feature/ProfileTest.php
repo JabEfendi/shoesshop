@@ -1,4 +1,9 @@
 <?php
+/**
+ * File: tests/Feature/ProfileTest.php
+ * Ringkasan: File ini menguji pengelolaan profil customer: melihat dan memperbarui data diri, mengganti password, mengelola alamat default, prefill checkout, ukuran kaki, dan avatar.
+ */
+
 
 namespace Tests\Feature;
 
@@ -9,15 +14,24 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
+/**
+ * File ini menguji pengelolaan profil customer: melihat dan memperbarui data diri, mengganti password, mengelola alamat default, prefill checkout, ukuran kaki, dan avatar.
+ */
 class ProfileTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Tamu diarahkan ke halaman login saat membuka profil.
+     */
     public function test_guest_cannot_open_profile(): void
     {
         $this->get('/sketch/account/profile')->assertRedirect('/login');
     }
 
+    /**
+     * Customer dapat melihat dan memperbarui nama, email, dan telepon.
+     */
     public function test_customer_can_view_and_update_profile(): void
     {
         $user = $this->makeUser('profile');
@@ -38,6 +52,9 @@ class ProfileTest extends TestCase
         $this->assertSame('081298765432', $user->phone);
     }
 
+    /**
+     * Customer dapat mengganti password dengan menyertakan password lama yang benar.
+     */
     public function test_customer_can_change_password_with_current_password(): void
     {
         $user = $this->makeUser('pass');
@@ -51,6 +68,9 @@ class ProfileTest extends TestCase
         $this->assertTrue(password_verify('newpassword123', $user->refresh()->password));
     }
 
+    /**
+     * Penggantian password ditolak jika password lama salah.
+     */
     public function test_password_change_rejects_wrong_current_password(): void
     {
         $user = $this->makeUser('wrongpass');
@@ -62,6 +82,9 @@ class ProfileTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors('current_password');
     }
 
+    /**
+     * Customer mengelola alamat: alamat pertama menjadi default, set default, dan hapus dengan fallback default.
+     */
     public function test_customer_can_manage_default_address(): void
     {
         $user = $this->makeUser('addr');
@@ -96,6 +119,9 @@ class ProfileTest extends TestCase
         $this->assertTrue(Address::find($first['id'])->is_default);
     }
 
+    /**
+     * Customer tidak boleh mengubah alamat milik customer lain.
+     */
     public function test_customer_cannot_edit_other_customers_address(): void
     {
         $owner = $this->makeUser('owner');
@@ -112,6 +138,9 @@ class ProfileTest extends TestCase
         $this->actingAs($other)->deleteJson("/account/addresses/{$address->id}")->assertForbidden();
     }
 
+    /**
+     * Checkout mengisi otomatis alamat default user.
+     */
     public function test_checkout_prefills_default_address(): void
     {
         $user = $this->makeUser('prefill');
@@ -136,6 +165,9 @@ class ProfileTest extends TestCase
             ->assertJsonPath('alamat_default.kota', 'Bandung');
     }
 
+    /**
+     * Customer menyimpan biodata dan ukuran kaki, lalu terbaca kembali di profil.
+     */
     public function test_customer_can_save_biodata_and_foot_measurements(): void
     {
         $user = $this->makeUser('feet');
@@ -166,6 +198,9 @@ class ProfileTest extends TestCase
         $this->assertSame('2000-05-17', $payload['user']['birth_date']);
     }
 
+    /**
+     * Validasi ukuran kaki menolak nilai di luar rentang yang wajar.
+     */
     public function test_measurements_validation_rejects_out_of_range_values(): void
     {
         $user = $this->makeUser('badfeet');
@@ -179,6 +214,9 @@ class ProfileTest extends TestCase
             ->assertJsonValidationErrors(['gender', 'height_cm', 'foot_length_left_cm', 'shoe_size_eu']);
     }
 
+    /**
+     * Pembaruan ukuran parsial diterima dan field yang dikosongkan menjadi null.
+     */
     public function test_measurements_accept_partial_update_and_blank_becomes_null(): void
     {
         $user = $this->makeUser('partial');
@@ -193,11 +231,17 @@ class ProfileTest extends TestCase
         $this->assertNull($user->birth_date);
     }
 
+    /**
+     * Tamu tidak terautentikasi saat mencoba menyimpan ukuran kaki.
+     */
     public function test_guest_cannot_save_measurements(): void
     {
         $this->putJson('/account/measurements', ['shoe_size_eu' => 42])->assertUnauthorized();
     }
 
+    /**
+     * Customer dapat mengunggah, mengambil, dan menghapus avatar.
+     */
     public function test_customer_can_upload_and_remove_avatar(): void
     {
         Storage::fake('public');
@@ -219,6 +263,9 @@ class ProfileTest extends TestCase
         $this->assertNull($user->refresh()->avatar_path);
     }
 
+    /**
+     * Unggah avatar menolak file non-gambar dan pengguna tamu.
+     */
     public function test_avatar_upload_rejects_non_image_and_guest(): void
     {
         Storage::fake('public');

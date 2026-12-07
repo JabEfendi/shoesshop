@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * app/Enums/ProductionStage.php
+ * Enum tahap produksi internal sepatu — sepenuhnya milik toko, terpisah
+ * dari status kurir, dipakai untuk timeline produksi pesanan.
+ */
+
 namespace App\Enums;
 
 /**
@@ -9,16 +15,36 @@ namespace App\Enums;
  */
 enum ProductionStage: string
 {
+    /** Pesanan tercatat, menunggu DP. */
     case Queued = 'queued';
+
+    /** Tahap memola & memotong kulit. */
     case Cutting = 'cutting';
+
+    /** Tahap menjahit upper. */
     case Stitching = 'stitching';
+
+    /** Tahap memasang sol. */
     case Soling = 'soling';
+
+    /** Tahap pemeriksaan mutu. */
     case QualityControl = 'qc';
+
+    /** Lolos QC, siap diserahkan ke kurir. */
     case ReadyToShip = 'ready_to_ship';
+
+    /** Paket sudah diserahkan ke kurir. */
     case Shipped = 'shipped';
+
+    /** Paket diterima penerima. */
     case Delivered = 'delivered';
+
+    /** Paket dikembalikan ke toko. */
     case Returned = 'returned';
 
+    /**
+     * Label singkat tahap ini untuk ditampilkan di UI.
+     */
     public function label(): string
     {
         return match ($this) {
@@ -34,6 +60,9 @@ enum ProductionStage: string
         };
     }
 
+    /**
+     * Deskripsi panjang tahap ini, menjelaskan apa yang terjadi di tahap tsb.
+     */
     public function description(): string
     {
         return match ($this) {
@@ -64,6 +93,10 @@ enum ProductionStage: string
         ];
     }
 
+    /**
+     * Posisi tahap ini dalam urutan timeline (0-based). Tahap di luar
+     * timeline (mis. Returned) dianggap berada di posisi awal.
+     */
     public function index(): int
     {
         $index = array_search($this->value, array_map(fn (self $stage) => $stage->value, self::timeline()), true);
@@ -71,6 +104,9 @@ enum ProductionStage: string
         return $index === false ? 0 : $index;
     }
 
+    /**
+     * Apakah tahap ini sudah sama atau lebih maju dari tahap lain.
+     */
     public function isAtLeast(self $other): bool
     {
         return $this->index() >= $other->index();
@@ -89,6 +125,11 @@ enum ProductionStage: string
         };
     }
 
+    /**
+     * Daftar semua tahap dalam bentuk pasangan value/label untuk dropdown.
+     *
+     * @return list<array{value:string,label:string}>
+     */
     public static function options(): array
     {
         return array_map(fn (self $stage) => [

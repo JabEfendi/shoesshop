@@ -1,3 +1,7 @@
+/**
+ * resources/js/Components/Sketch/ReelStage.jsx
+ * Stage WebGL sinematik untuk /sketch/custom: shader fullscreen yang memberi efek parallax, grade film, dan transisi dissolve antar model.
+ */
 import { useEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -100,6 +104,11 @@ void main() {
 }
 `;
 
+/**
+ * StagePlane — quad fullscreen dengan shader: memparallaxkan foto aktif dari luminance+mask,
+ * menerapkan chromatic aberration, grade hangat, scanline, grain, vignette, dan transisi
+ * dissolve berbasis noise saat ganti model. Memuat dua tekstur (uTexA/uTexB) untuk crossfade.
+ */
 function StagePlane({ src, reduced }) {
     const { size, viewport } = useThree();
     const uniforms = useRef({
@@ -206,6 +215,11 @@ function StagePlane({ src, reduced }) {
     );
 }
 
+/**
+ * ReelStage — Canvas ortografis fullscreen yang merender StagePlane. Frameloop hanya jalan
+ * bila `active`; efek pointer/matikan gerak mengikuti prefers-reduced-motion.
+ * @param {object} props { src, active }
+ */
 export default function ReelStage({ src, active = true }) {
     const reduced = useRef(
         typeof window !== 'undefined' &&

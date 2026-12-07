@@ -1,11 +1,20 @@
 <?php
 
+/**
+ * app/Console/Commands/ShippingBackfillCommand.php
+ * Command `shipping:backfill` untuk mengisi production_stage order lama
+ * berdasarkan kolom status lama, dengan dukungan dry-run.
+ */
+
 namespace App\Console\Commands;
 
 use App\Enums\ProductionStage;
 use App\Models\Order;
 use Illuminate\Console\Command;
 
+/**
+ * Pemeta ulang status order lama ke tahap produksi baru.
+ */
 class ShippingBackfillCommand extends Command
 {
     protected $signature = 'shipping:backfill

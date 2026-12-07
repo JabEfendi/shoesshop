@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * app/Http/Controllers/CheckoutController.php
+ *
+ * Menangani alur checkout: menampilkan halaman checkout, menghitung tarif
+ * pengiriman, dan membuat pesanan baru dari keranjang session. Menerapkan
+ * kunci anti double-submit, batas order per pengguna, serta pembuatan
+ * tautan pembayaran DP.
+ */
+
 namespace App\Http\Controllers;
 
 use App\Models\Order;
@@ -18,8 +27,19 @@ use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Mengelola proses checkout dari keranjang hingga pembuatan pesanan.
+ */
 class CheckoutController extends Controller
 {
+    /**
+     * Menampilkan halaman checkout berisi ringkasan keranjang, tarif ekspedisi
+     * default, aturan pembayaran, dan alamat default pengguna.
+     *
+     * @param  Request  $request  Permintaan checkout.
+     * @param  ShippingRateService  $rates  Layanan tarif pengiriman.
+     * @return Response|JsonResponse
+     */
     public function create(Request $request, ShippingRateService $rates): Response|JsonResponse
     {
         $items = array_values($request->session()->get('cart.items', []));
@@ -59,6 +79,13 @@ class CheckoutController extends Controller
         return Inertia::render('Sketch/Checkout', $payload);
     }
 
+    /**
+     * Menghitung opsi tarif pengiriman berdasarkan kode pos tujuan dari keranjang aktif.
+     *
+     * @param  Request  $request  Berisi postal_code (5 digit).
+     * @param  ShippingRateService  $rates  Layanan tarif pengiriman.
+     * @return JsonResponse Daftar pilihan tarif.
+     */
     public function shippingRates(Request $request, ShippingRateService $rates): JsonResponse
     {
         $data = $request->validate([
@@ -74,6 +101,15 @@ class CheckoutController extends Controller
         return response()->json($rates->ratesForPostal($data['postal_code'], $items));
     }
 
+    /**
+     * Membuat pesanan baru dari isi keranjang beserta item dan desainnya.
+     * Menggunakan kunci cache per pengguna agar retry tidak membuat order ganda,
+     * lalu memulai pembayaran DP dan mengirim notifikasi pesanan.
+     *
+     * @param  Request  $request  Data pengiriman, metode bayar, dan persetujuan ToS.
+     * @param  ShippingRateService  $rates  Layanan tarif pengiriman.
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function store(Request $request, ShippingRateService $rates)
     {
         $items = array_values($request->session()->get('cart.items', []));
@@ -230,11 +266,24 @@ class CheckoutController extends Controller
             ->with($paymentError ? 'error' : 'success', $message);
     }
 
+    /**
+     * Menghitung subtotal pesanan dari total unit tiap item dikali qty.
+     *
+     * @param  array  $items  Daftar item keranjang.
+     * @return int Subtotal harga.
+     */
     private function subtotal(array $items): int
     {
         return array_sum(array_map(fn (array $item) => $item['unit_total'] * $item['qty'], $items));
     }
 
+    /**
+     * Memeriksa batas jumlah pesanan aktif per pengguna dan kuota produksi harian.
+     * Mengembalikan pesan penolakan jika salah satu batas terlampaui.
+     *
+     * @param  Request  $request  Permintaan checkout untuk menghitung order aktif.
+     * @return string|null Pesan error atau null bila masih boleh checkout.
+     */
     private function orderLimitError(Request $request): ?string
     {
         $maxActive = (int) config('shop.max_active_orders_per_user', 0);

@@ -1,15 +1,21 @@
+/** resources/js/Pages/Sketch/Legal.jsx
+ * Halaman dokumen legal publik: Syarat & Ketentuan, Kebijakan Privasi, dan Retur & Garansi (dipilih via prop `kind`).
+ */
 import { Link } from '@inertiajs/react';
 import SketchLayout from '../../Components/Sketch/SketchLayout';
 
 const CONTACT = {
+// Data kontak yang ditampilkan di bagian bawah dokumen legal.
     email: 'hello@shoesshop.id',
     whatsapp: '+62 812 0000 0000',
     whatsappUrl: 'https://wa.me/6281200000000',
 };
 
 const UPDATED = '19 November 2026';
+// Tanggal pembaruan terakhir dokumen.
 
 const PAGES = {
+// Isi lengkap semua jenis dokumen legal yang dapat dipilih via prop `kind`.
     terms: {
         title: 'Syarat & Ketentuan',
         eyebrow: 'Ketentuan layanan',
@@ -275,11 +281,17 @@ const PAGES = {
 };
 
 const RELATED = [
+// Daftar tautan dokumen legal terkait yang ditampilkan di sidebar.
     { href: '/sketch/terms', label: 'Syarat & Ketentuan' },
     { href: '/sketch/privacy', label: 'Kebijakan Privasi' },
     { href: '/sketch/warranty', label: 'Retur & Garansi' },
 ];
 
+/** Render satu bagian dokumen legal (judul bernomor + paragraf/daftar).
+ * 
+ * @param {{section: Object, index: number}} props
+ * @returns {JSX.Element}
+ */
 function Section({ section, index }) {
     return (
         <section id={section.id} style={{ scrollMarginTop: 96, marginBottom: 40 }}>
@@ -301,6 +313,11 @@ function Section({ section, index }) {
     );
 }
 
+/** Halaman dokumen legal; memilih konten berdasarkan `kind`.
+ * 
+ * @param {{kind?: 'terms'|'privacy'|'warranty'}} props
+ * @returns {JSX.Element}
+ */
 export default function Legal({ kind = 'terms' }) {
     const page = PAGES[kind] ?? PAGES.terms;
 

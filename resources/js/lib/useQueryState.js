@@ -1,5 +1,10 @@
+/**
+ * resources/js/lib/useQueryState.js
+ * Hook state yang disinkronkan dengan query string URL (persist filter/pencarian, dukung back/forward).
+ */
 import { useCallback, useEffect, useState } from 'react';
 
+/** Baca satu parameter query dari URL; kembalikan fallback bila tidak ada (SSR → fallback). */
 const readParam = (name, fallback) => {
     if (typeof window === 'undefined') return fallback;
     const value = new URLSearchParams(window.location.search).get(name);

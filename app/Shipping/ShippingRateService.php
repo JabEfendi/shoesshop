@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * app/Shipping/ShippingRateService.php
+ * Layanan tarif pengiriman: tarif dinamis Biteship dengan fallback flat.
+ */
+
 namespace App\Shipping;
 
 use App\Models\Product;
@@ -8,8 +13,13 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
+/**
+ * Menghitung dan memvalidasi tarif kirim dari kode pos tujuan.
+ * Bila Biteship tidak aktif/gagal, memakai tarif flat dari config.
+ */
 class ShippingRateService
 {
+    /** Daftar tarif fallback flat dari config. */
     public function fallbackRates(): array
     {
         return collect(config('shipping.fallback_rates', []))
@@ -18,6 +28,7 @@ class ShippingRateService
             ->all();
     }
 
+    /** Cari satu tarif fallback berdasarkan id. */
     public function fallbackRate(string $id): ?array
     {
         foreach ($this->fallbackRates() as $rate) {
@@ -102,11 +113,13 @@ class ShippingRateService
         return null;
     }
 
+    /** True bila API key Biteship tersedia. */
     private function canUseBiteship(): bool
     {
         return filled(config('shipping.providers.biteship.api_key'));
     }
 
+    /** Panggil API tarif Biteship lalu normalkan hasilnya. */
     private function fetchBiteshipRates(string $postalCode, array $items): array
     {
         $response = Http::withHeaders([
@@ -161,6 +174,7 @@ class ShippingRateService
             ->all();
     }
 
+    /** Ubah item keranjang menjadi payload item Biteship (berat & harga). */
     private function normalizeItems(array $cartItems): array
     {
         $quantities = [];

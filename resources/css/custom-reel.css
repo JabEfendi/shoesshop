@@ -1,8 +1,10 @@
-/* /sketch/custom — cinematic film-reel model selector.
+/* File: resources/css/custom-reel.css
+   /sketch/custom — cinematic film-reel model selector.
    Dark editorial "projected film still" look: a fixed WebGL stage, goo type,
    a curved coverflow reel, grain/scanline overlay and scroll parallax.
    Scoped to .hm-page-choose-model so the rest of the storefront is untouched. */
 
+/* ==== BASE TOKENS ==== */
 .hm-page-choose-model {
     --film-bg: #0c0a08;
     --film-bg-2: #14100d;
